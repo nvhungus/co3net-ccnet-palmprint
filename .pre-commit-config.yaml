@@ -7,6 +7,8 @@
 # Smart App Control / Application Control blocks those unsigned .exe files
 # (WinError 4551); python.exe itself is allowed.
 
+default_stages: [pre-commit]   # commit-msg runs only the message check
+
 default_language_version:
   python: python3
 
