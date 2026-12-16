@@ -55,9 +55,9 @@ Issue with the same ID in its title, e.g. `[S2-04] Map CO3Net model code`.
 
 | ID | Task | Owner | Reviewer | Depends on | Deliverable / Definition of Done | Due | Status |
 |---|---|---|---|---|---|---|---|
-| S2-01 | Request dataset licenses (Tongji first, then IITD, PolyU) | M1 | M2 | — | Requests sent; license table in `data/README.md` filled | Week 1 | todo |
-| S2-02 | Run the **original CO3Net** code on Tongji (original protocol, reduced epochs allowed) | M3 | M4 | S2-01 | `docs/run_reports/original_co3net.md` from the template: environment, command, epochs, EER obtained, errors met; any fix stored as a patch in `third_party/patches/` | Week 2 | todo |
-| S2-03 | Run the **original CCNet** code on Tongji (same conditions as S2-02) | M5 | M6 | S2-01 | `docs/run_reports/original_ccnet.md`, patches as above | Week 2 | todo |
+| S2-01 | Obtain datasets: download Tongji (public, no request), apply for IITD access (online form), record terms of use | M1 | M2 | — | Tongji downloaded and counts checked; access table, terms and Tongji file-naming rule filled in `data/README.md` | Week 1 | todo |
+| S2-02 | Run the **original CO3Net** code on Tongji (original protocol, reduced epochs allowed) | M3 | M4 | S2-01, S2-13 | `docs/run_reports/original_co3net.md` from the template: environment, command, epochs, EER obtained, errors met; any fix stored as a patch in `third_party/patches/` | Week 2 | todo |
+| S2-03 | Run the **original CCNet** code on Tongji (same conditions as S2-02) | M5 | M6 | S2-01, S2-13 | `docs/run_reports/original_ccnet.md`, patches as above | Week 2 | todo |
 | S2-04 | Code↔paper mapping, rows 1–2 (data, augmentation) for both papers | M1 | M2 | — | Rows filled with `file:function` and paper section; differences explained | Week 1 | todo |
 | S2-05 | Mapping row 3 (learnable Gabor) for both papers; verify notes (b), (c) | M6 | M3 | — | Row 3 + notes (b), (c) with `file:line` | Week 1 | todo |
 | S2-06 | Mapping rows 4, 5, 7 (CO3Net competition, coordinate attention, FC); notes (e)–(g) | M3 | M6 | — | Rows + notes with `file:line` | Week 1 | todo |
@@ -65,7 +65,7 @@ Issue with the same ID in its title, e.g. `[S2-04] Map CO3Net model code`.
 | S2-08 | Mapping rows 8–11 (losses, loss weights, training loop) for both papers; notes (a), (d) | M4 | M5 | — | Rows + notes with `file:line` | Week 1 | todo |
 | S2-09 | Mapping rows 12–14 (matching, EER, genuine/impostor) for both papers | M2 | M1 | — | Rows with `file:line`; how the official code forms pairs | Week 1 | todo |
 | S2-10 | Model **interface contract**: `forward` signature, embedding dimension, config keys | M4 | M3 + M5 | S2-06, S2-07, S2-08 | Docstring in `src/palmrec/models/__init__.py`; both team leads approve. **No model code is merged before this.** | Week 2 | todo |
-| S2-11 | Evaluation protocol: enrolment/probe rule, pair counts, threshold selection on val | M2 | M1 | — | Section "Protocol" in `splits/README.md`; numbers of genuine/impostor pairs per split | Week 2 | todo |
+| S2-11 | Evaluation protocol: enrolment/probe rule, pair counts, threshold selection on val | M2 | M1 | S2-09 | Section "Protocol" in `splits/README.md`; numbers of genuine/impostor pairs per split | Week 2 | todo |
 | S2-12 | Data list generation for Tongji + identity-disjoint splits | M1 | M2 | S2-01 | `prepare_data.py` writes `data/tongji_all.txt`; `splits/tongji/*.txt` committed; command logged in `splits/README.md` | Week 2 | todo |
 | S2-13 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M5 | — | Lock file committed; README §3 updated | Week 1 | todo |
 | S2-14 | Fusion Code baseline design (filters, parameters, matching) | M6 | M3 | — | `baselines/fusion_code/README.md` with parameters taken from the book chapter | Week 2 | todo |
