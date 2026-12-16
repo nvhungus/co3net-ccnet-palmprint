@@ -1,0 +1,6 @@
+[submodule "third_party/CO3Net"]
+	path = third_party/CO3Net
+	url = https://github.com/Zi-YuanYang/CO3Net
+[submodule "third_party/CCNet"]
+	path = third_party/CCNet
+	url = https://github.com/Zi-YuanYang/CCNet
