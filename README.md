@@ -64,7 +64,10 @@ uses both 1st- and 2nd-order texture.
 ```
 co3net-ccnet-palmprint/
 ├── README.md                 # this file
-├── CONTRIBUTING.md           # branch / commit / PR rules for the team
+├── ASSIGNMENT.md             # who does what: tasks, owners, reviewers, timeline
+├── CONTRIBUTING.md           # mandatory team rules: branches, commits, PRs, data
+├── .github/                  # CI, CODEOWNERS, PR/issue templates, rule-check script
+├── .pre-commit-config.yaml   # local guards (no commit on main, no data/weights/keys)
 ├── requirements.txt          # Python dependencies (PyTorch installed separately)
 ├── pyproject.toml            # makes `src/palmrec` installable (pip install -e .)
 ├── .env.example              # template for secrets (never commit the real .env)
@@ -82,7 +85,7 @@ co3net-ccnet-palmprint/
 ├── baselines/fusion_code/    # hand-crafted baseline (Handbook of Biometrics, ch. 9)
 ├── scripts/                  # CLI entry points: prepare data, make splits, train, evaluate, demo
 ├── results/                  # small CSV / plots only (no palm images, no weights)
-├── docs/                     # code <-> paper mapping, notes for the reports
+├── docs/                     # code <-> paper mapping, run reports, AI-usage log
 └── tests/                    # unit tests (pytest)
 ```
 
@@ -91,7 +94,7 @@ co3net-ccnet-palmprint/
 Requirements: **Python 3.10** (3.9–3.11 should work), a CUDA GPU for training.
 
 ```bash
-git clone --recursive https://github.com/<org>/co3net-ccnet-palmprint.git
+git clone --recursive https://github.com/nvhungus/co3net-ccnet-palmprint.git
 cd co3net-ccnet-palmprint
 # if you cloned without --recursive:
 git submodule update --init --recursive
@@ -104,6 +107,7 @@ pip install torch torchvision
 # 2) everything else
 pip install -r requirements.txt
 pip install -e .
+pre-commit install --hook-type pre-commit --hook-type commit-msg
 
 pytest            # quick sanity check
 ```
@@ -157,6 +161,7 @@ config.
 ## 6. Current status and remaining work
 
 - [x] Repository skeleton, configs, seeding, evaluation metrics, identity-disjoint split tool
+- [x] Team rules, task assignment, CI and code-owner reviews
 - [ ] Obtain dataset licenses (Tongji first, then IITD / PolyU)
 - [ ] Run the original CO3Net and CCNet code on Tongji (original protocol)
 - [ ] Fill in the code ↔ paper mapping table ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
@@ -167,14 +172,17 @@ config.
 
 ## 7. Team and task assignment
 
-| Member | GitHub | Main responsibility |
-|---|---|---|
-| Bùi Duy Bảo | `@TODO` | TODO |
-| Trần Hoàng Gia Bảo | `@TODO` | TODO |
-| Chung Tín Đạt | `@TODO` | TODO |
-| Nguyễn Việt Hùng | `@TODO` | TODO |
-| Nguyễn Ngọc Khoa | `@TODO` | TODO |
-| Tống Thanh Phúc | `@TODO` | TODO |
+Full assignment (tasks, owners, reviewers, timeline): [`ASSIGNMENT.md`](ASSIGNMENT.md).
+Mandatory workflow rules: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+| Member | GitHub | Team | Main responsibility |
+|---|---|---|---|
+| Nguyễn Việt Hùng (lead) | [@nvhungus](https://github.com/nvhungus) | Shared | Data licenses, identity-disjoint splits, dataset loader, integration |
+| Nguyễn Ngọc Khoa | [@khoaoe](https://github.com/khoaoe) | Shared | Matching, evaluation pipeline, bootstrap CI, demo |
+| Trần Hoàng Gia Bảo | [@trhgbao](https://github.com/trhgbao) | CO3Net | Original-code run, CO3Net re-implementation |
+| Bùi Duy Bảo | [@zeepaulus](https://github.com/zeepaulus) | CO3Net | Losses, training loop, environment, CO3Net experiments |
+| Chung Tín Đạt | [@ChungDat](https://github.com/ChungDat) | CCNet | Original-code run, CCNet re-implementation and experiments |
+| Tống Thanh Phúc | [@fuxi611](https://github.com/fuxi611) | CCNet | Learnable Gabor layer, Fusion Code baseline, improvement experiment |
 
 The commit history is checked against this table — everyone commits from
-their own GitHub account (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+their own GitHub account.
