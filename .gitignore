@@ -14,6 +14,16 @@ checkpoints/
 *.onnx
 *.safetensors
 
+# ---- Score / feature dumps and archives (regenerated, can be large) ----
+*.npz
+*.npy
+*.mat
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+
 # ---- Experiment tracking / logs ----
 wandb/
 runs/
