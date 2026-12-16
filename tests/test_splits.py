@@ -6,7 +6,9 @@ from palmrec.data import Sample, read_list, split_by_identity, write_list
 def _samples(n_subjects=50, hands=2, imgs=4):
     return [
         Sample(f"s{s}_h{h}_{k}.bmp", f"{s}_{h}", str(s))
-        for s in range(n_subjects) for h in range(hands) for k in range(imgs)
+        for s in range(n_subjects)
+        for h in range(hands)
+        for k in range(imgs)
     ]
 
 

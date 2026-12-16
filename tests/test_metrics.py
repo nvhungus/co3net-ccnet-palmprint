@@ -38,7 +38,7 @@ def test_gaussian_eer_matches_theory():
 
 
 def test_threshold_at_far_and_rates():
-    i = np.arange(1000) / 1000.0           # similarities
+    i = np.arange(1000) / 1000.0  # similarities
     t = metrics.threshold_at_far(i, 0.01)
     r = metrics.rates_at_threshold([1.0], i, t)
     assert r["far"] <= 0.01

@@ -80,8 +80,8 @@ def split_by_identity(
     n_val = round(ratios[1] * n)
     groups = {
         "train": subjects[:n_train],
-        "val": subjects[n_train:n_train + n_val],
-        "test": subjects[n_train + n_val:],
+        "val": subjects[n_train : n_train + n_val],
+        "test": subjects[n_train + n_val :],
     }
     return {
         name: sorted((s for subj in subj_ids for s in by_subject[subj]), key=lambda s: s.path)

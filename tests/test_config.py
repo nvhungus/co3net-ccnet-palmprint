@@ -9,7 +9,7 @@ def test_inheritance_and_substitution():
     cfg = load_config(CONFIGS / "ccnet_tongji.yaml")
     assert cfg["name"] == "ccnet_tongji"
     assert cfg["model"]["arch"] == "ccnet"
-    assert cfg["train"]["batch_size"] == 1024          # from default.yaml
+    assert cfg["train"]["batch_size"] == 1024  # from default.yaml
     assert cfg["output_dir"] == "results/ccnet_tongji"
 
 

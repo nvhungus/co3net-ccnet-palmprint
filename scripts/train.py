@@ -1,6 +1,6 @@
 """Train CO3Net or CCNet (our re-implementation).
 
-    python scripts/train.py --config configs/co3net_tongji.yaml
+python scripts/train.py --config configs/co3net_tongji.yaml
 """
 
 from __future__ import annotations

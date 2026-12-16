@@ -14,10 +14,16 @@ from palmrec.data import read_list, split_by_identity, write_list
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--list", required=True, type=Path, help="all samples: '<path> <palm_id> [<subject_id>]'")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--list", required=True, type=Path, help="all samples: '<path> <palm_id> [<subject_id>]'"
+    )
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--ratios", nargs=3, type=float, default=(0.6, 0.2, 0.2), metavar=("TRAIN", "VAL", "TEST"))
+    ap.add_argument(
+        "--ratios", nargs=3, type=float, default=(0.6, 0.2, 0.2), metavar=("TRAIN", "VAL", "TEST")
+    )
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 

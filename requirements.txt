@@ -14,4 +14,6 @@ opencv-python>=4.8
 pillow>=10.0
 tqdm>=4.66
 pytest>=7.4
+ruff>=0.6         # lint, required by CI and pre-commit
+pre-commit>=3.5   # local guards, see CONTRIBUTING.md
 wandb>=0.16        # optional experiment tracking

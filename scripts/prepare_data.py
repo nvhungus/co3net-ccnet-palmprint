@@ -24,7 +24,9 @@ EXPECTED = {
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--dataset", required=True, choices=sorted(EXPECTED))
     ap.add_argument("--root", required=True, type=Path)
     args = ap.parse_args()

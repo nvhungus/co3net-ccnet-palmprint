@@ -59,7 +59,7 @@ def error_curve(genuine, impostor, is_distance: bool = False) -> ErrorCurve:
     i.sort()
     thr = np.unique(np.concatenate([g, i]))
     thr = np.append(thr, np.inf)
-    frr = np.searchsorted(g, thr, side="left") / g.size        # genuine < t
+    frr = np.searchsorted(g, thr, side="left") / g.size  # genuine < t
     far = (i.size - np.searchsorted(i, thr, side="left")) / i.size  # impostor >= t
     return ErrorCurve(thresholds=thr, far=far, frr=frr)
 
@@ -75,7 +75,9 @@ def eer(genuine, impostor, is_distance: bool = False) -> tuple[float, float]:
     d = c.far - c.frr  # decreasing from >= 0 to <= 0
     k = int(np.argmax(d <= 0))
     if k == 0:
-        return float((c.far[0] + c.frr[0]) / 2), _to_output_scale(float(c.thresholds[0]), is_distance)
+        return float((c.far[0] + c.frr[0]) / 2), _to_output_scale(
+            float(c.thresholds[0]), is_distance
+        )
     w = d[k - 1] / (d[k - 1] - d[k])
     rate = c.far[k - 1] + w * (c.far[k] - c.far[k - 1])
     t0, t1 = c.thresholds[k - 1], c.thresholds[k]
@@ -109,7 +111,9 @@ def rates_at_threshold(genuine, impostor, threshold: float, is_distance: bool = 
     return {"far": far, "frr": frr, "tar": 1.0 - frr}
 
 
-def tar_at_far(genuine, impostor, far_target: float, is_distance: bool = False) -> tuple[float, float]:
+def tar_at_far(
+    genuine, impostor, far_target: float, is_distance: bool = False
+) -> tuple[float, float]:
     """TAR at the most permissive threshold with FAR <= far_target, measured
     on the *same* scores (a reporting metric, not a way to pick a threshold).
 
@@ -145,6 +149,7 @@ def summary(genuine, impostor, far_targets=(1e-2, 1e-3, 1e-4), is_distance: bool
 # ----------------------------------------------------------------------------
 # Plots (matplotlib is imported lazily so the metrics work without it)
 # ----------------------------------------------------------------------------
+
 
 def plot_roc(curves: dict[str, ErrorCurve], path: str, log_far: bool = True) -> None:
     """ROC: TAR vs FAR, one line per method."""

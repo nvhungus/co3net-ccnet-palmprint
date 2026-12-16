@@ -28,11 +28,15 @@ def load_scores(path: Path) -> tuple[np.ndarray, np.ndarray]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--scores", required=True, type=Path)
     ap.add_argument("--threshold-from", type=Path, help="validation scores used to pick thresholds")
     ap.add_argument("--far", nargs="+", type=float, default=[1e-2, 1e-3, 1e-4])
-    ap.add_argument("--similarity", action="store_true", help="scores are similarities (default: distances)")
+    ap.add_argument(
+        "--similarity", action="store_true", help="scores are similarities (default: distances)"
+    )
     ap.add_argument("--plot", type=Path, help="directory for roc.png / det.png")
     ap.add_argument("--name", default="model", help="legend label")
     args = ap.parse_args()
@@ -46,7 +50,9 @@ def main() -> None:
         val_eer, val_eer_thr = metrics.eer(vg, vi, is_distance=is_dist)
         ops = {"eer_threshold_from_val": val_eer_thr}
         for f in args.far:
-            ops[f"far={f:g}_threshold_from_val"] = metrics.threshold_at_far(vi, f, is_distance=is_dist)
+            ops[f"far={f:g}_threshold_from_val"] = metrics.threshold_at_far(
+                vi, f, is_distance=is_dist
+            )
         report["val_eer"] = val_eer
         report["operating_points_on_test"] = {
             name: {"threshold": t, **metrics.rates_at_threshold(g, i, t, is_distance=is_dist)}
