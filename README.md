@@ -107,7 +107,7 @@ pip install torch torchvision
 # 2) everything else
 pip install -r requirements.txt
 pip install -e .
-pre-commit install --hook-type pre-commit --hook-type commit-msg
+python -m pre_commit install --hook-type pre-commit --hook-type commit-msg
 
 pytest            # quick sanity check
 ```
