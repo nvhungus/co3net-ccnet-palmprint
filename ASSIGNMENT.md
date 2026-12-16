@@ -1,0 +1,162 @@
+# Task Assignment
+
+This file is the **single source of truth** for who does what. The course
+compares the commit history with this table, so:
+
+* every task below has exactly **one owner** (the person who commits the
+  work) and **one reviewer** (the person who approves the PR);
+* nobody commits work assigned to someone else (see `CONTRIBUTING.md` §3);
+* this file can only be changed through a PR approved by the team lead, and
+  every change is recorded in the [change log](#7-change-log).
+
+Rules for *how* to work are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+
+## 1. Team
+
+| ID | Member | GitHub | Team | Role | Planned contribution |
+|---|---|---|---|---|---|
+| M1 | Nguyễn Việt Hùng | [@nvhungus](https://github.com/nvhungus) | Shared | **Team lead**, data & protocol, integration | 16.67 % |
+| M2 | Nguyễn Ngọc Khoa | [@khoaoe](https://github.com/khoaoe) | Shared | Matching, evaluation, demo | 16.67 % |
+| M3 | Trần Hoàng Gia Bảo | [@trhgbao](https://github.com/trhgbao) | CO3Net | CO3Net lead | 16.67 % |
+| M4 | Bùi Duy Bảo | [@zeepaulus](https://github.com/zeepaulus) | CO3Net | Losses, training loop, environment | 16.67 % |
+| M5 | Chung Tín Đạt | [@ChungDat](https://github.com/ChungDat) | CCNet | CCNet lead | 16.67 % |
+| M6 | Tống Thanh Phúc | [@fuxi611](https://github.com/fuxi611) | CCNet | Learnable Gabor layer, Fusion Code baseline | 16.67 % |
+
+**Deputy lead:** M2 (Khoa) — approves PRs authored by the lead and takes
+over the lead's duties if M1 is unavailable.
+
+## 2. Code ownership and review pairs
+
+The owner writes and maintains the path; the reviewer must approve every PR
+that touches it. `.github/CODEOWNERS` enforces this table on GitHub.
+
+| Path | Owner | Reviewer |
+|---|---|---|
+| `data/`, `splits/`, `scripts/prepare_data.py`, `scripts/make_splits.py`, `src/palmrec/data/` | M1 Hùng | M2 Khoa |
+| `src/palmrec/matching.py`, `src/palmrec/metrics.py`, `scripts/evaluate.py`, `scripts/demo.py`, `results/` | M2 Khoa | M1 Hùng |
+| `src/palmrec/models/co3net.py`, `configs/co3net_*.yaml` | M3 Gia Bảo | M6 Phúc |
+| `src/palmrec/losses.py`, `scripts/train.py`, `src/palmrec/utils/`, `configs/default.yaml`, `requirements.txt`, `pyproject.toml` | M4 Duy Bảo | M5 Đạt |
+| `src/palmrec/models/ccnet.py`, `configs/ccnet_*.yaml` | M5 Đạt | M4 Duy Bảo |
+| `src/palmrec/models/gabor.py`, `baselines/` | M6 Phúc | M3 Gia Bảo |
+| `src/palmrec/models/__init__.py` (model interface) | M4 Duy Bảo | M3 Gia Bảo **and** M5 Đạt |
+| `third_party/` (submodule pointers, patches) | M1 Hùng | M3 Gia Bảo / M5 Đạt |
+| `docs/code_paper_mapping.md` | rows per §3 | M3 Gia Bảo / M5 Đạt |
+| `README.md`, `ASSIGNMENT.md`, `CONTRIBUTING.md`, `.github/` | M1 Hùng | M2 Khoa |
+
+Tests live next to what they test: whoever owns a module owns its tests in
+`tests/`.
+
+## 3. Seminar 2 tasks (experimental-setup stage)
+
+Status values: `todo` · `doing` · `review` · `done`. Every task has a GitHub
+Issue with the same ID in its title, e.g. `[S2-04] Map CO3Net model code`.
+
+| ID | Task | Owner | Reviewer | Depends on | Deliverable / Definition of Done | Due | Status |
+|---|---|---|---|---|---|---|---|
+| S2-01 | Request dataset licenses (Tongji first, then IITD, PolyU) | M1 | M2 | — | Requests sent; license table in `data/README.md` filled | Week 1 | todo |
+| S2-02 | Run the **original CO3Net** code on Tongji (original protocol, reduced epochs allowed) | M3 | M4 | S2-01 | `docs/run_reports/original_co3net.md` from the template: environment, command, epochs, EER obtained, errors met; any fix stored as a patch in `third_party/patches/` | Week 2 | todo |
+| S2-03 | Run the **original CCNet** code on Tongji (same conditions as S2-02) | M5 | M6 | S2-01 | `docs/run_reports/original_ccnet.md`, patches as above | Week 2 | todo |
+| S2-04 | Code↔paper mapping, rows 1–2 (data, augmentation) for both papers | M1 | M2 | — | Rows filled with `file:function` and paper section; differences explained | Week 1 | todo |
+| S2-05 | Mapping row 3 (learnable Gabor) for both papers; verify notes (b), (c) | M6 | M3 | — | Row 3 + notes (b), (c) with `file:line` | Week 1 | todo |
+| S2-06 | Mapping rows 4, 5, 7 (CO3Net competition, coordinate attention, FC); notes (e)–(g) | M3 | M6 | — | Rows + notes with `file:line` | Week 1 | todo |
+| S2-07 | Mapping rows 4, 6, 7 (CCNet competition block, SE, FC) | M5 | M4 | — | Rows with `file:line` | Week 1 | todo |
+| S2-08 | Mapping rows 8–11 (losses, loss weights, training loop) for both papers; notes (a), (d) | M4 | M5 | — | Rows + notes with `file:line` | Week 1 | todo |
+| S2-09 | Mapping rows 12–14 (matching, EER, genuine/impostor) for both papers | M2 | M1 | — | Rows with `file:line`; how the official code forms pairs | Week 1 | todo |
+| S2-10 | Model **interface contract**: `forward` signature, embedding dimension, config keys | M4 | M3 + M5 | S2-06, S2-07, S2-08 | Docstring in `src/palmrec/models/__init__.py`; both team leads approve. **No model code is merged before this.** | Week 2 | todo |
+| S2-11 | Evaluation protocol: enrolment/probe rule, pair counts, threshold selection on val | M2 | M1 | — | Section "Protocol" in `splits/README.md`; numbers of genuine/impostor pairs per split | Week 2 | todo |
+| S2-12 | Data list generation for Tongji + identity-disjoint splits | M1 | M2 | S2-01 | `prepare_data.py` writes `data/tongji_all.txt`; `splits/tongji/*.txt` committed; command logged in `splits/README.md` | Week 2 | todo |
+| S2-13 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M5 | — | Lock file committed; README §3 updated | Week 1 | todo |
+| S2-14 | Fusion Code baseline design (filters, parameters, matching) | M6 | M3 | — | `baselines/fusion_code/README.md` with parameters taken from the book chapter | Week 2 | todo |
+| S2-15 | Demo video script (genuine, impostor, failure case; blurring method) | M2 | M6 | S2-11 | `docs/demo_plan.md` | Week 2 | todo |
+| S2-16 | Update README §6 (status) before submission | M1 | M2 | all | README reflects the real state at the submission commit | Submission −1 day | todo |
+
+### Seminar 2 report (written on Overleaf, not in this repo)
+
+| Report section | Writer(s) | Reviewer |
+|---|---|---|
+| Cover, method summary (≤ ½ page), response to TA feedback on Seminar 1 | M1 | M2 |
+| §2 Setup — data, licenses, identity-disjoint split, threshold on val | M1 | M2 |
+| §2 Setup — metrics (M2), baseline (M6), environment, seed, changes vs. papers (M4) | M2, M6, M4 | M5 |
+| §3 Code reading — CO3Net part | M3 (model), M4 (losses/training) | M5 |
+| §3 Code reading — CCNet part | M5 (model), M6 (Gabor) | M3 |
+| §4 Plan — limitations to test, experiments | M4 (CO3Net), M5 (CCNet) | M3 |
+| §4 Plan — demo script | M2 | M6 |
+| §4 Plan — weekly schedule, risks; Appendix (assignment, AI usage) | M1 | everyone |
+
+## 4. Final-project tasks (after Seminar 2)
+
+| ID | Task | Owner | Reviewer | Depends on | Definition of Done |
+|---|---|---|---|---|---|
+| F-01 | `PalmprintDataset` (ROI loading, transforms, two real views per identity) | M1 | M2 | S2-12 | Unit test with a fake folder; matches mapping rows 1–2 |
+| F-02 | Learnable Gabor layer `gabor.py` | M6 | M3 | S2-10 | Unit test: output shape, zero-mean kernel if adopted, gradients flow |
+| F-03 | CO3Net re-implementation `co3net.py` | M3 | M6 | F-02 | Forward pass test; parameter count compared with the paper |
+| F-04 | CCNet re-implementation `ccnet.py` | M5 | M4 | F-02 | Forward pass test; parameter count compared with the paper |
+| F-05 | Losses: margin head + SupCon `losses.py` | M4 | M5 | S2-10 | Unit tests on toy batches |
+| F-06 | Training loop `train.py` (seed, checkpoints, W&B, score dump) | M4 | M5 | F-01, F-05 | 1-epoch smoke run on a tiny subset |
+| F-07 | Matching + checkpoint evaluation mode | M2 | M1 | S2-11 | Produces `scores_val.npz`, `scores_test.npz` |
+| F-08 | Fusion Code baseline implementation + scores | M6 | M3 | S2-14, S2-12 | EER on the test split in `results/fusion_code/` |
+| F-09 | Reproduce CO3Net (original protocol) with our code | M3 | M4 | F-03, F-06 | EER vs. paper and vs. S2-02 in `results/` |
+| F-10 | Reproduce CCNet (original protocol) with our code | M5 | M6 | F-04, F-06 | EER vs. paper and vs. S2-03 in `results/` |
+| F-11 | Open-set protocol experiment + `w2` sweep (CO3Net) | M4 | M3 | F-09 | Results table, seeds 0–2 |
+| F-12 | Open-set protocol experiment (CCNet) + ablation of the competition block | M5 | M6 | F-10 | Results table, seeds 0–2 |
+| F-13 | Bootstrap confidence intervals by identity | M2 | M1 | F-07 | CI for every EER in the final tables |
+| F-14 | Cross-dataset test (train Tongji → test IITD) | M1 | M2 | F-09, F-10 | Results table |
+| F-15 | Improvement experiment from Seminar 1 (Đ2 binary codes or Đ3 phase) | M6 | M4 | F-09, F-10 | Results table + short analysis |
+| F-16 | Demo video recording and editing | M2 | M6 | F-07 | Video with blurred biometric regions |
+| F-17 | Final report integration, README final state | M1 | M2 | all | Submission package |
+
+## 5. Timeline
+
+The lead fills in the real dates once the deadlines are announced.
+
+| Week | Dates | Milestone |
+|---|---|---|
+| 1 | TODO | S2-01, S2-04 … S2-09, S2-13 done; mapping table complete |
+| 2 | TODO | S2-02, S2-03, S2-10, S2-11, S2-12, S2-14, S2-15 done |
+| 3 | TODO | Seminar 2 report reviewed; S2-16; **Seminar 2 submission** (tag `seminar2`) |
+| 4–5 | TODO | F-01 … F-08 |
+| 6–7 | TODO | F-09 … F-15 |
+| 8 | TODO | F-16, F-17; **final submission** (tag `final`) |
+
+## 6. Contribution tracking
+
+* Contribution is measured by **finished tasks** (merged PRs closing the
+  task's Issue), not by line counts.
+* At each submission the lead fills the table below from the merged PRs;
+  every member must approve it in the submission PR.
+* Re-assigning a task (illness, blocked GPU, …) is allowed only through a PR
+  to this file, approved by the lead and the two members involved, with a
+  line in the change log.
+
+| Member | Tasks done (Seminar 2) | Tasks done (final) | Agreed % |
+|---|---|---|---|
+| M1 Hùng | | | |
+| M2 Khoa | | | |
+| M3 Gia Bảo | | | |
+| M4 Duy Bảo | | | |
+| M5 Đạt | | | |
+| M6 Phúc | | | |
+
+## 7. Change log
+
+| Date | Change | Approved by |
+|---|---|---|
+| 2026-12-16 | Initial assignment | M1 (pending team sign-off) |
+
+## 8. Sign-off
+
+Each member confirms they have read this file and `CONTRIBUTING.md` by
+adding the date to their own row **in their own PR** (branch
+`docs/<issue>-signoff-<github-name>`). This is also everyone's first
+practice of the branch → PR → review → merge workflow.
+
+| Member | Read and agreed on |
+|---|---|
+| M1 Hùng | |
+| M2 Khoa | |
+| M3 Gia Bảo | |
+| M4 Duy Bảo | |
+| M5 Đạt | |
+| M6 Phúc | |
