@@ -206,7 +206,7 @@ Rules:
 
 | Forbidden | Where it goes instead |
 |---|---|
-| Palm images or any biometric data (`*.bmp`, `*.tif(f)`, dataset archives) | `data/` (git-ignored) on your machine / Drive |
+| Palm images or any biometric data (`*.bmp`, `*.tif(f)`, dataset archives) | `data/` (git-ignored) on your own machine, downloaded by yourself from the official source (`data/README.md`); never shared or re-uploaded |
 | Model weights (`*.pth`, `*.pt`, `*.ckpt`, `*.onnx`, `*.safetensors`) | `checkpoints/` (git-ignored) + shared Drive folder; link in README |
 | API keys, tokens, passwords, `.env` | `.env` on your machine (git-ignored); `wandb login` |
 | Demo frames / videos showing unblurred palms | `demo_outputs/` (git-ignored) |

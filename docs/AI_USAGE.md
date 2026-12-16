@@ -8,4 +8,6 @@ as the affected change. This table is copied into the report appendix.
 | Date | Member | Tool | Purpose | Files / PR | Verified by |
 |---|---|---|---|---|---|
 | 2026-12-16 | M1 Hùng | Claude (Anthropic) | Generated the repository skeleton: README, `.gitignore`, configs, `src/palmrec/utils/`, `src/palmrec/metrics.py`, `src/palmrec/data/splits.py`, CLI scripts, stubs with TODOs, tests | initial commits `200be09`, `dd2470b` | TODO (team review) |
-| 2026-12-16 | M1 Hùng | Claude (Anthropic) | Drafted `ASSIGNMENT.md`, `CONTRIBUTING.md`, `.github/` (CI, CODEOWNERS, templates, rule-check script) and `.pre-commit-config.yaml` | PR #TODO | TODO |
+| 2026-12-16 | M1 Hùng | Claude (Anthropic) | Drafted `ASSIGNMENT.md`, `CONTRIBUTING.md`, `.github/` (CI, CODEOWNERS, templates, rule-check script) and `.pre-commit-config.yaml` | commits `21e9809` … `bc53804` | TODO |
+| 2026-12-16 | M1 Hùng | Claude (Anthropic) | Diagnosed pre-commit being blocked by Windows Smart App Control; rewrote the hooks to run as `python -m` modules | PR #1 | TODO |
+| 2026-12-16 | M1 Hùng | Claude (Anthropic) | Checked the official dataset pages and corrected the dataset access information (Tongji public download, IITD online form, PolyU page not found) in `data/README.md`, `README.md`, `ASSIGNMENT.md`, `CONTRIBUTING.md`, `scripts/prepare_data.py`; extracted and verified the Tongji ROI archive (counts, names, image size) and documented the file-naming rule from the official `genText.py` | commit `docs(data): correct dataset access procedures and terms` | TODO |

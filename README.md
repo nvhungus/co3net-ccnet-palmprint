@@ -119,9 +119,11 @@ report. After the environment is final, freeze it with
 
 ## 4. Data download and preparation
 
-Biometric data is **never** committed. All datasets require a license
-agreement from their owners — see [`data/README.md`](data/README.md) for
-where to request each one and the expected folder layout.
+Biometric data is **never** committed. Tongji (the main dataset) is a public
+download from its official page; IITD needs an online application. See
+[`data/README.md`](data/README.md) for the access procedure, terms of use,
+citations and expected folder layout of each dataset. Every member downloads
+the data from the official source; we never share or re-upload copies.
 
 ```bash
 # check that the dataset is where the config expects it
@@ -162,7 +164,7 @@ config.
 
 - [x] Repository skeleton, configs, seeding, evaluation metrics, identity-disjoint split tool
 - [x] Team rules, task assignment, CI and code-owner reviews
-- [ ] Obtain dataset licenses (Tongji first, then IITD / PolyU)
+- [ ] Download Tongji (public); apply for IITD access
 - [ ] Run the original CO3Net and CCNet code on Tongji (original protocol)
 - [ ] Fill in the code ↔ paper mapping table ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
 - [ ] Re-implement shared LGF, CO3Net, CCNet, losses, matching
@@ -177,7 +179,7 @@ Mandatory workflow rules: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Member | GitHub | Team | Main responsibility |
 |---|---|---|---|
-| Nguyễn Việt Hùng (lead) | [@nvhungus](https://github.com/nvhungus) | Shared | Data licenses, identity-disjoint splits, dataset loader, integration |
+| Nguyễn Việt Hùng (lead) | [@nvhungus](https://github.com/nvhungus) | Shared | Dataset access, identity-disjoint splits, dataset loader, integration |
 | Nguyễn Ngọc Khoa | [@khoaoe](https://github.com/khoaoe) | Shared | Matching, evaluation pipeline, bootstrap CI, demo |
 | Trần Hoàng Gia Bảo | [@trhgbao](https://github.com/trhgbao) | CO3Net | Original-code run, CO3Net re-implementation |
 | Bùi Duy Bảo | [@zeepaulus](https://github.com/zeepaulus) | CO3Net | Losses, training loop, environment, CO3Net experiments |

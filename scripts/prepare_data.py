@@ -1,7 +1,8 @@
 """Check that a dataset is in place before training.
 
-Datasets cannot be downloaded automatically (each needs a signed license),
-so this script only verifies the folder and counts images.
+Datasets are downloaded by hand from their official sources (see
+data/README.md: Tongji is a public download, IITD needs an online
+application), so this script only verifies the folder and counts images.
 
     python scripts/prepare_data.py --dataset tongji --root data/tongji
 """
