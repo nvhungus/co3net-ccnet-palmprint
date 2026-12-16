@@ -1,0 +1,43 @@
+# Runs on every PR into main. Branch protection requires the "checks" job to pass.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history: needed to check every commit of the PR
+          submodules: false       # official code is not needed for our tests
+
+      - name: Repository rules (branch name, commit messages, forbidden files, secrets)
+        if: github.event_name == 'pull_request'
+        run: >
+          python3 .github/scripts/check_pr.py
+          --base "origin/${{ github.base_ref }}"
+          --head "${{ github.event.pull_request.head.sha }}"
+          --branch "${{ github.head_ref }}"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install (CPU only, no PyTorch needed for the current tests)
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pyyaml matplotlib pytest ruff
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Tests
+        run: pytest -q

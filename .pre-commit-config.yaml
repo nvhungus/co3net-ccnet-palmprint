@@ -1,0 +1,35 @@
+# Local guards -- install once with:
+#   pre-commit install --hook-type pre-commit --hook-type commit-msg
+# Bypassing them with --no-verify is forbidden (CONTRIBUTING.md).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: no-commit-to-branch          # never commit on main
+        args: [--branch, main]
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: forbidden-files
+        name: block data / weights / secrets
+        entry: "Forbidden file type: data, weights, archives and secrets must not be committed (CONTRIBUTING.md section 8)."
+        language: fail
+        files: '(?i)(\.(bmp|tiff?|pth|pt|ckpt|onnx|safetensors|h5|npz|npy|mat|zip|rar|7z|tar|gz|key|pem)$|(^|/)\.env$|^data/(?!README\.md$))'
+      - id: commit-message-format
+        name: commit message format
+        entry: python .github/scripts/check_pr.py --commit-msg
+        language: system
+        stages: [commit-msg]
