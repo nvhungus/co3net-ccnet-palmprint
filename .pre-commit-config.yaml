@@ -1,28 +1,71 @@
-# Local guards -- install once with:
-#   pre-commit install --hook-type pre-commit --hook-type commit-msg
+# Local guards -- install once (see CONTRIBUTING.md section 1):
+#   python -m pre_commit install --hook-type pre-commit --hook-type commit-msg
 # Bypassing them with --no-verify is forbidden (CONTRIBUTING.md).
-repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
-    hooks:
-      - id: no-commit-to-branch          # never commit on main
-        args: [--branch, main]
-      - id: check-added-large-files
-        args: [--maxkb=2048]
-      - id: detect-private-key
-      - id: check-merge-conflict
-      - id: check-yaml
-      - id: end-of-file-fixer
-      - id: trailing-whitespace
-        args: [--markdown-linebreak-ext=md]
+#
+# Every hook runs as `python -m <module>` inside the virtualenv that pre-commit
+# creates, instead of the console-script .exe files pip generates. Windows 11
+# Smart App Control / Application Control blocks those unsigned .exe files
+# (WinError 4551); python.exe itself is allowed.
 
+default_language_version:
+  python: python3
+
+repos:
   - repo: local
     hooks:
+      # ---- generic file checks (pre-commit-hooks, run as modules) ----
+      - id: no-commit-to-branch
+        name: do not commit to main
+        entry: python -m pre_commit_hooks.no_commit_to_branch --branch main
+        language: python
+        additional_dependencies: [pre-commit-hooks==5.0.0]
+        pass_filenames: false
+        always_run: true
+      - id: check-added-large-files
+        name: block files larger than 2 MB
+        entry: python -m pre_commit_hooks.check_added_large_files --maxkb=2048
+        language: python
+        additional_dependencies: [pre-commit-hooks==5.0.0]
+      - id: detect-private-key
+        name: detect private keys
+        entry: python -m pre_commit_hooks.detect_private_key
+        language: python
+        additional_dependencies: [pre-commit-hooks==5.0.0]
+        types: [text]
+      - id: check-merge-conflict
+        name: check for merge-conflict markers
+        entry: python -m pre_commit_hooks.check_merge_conflict
+        language: python
+        additional_dependencies: [pre-commit-hooks==5.0.0]
+        types: [text]
+      - id: check-yaml
+        name: check yaml syntax
+        entry: python -m pre_commit_hooks.check_yaml
+        language: python
+        additional_dependencies: [pre-commit-hooks==5.0.0]
+        types: [yaml]
+      - id: end-of-file-fixer
+        name: fix end of files
+        entry: python -m pre_commit_hooks.end_of_file_fixer
+        language: python
+        additional_dependencies: [pre-commit-hooks==5.0.0]
+        types: [text]
+      - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: python -m pre_commit_hooks.trailing_whitespace_fixer --markdown-linebreak-ext=md
+        language: python
+        additional_dependencies: [pre-commit-hooks==5.0.0]
+        types: [text]
+
+      # ---- lint (same ruff version as CI) ----
       - id: ruff
         name: ruff check
-        entry: ruff check --force-exclude
-        language: system
+        entry: python -m ruff check --force-exclude
+        language: python
+        additional_dependencies: [ruff==0.15.1]
         types: [python]
+
+      # ---- repository rules ----
       - id: forbidden-files
         name: block data / weights / secrets
         entry: "Forbidden file type: data, weights, archives and secrets must not be committed (CONTRIBUTING.md section 8)."
@@ -31,5 +74,5 @@ repos:
       - id: commit-message-format
         name: commit message format
         entry: python .github/scripts/check_pr.py --commit-msg
-        language: system
+        language: python
         stages: [commit-msg]

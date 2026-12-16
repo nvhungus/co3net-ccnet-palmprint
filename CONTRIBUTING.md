@@ -41,8 +41,14 @@ cd co3net-ccnet-palmprint
 # 3. environment (see README §3), then the local guards
 pip install -r requirements.txt
 pip install -e .
-pre-commit install --hook-type pre-commit --hook-type commit-msg
+python -m pre_commit install --hook-type pre-commit --hook-type commit-msg
 ```
+
+Always call the tools as `python -m pre_commit` / `python -m ruff` (not
+`pre-commit` / `ruff` directly). On Windows 11, Smart App Control blocks the
+unsigned `.exe` launchers that pip creates (error *"An Application Control
+policy has blocked this file"*, WinError 4551); `python -m` avoids them. Use the
+same Python/conda environment in which you installed `requirements.txt`.
 
 `pre-commit` blocks, on your machine and before anything reaches GitHub:
 commits on `main`, files > 2 MB, private keys, merge-conflict markers,
@@ -257,7 +263,7 @@ git switch main && git pull
 git switch -c feat/<issue>-<desc>
 
 # work
-ruff check . && pytest
+python -m ruff check . && python -m pytest
 git status
 git add <files>
 git commit                       # write the message in the required format
