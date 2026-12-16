@@ -1,0 +1,43 @@
+# ---- Biometric data: NEVER commit ----
+data/*
+!data/README.md
+*.bmp
+*.tif
+*.tiff
+demo_outputs/
+
+# ---- Model weights / checkpoints ----
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.safetensors
+
+# ---- Experiment tracking / logs ----
+wandb/
+runs/
+lightning_logs/
+outputs/
+*.log
+
+# ---- Secrets ----
+.env
+*.key
+credentials*.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+build/
+dist/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

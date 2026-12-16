@@ -1,0 +1,37 @@
+# Shared defaults. Model-specific configs inherit from this file via `_base_`.
+# Values marked "official" come from the README of the official repositories
+# (train.py defaults); change them only with a note in the report.
+
+seed: 42                    # also run 0, 1, 2 for mean +- std
+deterministic: true         # cudnn.deterministic, no benchmark
+
+data:
+  name: tongji
+  root: data/tongji         # git-ignored, see data/README.md
+  splits_dir: splits/tongji # identity-disjoint lists made by scripts/make_splits.py
+  image_size: 128           # TODO: verify against the official dataset.py
+  num_workers: 4
+
+train:
+  batch_size: 1024          # official default; reduce if GPU memory is short
+  epochs: 3000              # official default; we expect to reduce this
+  lr: 0.001                 # official
+  lr_step: 500              # official `redstep`
+  test_interval: 1000
+  save_interval: 500
+
+loss:
+  ce_weight: 0.8            # official `weight1`
+  supcon_weight: 0.2        # official `weight2`
+  temperature: 0.07         # official `temp`
+
+eval:
+  far_targets: [1.0e-2, 1.0e-3, 1.0e-4]
+  score_type: distance      # arccos(cos)/pi -> lower = more similar
+
+output_dir: results/${name}
+checkpoint_dir: checkpoints/${name}
+
+wandb:
+  enabled: false
+  project: co3net-ccnet-palmprint

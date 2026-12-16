@@ -1,0 +1,180 @@
+# CO3Net & CCNet Palmprint Recognition — Reproduction
+
+Reproduction (running the original code + re-implementing the core) of two
+Gabor-based competitive networks for palmprint recognition, with the
+**Fusion Code** method from the Handbook of Biometrics (Ch. 9) as a
+hand-crafted baseline.
+
+> Course: Biometrics (HCMUS) — Seminar 2 / Final project, Group 6.
+> Status: **experimental setup stage** — see [Current status](#6-current-status-and-remaining-work).
+
+---
+
+## 1. Description and original papers
+
+| | Paper | Official code |
+|---|---|---|
+| **CO3Net** | Z. Yang *et al.*, "CO3Net: Coordinate-aware contrastive competitive neural network for palmprint recognition," *IEEE Trans. Instrum. Meas.*, vol. 72, 2023, Art. no. 2514114, doi: [10.1109/TIM.2023.3276506](https://doi.org/10.1109/TIM.2023.3276506) | [Zi-YuanYang/CO3Net](https://github.com/Zi-YuanYang/CO3Net) |
+| **CCNet** | Z. Yang *et al.*, "Comprehensive competition mechanism in palmprint recognition," *IEEE Trans. Inf. Forensics Security*, vol. 18, pp. 5160–5170, 2023, doi: [10.1109/TIFS.2023.3306104](https://doi.org/10.1109/TIFS.2023.3306104) | [Zi-YuanYang/CCNet](https://github.com/Zi-YuanYang/CCNet) |
+| **Baseline** | G. Lu, D. Zhang, W. K. Kong, and M. Wong, "A palmprint authentication system," in *Handbook of Biometrics*, Springer, 2008, ch. 9, pp. 171–187, doi: [10.1007/978-0-387-71041-9_9](https://doi.org/10.1007/978-0-387-71041-9_9) | — (re-implemented here) |
+
+Both networks share the same skeleton — learnable Gabor filters (LGF) →
+softmax-based competition → feature concatenation → FC embedding, trained with
+cross-entropy + supervised contrastive loss and matched by
+`arccos(cos)/π`. CO3Net adds **coordinate attention**; CCNet adds a
+**comprehensive competition block** (channel + spatial competition, SE) and
+uses both 1st- and 2nd-order texture.
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@article{yang2023co3net,
+  author  = {Yang, Ziyuan and Xia, Wenjun and Qiao, Yifan and Lu, Zexin and Zhang, Bob and Leng, Lu and Zhang, Yi},
+  title   = {{CO3Net}: Coordinate-Aware Contrastive Competitive Neural Network for Palmprint Recognition},
+  journal = {IEEE Transactions on Instrumentation and Measurement},
+  volume  = {72},
+  year    = {2023},
+  note    = {Art. no. 2514114},
+  doi     = {10.1109/TIM.2023.3276506}
+}
+
+@article{yang2023ccnet,
+  author  = {Yang, Ziyuan and Huangfu, Huijie and Leng, Lu and Zhang, Bob and Teoh, Andrew Beng Jin and Zhang, Yi},
+  title   = {Comprehensive Competition Mechanism in Palmprint Recognition},
+  journal = {IEEE Transactions on Information Forensics and Security},
+  volume  = {18},
+  pages   = {5160--5170},
+  year    = {2023},
+  doi     = {10.1109/TIFS.2023.3306104}
+}
+```
+</details>
+
+### What is ours and what is inherited
+
+| Path | Origin |
+|---|---|
+| `third_party/CO3Net/`, `third_party/CCNet/` | **Inherited.** Unmodified git submodules of the official repositories, pinned to a fixed commit. The upstream repositories have **no license file**; we only reference them and do not copy their code into our sources. |
+| `third_party/patches/` | Ours. Minimal patches needed to run the original code (if any), documented one by one. |
+| everything else (`src/`, `scripts/`, `baselines/`, `configs/`, `tests/`, `docs/`) | **Written by the group.** Where an AI tool was used it is declared in the report appendix. |
+
+## 2. Repository structure
+
+```
+co3net-ccnet-palmprint/
+├── README.md                 # this file
+├── CONTRIBUTING.md           # branch / commit / PR rules for the team
+├── requirements.txt          # Python dependencies (PyTorch installed separately)
+├── pyproject.toml            # makes `src/palmrec` installable (pip install -e .)
+├── .env.example              # template for secrets (never commit the real .env)
+├── configs/                  # YAML configs: hyper-parameters, data paths, seed
+├── splits/                   # identity-disjoint train/val/test file lists (no images)
+├── data/                     # raw datasets — git-ignored, only data/README.md is tracked
+├── third_party/              # official code as git submodules (+ patches/)
+├── src/palmrec/              # our shared package
+│   ├── data/                 #   dataset loader, identity-disjoint splitting
+│   ├── models/               #   gabor.py (shared LGF), co3net.py, ccnet.py
+│   ├── losses.py             #   CE / ArcMargin + supervised contrastive loss
+│   ├── matching.py           #   cosine -> arccos/pi distance
+│   ├── metrics.py            #   EER, FAR/FRR, TAR@FAR, ROC/DET, d'
+│   └── utils/                #   seeding, config loading
+├── baselines/fusion_code/    # hand-crafted baseline (Handbook of Biometrics, ch. 9)
+├── scripts/                  # CLI entry points: prepare data, make splits, train, evaluate, demo
+├── results/                  # small CSV / plots only (no palm images, no weights)
+├── docs/                     # code <-> paper mapping, notes for the reports
+└── tests/                    # unit tests (pytest)
+```
+
+## 3. Installation
+
+Requirements: **Python 3.10** (3.9–3.11 should work), a CUDA GPU for training.
+
+```bash
+git clone --recursive https://github.com/<org>/co3net-ccnet-palmprint.git
+cd co3net-ccnet-palmprint
+# if you cloned without --recursive:
+git submodule update --init --recursive
+
+conda create -n palmrec python=3.10 -y
+conda activate palmrec
+
+# 1) PyTorch: pick the command for your CUDA version at https://pytorch.org/get-started/locally/
+pip install torch torchvision
+# 2) everything else
+pip install -r requirements.txt
+pip install -e .
+
+pytest            # quick sanity check
+```
+
+The official code was written for PyTorch 1.10 + CUDA 11.3. We use a recent
+PyTorch 2.x instead; this is listed as a deviation from the papers in the
+report. After the environment is final, freeze it with
+`pip freeze > requirements-lock.txt` and commit that file.
+
+## 4. Data download and preparation
+
+Biometric data is **never** committed. All datasets require a license
+agreement from their owners — see [`data/README.md`](data/README.md) for
+where to request each one and the expected folder layout.
+
+```bash
+# check that the dataset is where the config expects it
+python scripts/prepare_data.py --dataset tongji --root data/tongji
+
+# build identity-disjoint train/val/test lists (written to splits/)
+python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42
+```
+
+## 5. Planned commands (train / evaluate / demo)
+
+All randomness is controlled by `seed` in the config (**default seed: 42**;
+additional runs: 0, 1, 2 for mean ± std).
+
+```bash
+# --- our re-implementation ---
+python scripts/train.py    --config configs/co3net_tongji.yaml
+python scripts/train.py    --config configs/ccnet_tongji.yaml
+python scripts/evaluate.py --scores results/co3net_tongji/scores_test.npz \
+                           --threshold-from results/co3net_tongji/scores_val.npz \
+                           --far 1e-3 1e-4 --plot results/co3net_tongji
+python scripts/demo.py     --config configs/co3net_tongji.yaml --checkpoint <path>
+
+# --- baseline ---
+python baselines/fusion_code/fusion_code.py --root data/tongji
+
+# --- original code (inside the submodules, see their README) ---
+cd third_party/CO3Net
+python train.py --id_num 600 --train_set_file <train.txt> --test_set_file <test.txt> \
+                --des_path <checkpoint_dir> --path_rst <result_dir>
+```
+
+Experiment tracking with Weights & Biases is optional: run `wandb login`
+once (the key stays on your machine), then set `wandb.enabled: true` in the
+config.
+
+## 6. Current status and remaining work
+
+- [x] Repository skeleton, configs, seeding, evaluation metrics, identity-disjoint split tool
+- [ ] Obtain dataset licenses (Tongji first, then IITD / PolyU)
+- [ ] Run the original CO3Net and CCNet code on Tongji (original protocol)
+- [ ] Fill in the code ↔ paper mapping table ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
+- [ ] Re-implement shared LGF, CO3Net, CCNet, losses, matching
+- [ ] Fusion Code baseline
+- [ ] Identity-disjoint (open-set) protocol, threshold chosen on the validation split
+- [ ] Ablations / cross-dataset experiments, demo video
+
+## 7. Team and task assignment
+
+| Member | GitHub | Main responsibility |
+|---|---|---|
+| Bùi Duy Bảo | `@TODO` | TODO |
+| Trần Hoàng Gia Bảo | `@TODO` | TODO |
+| Chung Tín Đạt | `@TODO` | TODO |
+| Nguyễn Việt Hùng | `@TODO` | TODO |
+| Nguyễn Ngọc Khoa | `@TODO` | TODO |
+| Tống Thanh Phúc | `@TODO` | TODO |
+
+The commit history is checked against this table — everyone commits from
+their own GitHub account (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).

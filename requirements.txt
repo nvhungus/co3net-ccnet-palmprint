@@ -1,0 +1,17 @@
+# PyTorch is NOT listed here because the right wheel depends on your CUDA
+# version. Install it first from https://pytorch.org/get-started/locally/
+#   pip install torch torchvision
+# Then:
+#   pip install -r requirements.txt
+#
+# Once the team environment is final, freeze exact versions with
+#   pip freeze > requirements-lock.txt
+
+numpy>=1.24
+pyyaml>=6.0
+matplotlib>=3.7
+opencv-python>=4.8
+pillow>=10.0
+tqdm>=4.66
+pytest>=7.4
+wandb>=0.16        # optional experiment tracking
