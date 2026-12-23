@@ -27,6 +27,7 @@ files (checked 2026-12-23).
 |---|---|---|---|
 | tongji | `python scripts/prepare_data.py --dataset tongji --root data/tongji --write-list` then `python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42` | M1 Hùng (S2-12) | 2026-12-23 |
 | 11khands | `python scripts/prepare_data.py --dataset 11khands --root data/11khands --write-list` then `python scripts/make_splits.py --list data/11khands_all.txt --out splits/11khands --seed 42` | M1 Hùng (S2-12) | 2026-12-23 |
+| 11khands (ROI paths) | then `python scripts/extract_roi_11khands.py --root data/11khands --rewrite-splits splits/11khands` (see `data/README.md`) | M1 Hùng (F-18) | 2026-12-24 |
 
 `data/<dataset>_all.txt` stays in `data/` (git-ignored); only the split files
 are committed.
@@ -38,9 +39,14 @@ are committed.
 | Tongji | train | 180 | 360 | 7,200 |
 | Tongji | val | 60 | 120 | 2,400 |
 | Tongji | test | 60 | 120 | 2,400 |
-| 11K Hands (palmar) | train | 113 | 224 | 3,206 |
-| 11K Hands (palmar) | val | 38 | 75 | 1,267 |
-| 11K Hands (palmar) | test | 38 | 76 | 923 |
+| 11K Hands (palmar ROI) | train | 113 | 224 | 3,195 |
+| 11K Hands (palmar ROI) | val | 37 | 73 | 1,232 |
+| 11K Hands (palmar ROI) | test | 38 | 76 | 923 |
+
+11K Hands counts are after F-18: the 46 images whose ROI extraction failed
+(FTE) were removed (train −11, val −35, test −0). One val subject (`0001597`,
+2 palms) lost all its images; every remaining palm keeps ≥ 2 images. Before
+F-18 the split had 3,206 / 1,267 / 923 images and 38 val subjects.
 
 11K Hands has an unbalanced number of images per palm (2 … 71), so equal
 numbers of subjects give unequal numbers of images.
@@ -58,8 +64,8 @@ report.
 | Tongji | train | 68,400 | 25,848,000 | 36,000 | 12,924,000 |
 | Tongji | val | 22,800 | 2,856,000 | 12,000 | 1,428,000 |
 | Tongji | test | 22,800 | 2,856,000 | 12,000 | 1,428,000 |
-| 11K Hands | train | 28,238 | 5,109,377 | — | — |
-| 11K Hands | val | 14,996 | 787,015 | — | — |
+| 11K Hands | train | 28,129 | 5,074,286 | — | — |
+| 11K Hands | val | 14,705 | 743,591 | — | — |
 | 11K Hands | test | 6,871 | 418,632 | — | — |
 
 * **Tongji** has two sessions: within val/test, session 1 images can be
@@ -90,10 +96,12 @@ together would be lost.
 
 ## 11K Hands paths and the ROI step
 
-The 11K Hands lists point to the original full-hand photos
-(`Hands/Hand_XXXXXXX.jpg`). Task F-18 extracts one palm ROI per image with the
-**same file stem**; it then rewrites these split files to the ROI paths
-**without changing which subject is in which split** (images whose ROI
-extraction fails are removed and reported as failure-to-enrol). Do not
-re-run `make_splits.py` for 11K Hands after F-18: dropping a whole subject
-would reshuffle every split.
+The 11K Hands lists point to the palm ROIs (`roi/Hand_XXXXXXX.png`, relative
+to `data/11khands`), written by F-18 from the full-hand photos with the
+**same file stem**. The rewrite **did not change which subject is in which
+split**; images whose ROI extraction failed were removed and are reported as
+failure-to-enrol (FTE). The identity-disjoint check was re-run on the
+rewritten files (2026-12-24). Do not re-run `make_splits.py` for 11K Hands:
+it starts from the photo list and would undo the ROI paths; dropping a whole
+subject would also reshuffle every split. To rebuild from scratch, run the
+two S2-12 commands and then the F-18 command, in that order.

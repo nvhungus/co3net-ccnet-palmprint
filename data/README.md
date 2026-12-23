@@ -103,7 +103,11 @@ data/
 │   └── session2/        # 00001.bmp … 06000.bmp
 ├── 11khands/
 │   ├── Hands/           # Hand_0000002.jpg … Hand_0011744.jpg (11,076 JPEG, 1600 × 1200 RGB)
-│   └── HandInfo.csv     # metadata, one row per image
+│   ├── HandInfo.csv     # metadata, one row per image
+│   ├── roi/             # Hand_XXXXXXX.png, 128 × 128 palm ROIs written by F-18 (5,350 files)
+│   ├── roi_log.csv      # F-18: status, failure reason and geometry of every palmar image
+│   ├── roi_mean.png     # F-18: mean ROI (alignment check)
+│   └── roi_samples.png  # F-18: blurred contact sheet of 48 random ROIs (review only)
 ├── tongji_all.txt       # written by `prepare_data.py --write-list` (S2-12):
 │                        # "<path relative to data/tongji> <palm_id> <subject_id>"
 └── 11khands_all.txt     # same, palmar images only, paths relative to data/11khands
@@ -195,14 +199,71 @@ python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --s
 * Images per palmar hand: min 2, median ≈ 13, max 71 (unbalanced);
   363 hands have ≥ 5 images, 258 have ≥ 10.
 * 1,404 palmar images have `accessories = 1` (rings, watches…), 71 have
-  `irregularities = 1`. Whether to drop them is decided in F-18 and reported.
+  `irregularities = 1`. **They are kept**: the ROI step handles them (0 of
+  them fail, see below), and rings rarely reach the ROI.
 * **Single session** (no time gap between captures, unlike Tongji).
 * **No ROI is provided**: the files are full-hand photos, 1600 × 1200 RGB
-  (sampled), hand on a white background. F-18 extracts a palm ROI (valley
-  points between fingers → rotate → crop → 128 × 128 grayscale) so that the
-  same networks can run on both datasets.
+  (sampled), hand on a white background, wrist entering from the top border,
+  fingers often closed. F-18 extracts a 128 × 128 grayscale palm ROI so that
+  the same networks can run on both datasets (next section).
 * For the identity-disjoint split, group by **subject** (`id`), so that the
   two palms of one person never end up in different splits.
+
+## 11K Hands palm ROI (F-18, measured on 2026-12-24)
+
+Command (about 2.5 min with 6 workers; writes only git-ignored files under
+`data/11khands/`, plus the split rewrite):
+
+```bash
+python scripts/extract_roi_11khands.py --root data/11khands --workers 6 \
+    --compare-tongji data/tongji --rewrite-splits splits/11khands
+```
+
+**Method** (`src/palmrec/data/roi_11khands.py`; the classic finger-valley
+method does not work here because most fingers are closed):
+
+1. Hand mask on a 4× down-scaled copy: distance from white `1 - min(R,G,B)`,
+   Otsu threshold computed without very dark pixels (sleeves), clamped to
+   [0.08, 0.35]; non-skin pixels (grey-dark, or hue outside red–yellow)
+   removed; opening, largest component, closing, hole filling.
+2. Palm centre and size `R`: largest inscribed circle of the mask
+   (maximum of the distance transform).
+3. Hand axis: the wrist is the longest run of hand/arm/sleeve pixels along
+   the image border, which must touch the **top** border (always true in
+   11K Hands); the axis is the mean direction of the mask pixels farther
+   than 1.4 R from the centre within ±50° of the wrist→centre direction
+   (the fingers).
+4. ROI square: side **1.1 R**, centre moved **0.15 R** towards the fingers
+   and **0.2 R** away from the thumb, rotated so the fingers point up,
+   sampled at full resolution, resized to 128 × 128.
+5. Right palms are mirrored, so every ROI looks like a left palm, as Tongji's.
+
+**How the parameters were chosen** (random samples of 48–300 palmar images,
+`scratch` scripts not committed; numbers re-measured on the full run):
+
+| Choice | Evidence |
+|---|---|
+| mirror right palms | in the un-mirrored ROI frame the thumb is on opposite sides for left (61 of 65 clear cases) and right palms (66 of 70); after mirroring, the palm-line structure (high-pass mean ROI) of left and right palms correlates at 0.56 |
+| lateral 0.2 R away from the thumb | removes the dark thenar-crease band on the thumb side of the mean ROI; with the opposite sign, left/right structure correlation drops from 0.66 to 0.35 (250 + 250 images) |
+| shift 0.15 R (top edge at 0.7 R above the centre) | with the top edge at 0.95 R, about 1 ROI in 5 contained finger gaps or rings (48-image contact sheet); at 0.7 R almost none (1 of 48) |
+| side 1.1 R | largest square that stays ≥ 97 % on the hand mask for 100 % of a 300-image sample |
+| top border required for the wrist | 14 images whose fingertips touch the bottom border would otherwise be cropped upside-down |
+
+The raw (not high-pass) correlation of the mean ROIs is dominated by the
+lighting, which is fixed in the camera frame and flips with the mirroring,
+so it is printed but not used to choose parameters.
+
+**Result:** 5,350 of 5,396 palmar images give an ROI. **Failure-to-enrol
+(FTE) = 46 images (0.85 %)**: 32 "hand does not touch the image border", 14
+"wrist not on the top border". The failures come from only 3 subjects
+(`0001597`: 35, `0001093`: 8, `0001503`: 3); none has `accessories = 1` or
+`irregularities = 1`. QA: overlays of the most tilted hands (axis > 40° from
+vertical), of the 13 hands whose arm enters through a top corner and of 24
+random hands were checked by eye. Known limitation: a few ROIs (about 1 in
+50) still show finger gaps at the top edge.
+
+The split files were then rewritten to the ROI paths (see
+`splits/README.md`): FTE images are removed, subjects keep their split.
 
 ## Notes
 
