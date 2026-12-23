@@ -87,3 +87,29 @@ def split_by_identity(
         name: sorted((s for subj in subj_ids for s in by_subject[subj]), key=lambda s: s.path)
         for name, subj_ids in groups.items()
     }
+
+
+def check_splits(samples: list[Sample], splits: dict[str, list[Sample]]) -> None:
+    """Raise ``ValueError`` unless ``splits`` is a valid identity-disjoint partition.
+
+    Checks that every palm belongs to one subject, that no subject or palm is
+    shared by two splits, and that the splits together hold every sample once.
+    """
+    palm_owner: dict[str, str] = {}
+    for s in samples:
+        if palm_owner.setdefault(s.palm_id, s.subject_id) != s.subject_id:
+            raise ValueError(f"palm {s.palm_id} belongs to two subjects")
+
+    names = list(splits)
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            for attr in ("subject_id", "palm_id"):
+                shared = {getattr(s, attr) for s in splits[a]} & {
+                    getattr(s, attr) for s in splits[b]
+                }
+                if shared:
+                    raise ValueError(f"{attr} shared by {a} and {b}: {sorted(shared)[:3]}")
+
+    together = sorted((s for v in splits.values() for s in v), key=lambda s: s.path)
+    if together != sorted(samples, key=lambda s: s.path):
+        raise ValueError("splits do not contain every sample exactly once")

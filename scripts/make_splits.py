@@ -1,8 +1,12 @@
 """Build identity-disjoint train/val/test lists.
 
-    python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42
+    python scripts/make_splits.py --list data/tongji_all.txt   --out splits/tongji   --seed 42
+    python scripts/make_splits.py --list data/11khands_all.txt --out splits/11khands --seed 42
 
-Writes train.txt, val.txt, test.txt (paths + ids only, no images) to --out.
+Subjects (persons) are shuffled with --seed and cut by --ratios, so both
+hands of a person always land in the same split. The result is checked
+(no subject or palm in two splits, every sample exactly once) before
+train.txt, val.txt and test.txt are written to --out (paths + ids only).
 """
 
 from __future__ import annotations
@@ -10,7 +14,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from palmrec.data import read_list, split_by_identity, write_list
+from palmrec.data import check_splits, read_list, split_by_identity, write_list
 
 
 def main() -> None:
@@ -27,12 +31,16 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
-    splits = split_by_identity(read_list(args.list), tuple(args.ratios), args.seed)
-    for name, samples in splits.items():
-        write_list(samples, args.out / f"{name}.txt")
-        n_palms = len({s.palm_id for s in samples})
-        n_subj = len({s.subject_id for s in samples})
-        print(f"{name:5s}: {len(samples):6d} images, {n_palms:4d} palms, {n_subj:4d} subjects")
+    samples = read_list(args.list)
+    splits = split_by_identity(samples, tuple(args.ratios), args.seed)
+    check_splits(samples, splits)
+
+    for name, part in splits.items():
+        write_list(part, args.out / f"{name}.txt")
+        n_palms = len({s.palm_id for s in part})
+        n_subj = len({s.subject_id for s in part})
+        print(f"{name:5s}: {len(part):6d} images, {n_palms:4d} palms, {n_subj:4d} subjects")
+    print(f"checked: identity-disjoint, {len(samples)} samples in total; wrote {args.out}")
 
 
 if __name__ == "__main__":
