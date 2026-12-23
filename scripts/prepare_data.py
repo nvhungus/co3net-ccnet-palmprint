@@ -38,6 +38,10 @@ EXPECTED_LIST = {
     "11khands": (5396, 375, 189),
 }
 
+# Sub-folder holding the downloaded images, when other files (e.g. the ROIs
+# written by scripts/extract_roi_11khands.py) live under the same --root.
+IMAGE_SUBDIR = {"11khands": "Hands"}
+
 
 def build_list(dataset: str, root: Path):
     if dataset == "tongji":
@@ -67,9 +71,10 @@ def main() -> int:
         print(f"[error] {args.root} does not exist. See data/README.md.")
         return 1
 
-    images = [p for p in args.root.rglob("*") if p.suffix.lower() in IMAGE_EXT]
+    image_dir = args.root / IMAGE_SUBDIR.get(args.dataset, "")
+    images = [p for p in image_dir.rglob("*") if p.suffix.lower() in IMAGE_EXT]
     expected = EXPECTED_FILES[args.dataset]
-    print(f"{args.dataset}: found {len(images)} images under {args.root} (expected: {expected})")
+    print(f"{args.dataset}: found {len(images)} images under {image_dir} (expected: {expected})")
     if len(images) != expected:
         print("[warn] count differs from the expected one -- check the extraction.")
 
