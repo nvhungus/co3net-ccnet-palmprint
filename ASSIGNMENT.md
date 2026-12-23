@@ -160,4 +160,4 @@ practice of the branch → PR → review → merge workflow.
 | M3 Gia Bảo | |
 | M4 Duy Bảo | |
 | M5 Đạt | |
-| M6 Phúc | |
+| M6 Phúc | 2026-12-23 |
