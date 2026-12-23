@@ -104,8 +104,9 @@ data/
 ├── 11khands/
 │   ├── Hands/           # Hand_0000002.jpg … Hand_0011744.jpg (11,076 JPEG, 1600 × 1200 RGB)
 │   └── HandInfo.csv     # metadata, one row per image
-└── tongji_all.txt       # written by scripts/prepare_data.py (S2-12):
-                         # "<path relative to data/tongji> <palm_id> <subject_id>"
+├── tongji_all.txt       # written by `prepare_data.py --write-list` (S2-12):
+│                        # "<path relative to data/tongji> <palm_id> <subject_id>"
+└── 11khands_all.txt     # same, palmar images only, paths relative to data/11khands
 ```
 
 ## Getting Tongji (every member, once)
@@ -140,21 +141,22 @@ Checked on the downloaded archive (2026-12-16) and in the official
   same palm. This is exactly the rule of the official `genText.py`
   (`userID = int((userID-1)/10)`).
 * **Session** = folder name.
-* **Subject (person)**: not encoded in the file name. The official
-  `genText.py` has a commented-out filter `userID % 2 != 0` for a
-  `test_right.txt` list, which suggests that palms `2k` and `2k+1` are the two
-  hands of one person (subject = `palm_id // 2`). **Not confirmed yet** —
-  verify it in S2-12 before using it for the identity-disjoint split.
+* **Subject (person)** = `palm_id // 2` → 0 … 299: palms `2k` and `2k+1` are
+  the two hands of one person. Not encoded in the file name nor stated on the
+  dataset page; implied by the official `genText.py` (commented-out filter
+  `userID % 2 != 0` for a `test_right.txt` list) and **supported by a check
+  on the images in S2-12** (palms `2k`, `2k+1` share their capture
+  conditions; details in [`splits/README.md`](../splits/README.md)).
 * The official list files contain paths like `./TongJi/session1/00001.bmp 0`
   (folder `TongJi`, relative to the official repository). To run the original
   code (S2-02, S2-03), regenerate the lists so they point to `data/tongji/`
   and keep them **outside** the submodule (do not add files inside
   `third_party/`).
 
-Then:
+Then (only needed to re-create the committed split files):
 
 ```bash
-python scripts/prepare_data.py --dataset tongji --root data/tongji
+python scripts/prepare_data.py --dataset tongji --root data/tongji --write-list
 python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42
 ```
 
