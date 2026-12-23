@@ -119,8 +119,9 @@ report. After the environment is final, freeze it with
 
 ## 4. Data download and preparation
 
-Biometric data is **never** committed. Tongji (the main dataset) is a public
-download from its official page; IITD needs an online application. See
+Biometric data is **never** committed. Tongji (the main dataset) and 11K Hands
+(the second dataset, used for the cross-dataset test) are public downloads
+from their official pages; IITD access was not granted. See
 [`data/README.md`](data/README.md) for the access procedure, terms of use,
 citations and expected folder layout of each dataset. Every member downloads
 the data from the official source; we never share or re-upload copies.
@@ -164,7 +165,8 @@ config.
 
 - [x] Repository skeleton, configs, seeding, evaluation metrics, identity-disjoint split tool
 - [x] Team rules, task assignment, CI and code-owner reviews
-- [ ] Download Tongji (public); apply for IITD access
+- [x] Download Tongji (main dataset) and 11K Hands (second dataset); IITD access not granted
+- [ ] 11K Hands palm ROI extraction (F-18)
 - [ ] Run the original CO3Net and CCNet code on Tongji (original protocol)
 - [ ] Fill in the code ↔ paper mapping table ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
 - [ ] Re-implement shared LGF, CO3Net, CCNet, losses, matching
