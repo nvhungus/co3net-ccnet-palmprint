@@ -56,7 +56,7 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 
 | ID | Issue | Task | Owner | Reviewer | Depends on | Deliverable / Definition of Done | Due | Status |
 |---|---|---|---|---|---|---|---|---|
-| S2-01 | #2 | Obtain datasets: download Tongji (public, no request), apply for IITD access (online form), record terms of use | M1 | M2 | — | Tongji downloaded and counts checked; access table, terms and Tongji file-naming rule filled in `data/README.md` | Week 1 | todo |
+| S2-01 | #2 | Obtain datasets: download Tongji (public, no request) and the second dataset 11K Hands (public; IITD access was not granted), record terms of use | M1 | M2 | — | Tongji and 11K Hands downloaded and counts checked; access table, terms, file-naming rules and 11K Hands facts filled in `data/README.md` | Week 1 | todo |
 | S2-02 | #3 | Run the **original CO3Net** code on Tongji (original protocol, reduced epochs allowed) | M3 | M4 | S2-01, S2-13 | `docs/run_reports/original_co3net.md` from the template: environment, command, epochs, EER obtained, errors met; any fix stored as a patch in `third_party/patches/` | Week 2 | todo |
 | S2-03 | #4 | Run the **original CCNet** code on Tongji (same conditions as S2-02) | M5 | M6 | S2-01, S2-13 | `docs/run_reports/original_ccnet.md`, patches as above | Week 2 | todo |
 | S2-04 | #5 | Code↔paper mapping, rows 1–2 (data, augmentation) for both papers | M1 | M2 | — | Rows filled with `file:function` and paper section; differences explained | Week 1 | todo |
@@ -103,10 +103,11 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 | F-11 | Open-set protocol experiment + `w2` sweep (CO3Net) | M4 | M3 | F-09 | Results table, seeds 0–2 |
 | F-12 | Open-set protocol experiment (CCNet) + ablation of the competition block | M5 | M6 | F-10 | Results table, seeds 0–2 |
 | F-13 | Bootstrap confidence intervals by identity | M2 | M1 | F-07 | CI for every EER in the final tables |
-| F-14 | Cross-dataset test (train Tongji → test IITD) | M1 | M2 | F-09, F-10 | Results table |
+| F-14 | Cross-dataset test Tongji ↔ 11K Hands (train on one, test on the other, both directions) | M1 | M2 | F-09, F-10, F-18 | Results table |
 | F-15 | Improvement experiment from Seminar 1 (Đ2 binary codes or Đ3 phase) | M6 | M4 | F-09, F-10 | Results table + short analysis |
 | F-16 | Demo video recording and editing | M2 | M6 | F-07 | Video with blurred biometric regions |
 | F-17 | Final report integration, README final state | M1 | M2 | all | Submission package |
+| F-18 | 11K Hands palm ROI extraction (palmar images only) + list file `data/11khands_all.txt` | M1 | M2 | S2-01 | Script in `scripts/`; ROI 128 × 128 grayscale; failure rate and dropped images reported; blurred sample sheet checked by the reviewer (not committed) |
 
 ## 5. Timeline
 
