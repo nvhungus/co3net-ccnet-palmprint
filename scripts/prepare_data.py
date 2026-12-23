@@ -1,8 +1,8 @@
 """Check that a dataset is in place before training.
 
 Datasets are downloaded by hand from their official sources (see
-data/README.md: Tongji is a public download, IITD needs an online
-application), so this script only verifies the folder and counts images.
+data/README.md: Tongji and 11K Hands are public downloads), so this
+script only verifies the folder and counts images.
 
     python scripts/prepare_data.py --dataset tongji --root data/tongji
 """
@@ -20,6 +20,7 @@ EXPECTED = {
     "tongji": 12000,
     "polyu": 7752,
     "iitd": 2601,
+    "11khands": 11076,  # all images; 5,396 are palmar (see data/README.md)
     "multispectral": 6000,  # per spectrum
 }
 
