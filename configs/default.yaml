@@ -24,6 +24,9 @@ loss:
   ce_weight: 0.8            # official `weight1`
   supcon_weight: 0.2        # official `weight2`
   temperature: 0.07         # official `temp`
+  margin_scale: 30.0        # official ArcMarginProduct `s`
+  margin: 0.5               # official ArcMarginProduct `m`
+  easy_margin: false        # official ArcMarginProduct `easy_margin`
 
 eval:
   far_targets: [1.0e-2, 1.0e-3, 1.0e-4]
