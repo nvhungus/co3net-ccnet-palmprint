@@ -1,0 +1,104 @@
+# Environment & Hardware Specification (S2-13)
+
+This document records the team's Python/PyTorch/CUDA environment, per-member
+hardware inventory, compatibility findings for the official `third_party/`
+code, and the fallback plan if local GPU resources are insufficient. It is
+the source for the **environment / changes vs. papers / risks** parts of the
+Seminar 2 report (§2 and §4).
+
+---
+
+## 1. Team hardware & GPU inventory
+
+Collect each member's specs via comments on Issue #14 and update this table
+before merging.
+
+| ID | Member | GitHub | OS | GPU + VRAM | CUDA Driver | Colab / Kaggle |
+|---|---|---|---|---|---|---|
+| M1 | Nguyễn Việt Hùng | `@nvhungus` | TODO (Issue #14) | TODO | TODO | TODO |
+| M2 | Nguyễn Ngọc Khoa | `@khoaoe` | TODO (Issue #14) | TODO | TODO | TODO |
+| M3 | Trần Hoàng Gia Bảo | `@trhgbao` | TODO (Issue #14) | TODO | TODO | TODO |
+| M4 | Bùi Duy Bảo | `@zeepaulus` | Windows 11 | NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM) | 591.44 (CUDA 12.x capable) | Yes (Colab & Kaggle) |
+| M5 | Chung Tín Đạt | `@ChungDat` | TODO (Issue #14) | TODO | TODO | TODO |
+| M6 | Tống Thanh Phúc | `@fuxi611` | TODO (Issue #14) | TODO | TODO | TODO |
+
+---
+
+## 2. Chosen software stack & rationale
+
+| Component | Official papers / repos | Our team standard | Rationale |
+|---|---|---|---|
+| Python | 3.7–3.8 (circa 2022) | **3.10** (tested on 3.10.0) | Matches `pyproject.toml` (`>=3.9`), supported by PyTorch 2.x and `ruff` |
+| PyTorch / torchvision | PyTorch `1.10` + CUDA `11.3` | **PyTorch `2.4+` + CUDA `12.1` or `12.4`** (CPU wheel for non-GPU dev/tests) | PyTorch 1.10 + CUDA 11.3 wheels do not support Ada Lovelace (RTX 40-series, compute capability 8.9) and are incompatible with modern CUDA 12 drivers / Colab / Kaggle |
+| Core libraries | `third_party/*/requirements.txt` | `requirements.txt` + `requirements-lock.txt` | Drops unused visualization/logging deps (`visdom`, `tensorboardX`, `torchsummary`, `h5py`); adds `pyyaml`, `pytest`, `ruff==0.15.1`, `pre-commit`, `wandb` |
+
+### Generating the lock file
+
+Run in a **clean** `palmrec` environment after installing PyTorch and
+`requirements.txt`:
+
+```bash
+pip freeze > requirements-lock.txt
+```
+
+*(Pending: generate and commit `requirements-lock.txt` on the final clean
+environment before merging PR #14.)*
+
+---
+
+## 3. Compatibility audit of `third_party/` official code
+
+Both `third_party/CO3Net/requirements.txt` and `third_party/CCNet/requirements.txt`
+are identical and list:
+
+```text
+scipy, matplotlib, visdom, torchsummary, tensorboardX,
+opencv-python-headless, opencv-contrib-python-headless, scikit-learn, h5py
+```
+
+Auditing the pinned submodules (`CO3Net` `7ba64943`, `CCNet` `9f1d83df`) for
+running under **Python 3.10 + PyTorch 2.x** (coordinate with `#3` and `#4`):
+
+1. **`torchvision` breaking change (`models/dataset.py` L95–96 in both repos):**
+   `T.RandomRotation(degrees=10, resample=Image.BICUBIC, ...)` raises
+   `TypeError: RandomRotation.__init__() got an unexpected keyword argument 'resample'`
+   in torchvision ≥ 0.14 (parameter renamed to `interpolation=T.InterpolationMode.BICUBIC`).
+   Needs a minimal patch in `third_party/patches/` for S2-02 / S2-03.
+2. **CLI argument type bug (`train.py` L311–312 in CO3Net, L312–313 in CCNet):**
+   `--test_interval` and `--save_interval` are declared with `type=str` while
+   defaults are ints (`1000`, `500`), causing `TypeError` on `epoch % args.test_interval`
+   if overridden from the CLI.
+3. **Unused upstream packages:** `visdom`, `tensorboardX`, `torchsummary`, and `h5py`
+   are listed in `third_party/*/requirements.txt` but are not required by our
+   re-implementation (`src/palmrec/`). `scipy` and `scikit-learn` may be needed
+   only when running the upstream `getEER.py` / `getGI.py` scripts (S2-02, S2-03).
+4. **Python 3.10 `SyntaxWarning` (`models/dataset.py` L27):** `if c is not 1:`
+   emits a `SyntaxWarning` (harmless at runtime; should be `!=` in our own code).
+5. **Windows Smart App Control:** Always invoke tools via `python -m pytest`,
+   `python -m ruff`, and `python -m pre_commit` (see `CONTRIBUTING.md` §1).
+
+---
+
+## 4. Changes vs. papers (input for Seminar 2 report §2)
+
+* **PyTorch 2.x + CUDA 12.x** instead of PyTorch 1.10 + CUDA 11.3 (required for
+  modern GPUs and cloud runtimes; numerical impact is negligible).
+* **Deterministic seeding** (`seed=42` for dev; `0, 1, 2` for final mean ± std;
+  `cudnn.deterministic=True`) — the official scripts set no random seed.
+* **Batch size / epoch budget** adjusted to available VRAM when needed (see §5);
+  all deviations are recorded in the corresponding `configs/*.yaml`.
+
+---
+
+## 5. GPU fallback plan (input for Seminar 2 report §4 — Risks)
+
+The official default `batch_size=1024` with 128 × 128 single-channel ROIs and
+two views per sample (`2048` forward passes per step) can exceed 8 GB VRAM on
+laptop GPUs (e.g. RTX 4060 8 GB).
+
+| Tier | Environment | VRAM | Plan / Mitigation |
+|---|---|---|---|
+| **Primary (local)** | Member GPU (e.g. RTX 4060 8 GB) | 8 GB | Use `batch_size: 256` or `512` (or gradient accumulation to match effective batch 1024); enable AMP (`torch.amp.autocast`) if verified not to alter EER; save checkpoints to local `checkpoints/` |
+| **Cloud fallback 1** | **Kaggle Notebooks** (2× T4 16 GB or P100 16 GB, 30 h/week GPU quota) | 16 GB | Supports `batch_size: 512–1024`; mount Tongji ROI (98 MB) privately per user (never public Kaggle dataset); download `metrics.json` & plots, save weights to team Drive |
+| **Cloud fallback 2** | **Google Colab** (T4 15 GB) | 15 GB | Use for shorter runs / ablations with checkpoints synced to personal Google Drive to survive session disconnects |
+| **CPU-only members** | Any laptop (no GPU) | — | Run development, `python -m ruff check .`, and `python -m pytest` (all unit tests use tiny synthetic tensors and require no GPU) |
