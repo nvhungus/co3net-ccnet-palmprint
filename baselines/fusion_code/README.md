@@ -3,8 +3,9 @@
 Hand-crafted baseline from G. Lu, D. Zhang, W. K. Kong, and M. Wong,
 "A palmprint authentication system," *Handbook of Biometrics*, ch. 9, 2008
 (the book chapter analysed in Seminar 1). The chapter summarises the PolyU
-on-line palmprint system; the exact equations and parameter values are those
-of the two original papers by the same authors, which the chapter cites:
+on-line palmprint system. The exact equations and parameter values come from
+two original papers of the same group; the chapter cites [PC], but for Fusion
+Code it cites the 2006 journal version [FC06], not [FC]:
 
 * **[FC]** A. W.-K. Kong and D. Zhang, "Feature-level fusion for effective
   palmprint authentication," in *Proc. Int. Conf. Biometric Authentication
@@ -12,11 +13,14 @@ of the two original papers by the same authors, which the chapter cites:
 * **[PC]** D. Zhang, W.-K. Kong, J. You, and M. Wong, "Online palmprint
   identification," *IEEE Trans. PAMI*, vol. 25, no. 9, pp. 1041–1050, 2003 —
   PalmCode: zero-DC adjustment (Eq. 2), mask, matching (Eq. 3).
+* **[FC06]** A. Kong, D. Zhang, and M. Kamel, "Palmprint identification using
+  feature-level fusion," *Pattern Recognit.*, vol. 39, no. 3, pp. 478–487,
+  2006, doi: 10.1016/j.patcog.2005.08.014 — later journal version, **not**
+  the one implemented here.
 
 We implement the **first version** of Fusion Code ([FC]: four circular Gabor
-filters, magnitude-based fusion). The later journal version (Kong, Zhang,
-Kamel, *Pattern Recognit.* 39(3), 2006) tunes the number of filters and uses
-elliptical filters; it is out of scope.
+filters, magnitude-based fusion). [FC06] uses elliptical Gabor filters; it is
+out of scope.
 
 Implementation: `fusion_code.py` (task F-08). This file is the design that
 F-08 must follow; any deviation is recorded in §7. The interface is fixed in §9.
@@ -25,11 +29,15 @@ F-08 must follow; any deviation is recorded in §7. The interface is fixed in §
 before merging, M6 adds the chapter page of each item marked [FC]/[PC] below
 (filter bank, coding, matching), so every parameter has a book reference too.
 
-**Reference value.** Fusion Code on Tongji, as reported in the comparison
-tables of CO3Net / CCNet under the **papers' protocol** (closed-set, session
-1 → session 2): **EER = 0.0731 %** (value given in Issue #15; table number to
-be added). Our number is measured under our identity-disjoint protocol (§6) and
-is therefore not expected to match it exactly; F-08 reports both side by side.
+**Reference value (2006 version, not ours).** Recent papers report
+**EER = 0.0731 %** for "Fusion Code" on Tongji (Lin et al., *Electronics*
+12(11), 2455, 2023; Brisley et al., arXiv:2504.11306, Table 1). Lin et al. cite
+**[FC06]** for the method, and the reference lists of CO3Net and CCNet also
+contain [FC06] and not [FC]. The number is therefore attributed to the 2006
+version. It is not a result of [FC06] itself: Tongji was published in 2017.
+It is **not a target** for our [FC] implementation: both the version of the
+method and the protocol differ (§6). Still to check in the CO3Net / CCNet PDFs
+(M6): the table number and the value printed there.
 
 ---
 
@@ -117,13 +125,17 @@ mean (`docs/code_paper_mapping.md`, note (c)) — the same zero-DC idea as
 
 [PC] §3.1 masks non-palm pixels (black platform border in the PolyU device)
 with an intensity threshold. Tongji ROIs are already cropped inside the palm
-(checked on every 20th image = 600 ROIs: all 128 × 128, darkest pixel ≥ 45 in
-99 % of them, none with a dark border band), so:
+(checked on all 12,000 ROIs, 2026-12-26: all 128 × 128, darkest pixel ≥ 45 in
+99 % of them, no 4×4 border cell with mean < 25), so:
 
 * default: **mask = all ones** (every code cell valid);
 * option `mask_threshold` (default `None`): cells whose 4×4 ROI block has mean
   intensity below the threshold are masked — kept so the same code runs on
-  IITD in F-14, where some ROIs may contain background.
+  11K Hands in F-14. Measured on the 5,350 extracted ROIs
+  (2026-12-26): all 128 × 128, at least 99.9 % of every ROI lies on the hand
+  mask; 124 ROIs have a 4×4 border cell with mean < 25 and 293 have one with mean
+  ≥ 250. A lower threshold cannot mask bright cells, so the default stays
+  all ones; F-08 checks these ROIs before enabling the option.
 
 ## 5. Matching
 
@@ -164,19 +176,24 @@ Same protocol as the networks (owned by S2-11 / `splits/README.md`):
       --far 1e-2 1e-3 1e-4 --plot results/fusion_code --name "Fusion Code"
   ```
 
-* Pair-count example (if the test split has 120 palms × 10 images per
-  session): genuine = 120 × 10 × 10 = 12,000, impostor = 120 × 119 × 100 =
+* Pair counts (val and test each have 120 palms × 10 images per session,
+  `splits/README.md`): genuine = 120 × 10 × 10 = 12,000, impostor = 120 × 119 × 100 =
   1,428,000. The exact numbers are reported by S2-11.
 * Cost: 25 shifts × ~1.4 M pairs × 1,024 cells. Encode each split once,
   pack bits (`np.packbits`) and use XOR + popcount on whole enrolment
   matrices; this runs on CPU in minutes. No GPU needed.
 
-* Comparison with the reference value (0.0731 %): F-08 also scores the
-  official closed-set lists of the CCNet repository (`data/train_Tongji.txt`
-  = session 1 as enrolment, `data/test_Tongji.txt` = session 2 as probes;
-  6,000 images and 600 palms each, checked) and reports that EER next to the
-  paper value. Only this run
-  is comparable with the papers' tables.
+* **11K Hands (F-14)** has a single session, so the session 1 → session 2
+  pairing above does not apply; the enrolment rule for it is fixed in S2-11.
+  Input: `splits/11khands/{val,test}.txt`, paths `roi/<stem>.png` relative to
+  `data/11khands` (128 × 128 grayscale, right palms mirrored). The Fusion Code
+  parameters stay the same as for Tongji.
+* Secondary run on the papers' lists: F-08 also scores the official closed-set
+  lists of the CCNet repository (`data/train_Tongji.txt` = session 1 as
+  enrolment, `data/test_Tongji.txt` = session 2 as probes; 6,000 images and
+  600 palms each, checked). This removes the protocol difference only. The
+  published 0.0731 % may be quoted next to it **only** with the note that it is
+  attributed to [FC06], so a gap is not evidence of an implementation error.
 
 Fixed parameters live in `baselines/fusion_code/config.yaml`
 (`u`, `sigma`, `ksize`, `orientations`, `stride`, `offset`, `max_shift`,
