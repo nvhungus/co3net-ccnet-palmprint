@@ -10,11 +10,98 @@ splits/<dataset>/val.txt     # model selection + decision threshold
 splits/<dataset>/test.txt    # final numbers only
 ```
 
-Default: 60 / 20 / 20 % of subjects, seed 42. Within val/test, session 1
-images are enrolled and session 2 images are probes.
+Line format: `<path relative to data/<dataset>> <palm_id> <subject_id>`.
+The **palm** is the identity (class) used for training and for genuine /
+impostor pairs; the **subject** (person) is the unit that is split, so the
+two hands of one person are always in the same split. Rules for reading ids
+from the file names: `src/palmrec/data/catalog.py`.
 
-Record here the exact command used to create each split:
+Default: 60 / 20 / 20 % of **subjects**, seed 42. `make_splits.py` checks
+before writing that no subject and no palm is in two splits and that every
+sample is used exactly once. Re-running the same command gives byte-identical
+files (checked 2026-12-23).
+
+## How the splits were created
 
 | Dataset | Command | Created by | Date |
 |---|---|---|---|
-| tongji | TODO | TODO | TODO |
+| tongji | `python scripts/prepare_data.py --dataset tongji --root data/tongji --write-list` then `python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42` | M1 Hùng (S2-12) | 2026-12-23 |
+| 11khands | `python scripts/prepare_data.py --dataset 11khands --root data/11khands --write-list` then `python scripts/make_splits.py --list data/11khands_all.txt --out splits/11khands --seed 42` | M1 Hùng (S2-12) | 2026-12-23 |
+| 11khands (ROI paths) | then `python scripts/extract_roi_11khands.py --root data/11khands --rewrite-splits splits/11khands` (see `data/README.md`) | M1 Hùng (F-18) | 2026-12-24 |
+
+`data/<dataset>_all.txt` stays in `data/` (git-ignored); only the split files
+are committed.
+
+## Content
+
+| Dataset | Split | Subjects | Palms | Images |
+|---|---|---:|---:|---:|
+| Tongji | train | 180 | 360 | 7,200 |
+| Tongji | val | 60 | 120 | 2,400 |
+| Tongji | test | 60 | 120 | 2,400 |
+| 11K Hands (palmar ROI) | train | 113 | 224 | 3,195 |
+| 11K Hands (palmar ROI) | val | 37 | 73 | 1,232 |
+| 11K Hands (palmar ROI) | test | 38 | 76 | 923 |
+
+11K Hands counts are after F-18: the 46 images whose ROI extraction failed
+(FTE) were removed (train −11, val −35, test −0). One val subject (`0001597`,
+2 palms) lost all its images; every remaining palm keeps ≥ 2 images. Before
+F-18 the split had 3,206 / 1,267 / 923 images and 38 val subjects.
+
+11K Hands has an unbalanced number of images per palm (2 … 71), so equal
+numbers of subjects give unequal numbers of images.
+
+### Genuine / impostor pairs (reference counts)
+
+A pair is **genuine** if both images come from the same palm, **impostor**
+otherwise (this includes the other hand of the same person, as in the
+papers, where each palm is a class). The final matching protocol is fixed in
+S2-11; these counts are given for the
+report.
+
+| Dataset | Split | All pairs within the split: genuine | impostor | Session 1 (enrolled) vs session 2 (probe): genuine | impostor |
+|---|---|---:|---:|---:|---:|
+| Tongji | train | 68,400 | 25,848,000 | 36,000 | 12,924,000 |
+| Tongji | val | 22,800 | 2,856,000 | 12,000 | 1,428,000 |
+| Tongji | test | 22,800 | 2,856,000 | 12,000 | 1,428,000 |
+| 11K Hands | train | 28,129 | 5,074,286 | — | — |
+| 11K Hands | val | 14,705 | 743,591 | — | — |
+| 11K Hands | test | 6,871 | 418,632 | — | — |
+
+* **Tongji** has two sessions: within val/test, session 1 images can be
+  enrolled and session 2 images used as probes (`palmrec.data.tongji_session`).
+* **11K Hands** has a single session, so S2-11 must choose another
+  enrolment rule (for example all pairs, or the first image(s) of each palm
+  enrolled and the rest as probes).
+
+## Tongji subject id: how it was checked
+
+The dataset page does not say which palms belong to the same person. We use
+**subject = palm // 2** (palms `2k` and `2k+1` = the two hands of one
+person, 300 subjects), because:
+
+1. the official `data/genText.py` of both repositories has a commented-out
+   filter `userID % 2 != 0` that builds a right-hand list, i.e. palms
+   alternate between the two hands;
+2. on the images (2026-12-23), per-palm mean brightness and contrast of the
+   pairs `(2k, 2k+1)` are much closer than for random pairs of palms (median
+   normalised distance 0.92 vs 1.52; permutation test, 2,000 shuffles,
+   p < 0.0005), whereas the shifted pairs `(2k+1, 2k+2)` look random (1.54).
+   So palms `2k` and `2k+1` were captured together, as expected for the two
+   hands of one volunteer.
+
+If the rule were wrong, the effect would be small: palms are still never
+shared between splits; only the guarantee that a person's two hands stay
+together would be lost.
+
+## 11K Hands paths and the ROI step
+
+The 11K Hands lists point to the palm ROIs (`roi/Hand_XXXXXXX.png`, relative
+to `data/11khands`), written by F-18 from the full-hand photos with the
+**same file stem**. The rewrite **did not change which subject is in which
+split**; images whose ROI extraction failed were removed and are reported as
+failure-to-enrol (FTE). The identity-disjoint check was re-run on the
+rewritten files (2026-12-24). Do not re-run `make_splits.py` for 11K Hands:
+it starts from the photo list and would undo the ROI paths; dropping a whole
+subject would also reshuffle every split. To rebuild from scratch, run the
+two S2-12 commands and then the F-18 command, in that order.

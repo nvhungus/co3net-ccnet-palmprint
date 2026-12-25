@@ -56,7 +56,7 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 
 | ID | Issue | Task | Owner | Reviewer | Depends on | Deliverable / Definition of Done | Due | Status |
 |---|---|---|---|---|---|---|---|---|
-| S2-01 | #2 | Obtain datasets: download Tongji (public, no request), apply for IITD access (online form), record terms of use | M1 | M2 | — | Tongji downloaded and counts checked; access table, terms and Tongji file-naming rule filled in `data/README.md` | Week 1 | todo |
+| S2-01 | #2 | Obtain datasets: download Tongji (public, no request) and the second dataset 11K Hands (public; IITD access was not granted), record terms of use | M1 | M2 | — | Tongji and 11K Hands downloaded and counts checked; access table, terms, file-naming rules and 11K Hands facts filled in `data/README.md` | Week 1 | todo |
 | S2-02 | #3 | Run the **original CO3Net** code on Tongji (original protocol, reduced epochs allowed) | M3 | M4 | S2-01, S2-13 | `docs/run_reports/original_co3net.md` from the template: environment, command, epochs, EER obtained, errors met; any fix stored as a patch in `third_party/patches/` | Week 2 | todo |
 | S2-03 | #4 | Run the **original CCNet** code on Tongji (same conditions as S2-02) | M5 | M6 | S2-01, S2-13 | `docs/run_reports/original_ccnet.md`, patches as above | Week 2 | todo |
 | S2-04 | #5 | Code↔paper mapping, rows 1–2 (data, augmentation) for both papers | M1 | M2 | — | Rows filled with `file:function` and paper section; differences explained | Week 1 | todo |
@@ -67,7 +67,7 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 | S2-09 | #10 | Mapping rows 12–14 (matching, EER, genuine/impostor) for both papers | M2 | M1 | — | Rows with `file:line`; how the official code forms pairs | Week 1 | todo |
 | S2-10 | #11 | Model **interface contract**: `forward` signature, embedding dimension, config keys | M4 | M3 + M5 | S2-06, S2-07, S2-08 | Docstring in `src/palmrec/models/__init__.py`; both team leads approve. **No model code is merged before this.** | Week 2 | todo |
 | S2-11 | #12 | Evaluation protocol: enrolment/probe rule, pair counts, threshold selection on val | M2 | M1 | S2-09 | Section "Protocol" in `splits/README.md`; numbers of genuine/impostor pairs per split | Week 2 | todo |
-| S2-12 | #13 | Data list generation for Tongji + identity-disjoint splits | M1 | M2 | S2-01 | `prepare_data.py` writes `data/tongji_all.txt`; `splits/tongji/*.txt` committed; command logged in `splits/README.md` | Week 2 | todo |
+| S2-12 | #13 | Data list generation for Tongji and 11K Hands + identity-disjoint splits | M1 | M2 | S2-01 | `prepare_data.py --write-list` writes `data/<dataset>_all.txt`; `splits/tongji/*.txt` and `splits/11khands/*.txt` committed; command logged in `splits/README.md` | Week 2 | todo |
 | S2-13 | #14 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M5 | — | Lock file committed; README §3 updated | Week 1 | todo |
 | S2-14 | #15 | Fusion Code baseline design (filters, parameters, matching) | M6 | M3 | — | `baselines/fusion_code/README.md` with parameters taken from the book chapter | Week 2 | todo |
 | S2-15 | #16 | Demo video script (genuine, impostor, failure case; blurring method) | M2 | M6 | S2-11 | `docs/demo_plan.md` | Week 2 | todo |
@@ -103,10 +103,11 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 | F-11 | Open-set protocol experiment + `w2` sweep (CO3Net) | M4 | M3 | F-09 | Results table, seeds 0–2 |
 | F-12 | Open-set protocol experiment (CCNet) + ablation of the competition block | M5 | M6 | F-10 | Results table, seeds 0–2 |
 | F-13 | Bootstrap confidence intervals by identity | M2 | M1 | F-07 | CI for every EER in the final tables |
-| F-14 | Cross-dataset test (train Tongji → test IITD) | M1 | M2 | F-09, F-10 | Results table |
+| F-14 | Cross-dataset test Tongji ↔ 11K Hands (train on one, test on the other, both directions) | M1 | M2 | F-09, F-10, F-18 | Results table |
 | F-15 | Improvement experiment from Seminar 1 (Đ2 binary codes or Đ3 phase) | M6 | M4 | F-09, F-10 | Results table + short analysis |
 | F-16 | Demo video recording and editing | M2 | M6 | F-07 | Video with blurred biometric regions |
 | F-17 | Final report integration, README final state | M1 | M2 | all | Submission package |
+| F-18 | 11K Hands palm ROI extraction (palmar images only) + rewrite of `splits/11khands` to the ROI paths (the list file `data/11khands_all.txt` was done in S2-12) | M1 | M2 | S2-01, S2-12 | Script in `scripts/`; ROI 128 × 128 grayscale; failure rate and dropped images reported; blurred sample sheet checked by the reviewer (not committed) |
 
 ## 5. Timeline
 
@@ -160,4 +161,4 @@ practice of the branch → PR → review → merge workflow.
 | M3 Gia Bảo | |
 | M4 Duy Bảo | |
 | M5 Đạt | |
-| M6 Phúc | |
+| M6 Phúc | 2026-12-23 |
