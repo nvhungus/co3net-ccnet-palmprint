@@ -1,0 +1,111 @@
+% ==========================================================
+% 2. ĐỌC HIỂU MÃ NGUỒN GỐC  (đề Seminar 2, mục 3.3)
+% Nguồn: docs/code_paper_mapping.md (S2-04 ... S2-09).
+% ==========================================================
+
+\section{Đọc hiểu mã nguồn gốc}
+
+\TODO{1--2 câu: phiên bản mã đã đọc (CO3Net commit \code{7ba6494},
+CCNet commit \code{9f1d83d}~\cite{co3netcode,ccnetcode}); chưa yêu cầu
+chạy ra kết quả.}
+
+% ----------------------------------------------------------
+\subsection{Bảng đối chiếu mã nguồn và bài báo}
+\label{sec:mapping}
+\Writer{M1 Hùng (tổng hợp từ \code{docs/code_paper_mapping.md})}{M3 Gia Bảo, M5 Đạt}
+
+\TODO{bảng gọn: thành phần (tiền xử lý, Gabor học được, khối cạnh tranh,
+attention/SE, FC, hàm mất mát, so khớp, EER) | công thức/mục trong bài báo |
+file::hàm trong mã | khớp / khác / bài báo không nêu.}
+
+% ----------------------------------------------------------
+\subsection{CO3Net}
+\label{sec:co3net-code}
+
+\subsubsection{Mô hình: khối cạnh tranh, coordinate attention, FC}
+\Writer{M3 Gia Bảo}{M5 Đạt}
+
+\TODO{các dòng 4, 5, 7 và ghi chú (e)--(g) của bảng đối chiếu.}
+
+\subsubsection{Hàm mất mát và vòng huấn luyện}
+\Writer{M4 Duy Bảo}{M5 Đạt}
+
+\TODO{các dòng 8--11 và ghi chú (a), (d): margin head ArcFace, SupCon,
+trọng số 0.8 : 0.2, optimizer và lịch learning rate.}
+
+% ----------------------------------------------------------
+\subsection{CCNet}
+\label{sec:ccnet-code}
+
+\subsubsection{Mô hình: cạnh tranh toàn diện, SE, đặc trưng bậc 2}
+\Writer{M5 Đạt}{M3 Gia Bảo}
+
+\TODO{các dòng 4, 6, 7 của bảng đối chiếu.}
+
+\subsubsection{Lớp Gabor học được}
+\Writer{M6 Phúc}{M3 Gia Bảo}
+
+Hai kho mã gốc dùng chung một lớp \code{GaborConv2d} giống hệt nhau
+(CO3Net: \code{models/compnet.py}, dòng 10--95; CCNet:
+\code{models/ccnet.py}, dòng 9--94). Lớp này cài đặt Eq.~(1) của
+\cite{yang2023co3net,yang2023ccnet}: đối chiếu với bản PDF, công thức trong mã
+trùng với Eq.~(1) của cả hai bài. Bộ kernel được sinh lại từ các tham số ở
+mỗi lần forward để gradient truyền được tới các tham số đó. Đọc mã và kiểm
+tra bằng số cho thấy hai điểm khác hoặc không được nêu trong bài báo (hai mục
+đầu) và hai đặc điểm cần lưu ý khi cài đặt lại (hai mục sau):
+\begin{itemize}
+  \item \textbf{Mỗi lớp chỉ học ba số vô hướng.} Trong mã,
+  \code{requires_grad=False} được đặt cho hướng $\theta_k = k\pi/N$ và
+  pha $\psi=0$ (CCNet dòng 47 và 51), nên hai tham số này không bao giờ thay
+  đổi. Trong khi đó, CO3Net liệt kê cả $\psi,\gamma,\sigma,u,\theta$ là tham số
+  được học, còn CCNet chỉ nói chung là tối ưu các siêu tham số của bộ lọc. Chỉ có
+  $\sigma$, $\gamma$ và tần số $f$ được học, và cả ba dùng chung cho mọi
+  hướng của lớp. Khi chạy \code{backward()}, gradient của $\theta,\psi$ là
+  \code{None}. Nhóm cho rằng đây là chủ ý: các hướng cố định và cách đều giữ
+  cho mỗi kênh gắn với một hướng, nhờ đó softmax theo kênh vẫn là phép cạnh
+  tranh giữa các hướng.
+  \item \textbf{Kernel zero-DC.} Mỗi bộ lọc bị trừ đi giá trị trung bình của
+  nó (dòng 83), bước mà bài báo không nhắc tới. Đây chính là phép hiệu chỉnh
+  zero-DC của PalmCode và Fusion Code~\cite{zhang2003online}. Nhờ đó đáp ứng
+  không phụ thuộc độ sáng cục bộ, điều quan trọng với ảnh chụp không tiếp
+  xúc.
+  \item \textbf{Dạng công thức của kernel.} Mã tính
+  $-\exp\!\big(-\tfrac{(\gamma x_\theta)^2+y_\theta^2}{16\sigma^2}\big)
+  \cos(2\pi f x_\theta+\psi)$. Đây đúng là Eq.~(1) của hai bài, vì
+  $2(2\sqrt{2}\sigma)^2=16\sigma^2$, nhưng khác dạng Gabor thông thường:
+  $\gamma$ nhân vào $x_\theta$ thay vì $y_\theta$, phương sai mang thêm hệ
+  số 8, và có dấu trừ phía trước. Dấu trừ khiến đường chỉ tay tối cho đáp ứng dương, nên phép cạnh
+  tranh chọn ra hướng của đường tối nhất. Lúc khởi tạo ($\sigma=9.2r$,
+  $f=0.057/r$, $\gamma=2$, $r\in\{1;0.5;0.25\}$), độ lệch chuẩn của đường bao theo
+  $y_\theta$ là $2\sqrt{2}\sigma\approx 26/13/6.5$ pixel, lớn hơn nửa cửa sổ kernel
+  ($17/8/3$ pixel). Vì vậy, dọc theo đường chỉ tay, bộ lọc ban đầu gần như bị cắt
+  bởi cửa sổ chứ không tắt dần.
+  \item \textbf{Đặc trưng bậc 2 trong CCNet.} Lớp Gabor thứ hai nhận $N$
+  kênh vào nhưng dùng cùng một bộ lọc 2-D cho mọi kênh (dòng 65--66). Vì
+  vậy nó tương đương với việc lọc Gabor trên tổng các kênh của đáp ứng
+  bậc 1. Cả hai lớp Gabor của CCNet dùng stride cố định bằng 2 (dòng 141--144),
+  đúng với Fig.~1 của bài báo; đối số \code{stride=3} truyền vào mỗi khối
+  không có tác dụng. Chính
+  stride 2 tạo ra các bản đồ $64\times64$ và $32\times32$, ghép lại thành
+  13\,152 giá trị, đúng bằng kích thước đầu vào của lớp FC. Nếu dùng
+  stride 3 thì chỉ còn 5\,232 giá trị và lớp FC sẽ lỗi.
+\end{itemize}
+Lớp \code{gabor.py} của nhóm sẽ mặc định tái hiện đúng hành vi của mã gốc,
+đồng thời cho phép bật chế độ học $\theta,\psi$ như một tuỳ chọn để đo khoảng
+cách giữa bài báo và mã trong thí nghiệm ablation.
+
+% ----------------------------------------------------------
+\subsection{So khớp và tính EER}
+\label{sec:matching-code}
+\Writer{M2 Khoa}{M1 Hùng}
+
+\TODO{dòng 12--14: khoảng cách $\arccos(\cos)/\pi$, cách mã gốc tạo cặp
+genuine/impostor và tính EER.}
+
+% ----------------------------------------------------------
+\subsection{Chi tiết cài đặt bài báo không nêu}
+\label{sec:undocumented}
+\Writer{mỗi người phụ trách phần mình}{M3 Gia Bảo, M5 Đạt}
+
+\TODO{lấy từ mục 3 của \code{docs/code_paper_mapping.md}; bảng: chi tiết |
+vị trí (file:dòng) | lý do có thể của lựa chọn thiết kế.}
