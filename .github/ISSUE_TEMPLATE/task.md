@@ -8,7 +8,7 @@ assignees: ""
 
 **Task ID:** S2-XX / F-XX (must exist in `ASSIGNMENT.md`)
 **Owner:** @
-**Reviewer:** @
+**Reviewer:** @nvhungus (lead; self-review when the owner is the lead)
 **Team label:** shared / co3net / ccnet
 **Due:** week _ (YYYY-MM-DD)
 **Depends on:** #
