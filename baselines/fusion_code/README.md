@@ -3,9 +3,11 @@
 Hand-crafted baseline from G. Lu, D. Zhang, W. K. Kong, and M. Wong,
 "A palmprint authentication system," *Handbook of Biometrics*, ch. 9, 2008
 (the book chapter analysed in Seminar 1). The chapter summarises the PolyU
-on-line palmprint system. The exact equations and parameter values come from
-two original papers of the same group; the chapter cites [PC], but for Fusion
-Code it cites the 2006 journal version [FC06], not [FC]:
+on-line palmprint system. It describes four **circular** zero-DC Gabor filters
+with magnitude-based fusion (p. 177), the same method as [FC], but it gives
+neither the values of u and σ nor the ROI and code sizes. Those come from two
+original papers of the same group. The chapter cites [PC] (its ref. 21) and,
+for Fusion Code, the 2006 journal version [FC06] (its ref. 11), not [FC]:
 
 * **[FC]** A. W.-K. Kong and D. Zhang, "Feature-level fusion for effective
   palmprint authentication," in *Proc. Int. Conf. Biometric Authentication
@@ -25,19 +27,35 @@ out of scope.
 Implementation: `fusion_code.py` (task F-08). This file is the design that
 F-08 must follow; any deviation is recorded in §7. The interface is fixed in §9.
 
-**Book chapter pages.** The chapter (pp. 171–187) presents the same system;
-before merging, M6 adds the chapter page of each item marked [FC]/[PC] below
-(filter bank, coding, matching), so every parameter has a book reference too.
+**Book chapter pages** (Handbook of Biometrics, ch. 9, pp. 171–187; checked
+2026-12-26):
 
-**Reference value (2006 version, not ours).** Recent papers report
-**EER = 0.0731 %** for "Fusion Code" on Tongji (Lin et al., *Electronics*
-12(11), 2455, 2023; Brisley et al., arXiv:2504.11306, Table 1). Lin et al. cite
-**[FC06]** for the method, and the reference lists of CO3Net and CCNet also
-contain [FC06] and not [FC]. The number is therefore attributed to the 2006
-version. It is not a result of [FC06] itself: Tongji was published in 2017.
-It is **not a target** for our [FC] implementation: both the version of the
-method and the protocol differ (§6). Still to check in the CO3Net / CCNet PDFs
-(M6): the table number and the value printed there.
+| Item | Chapter | Original paper |
+|---|---|---|
+| ROI extraction (central part of the palm) | §9.3.1, pp. 174–176, Fig. 9.4; ROI size not stated | [PC] |
+| four circular zero-DC Gabor filters, θ = 0, π/4, π/2, 3π/4 | §9.3.2, p. 177, Eq. (9.1) | [FC] §2, Eq. 1; [PC] Eqs. 1–2 |
+| values of u and σ | not stated | [FC] §2, [PC] §3.1 |
+| fusion rule, maximum magnitude | §9.3.2, p. 177, steps 2–3 | [FC] Eq. 4 |
+| 2-bit phase coding | §9.3.2, p. 177, Eqs. (9.2)–(9.5) | [FC] Eqs. 5–8 |
+| masked normalised Hamming distance | §9.3.3, p. 178, Eq. (9.6) | [FC] Eq. 9 = [PC] Eq. 3 |
+| translations −2 … 2, minimum distance kept | §9.3.3, p. 178 | [FC] §3, [PC] §3.2 |
+
+Two details of the chapter are **not** copied:
+
+* Eq. (9.5) prints "h_i = 1 if Im[G_k * I] < 0", the same value as Eq. (9.4).
+  This is a misprint; the bit must be 0, as in [FC] Eqs. 7–8.
+* Eq. (9.1) removes the DC with the closed-form term exp(−2(πωσ)²). We subtract
+  the mean of the sampled filter ([PC] Eq. 2), which is exactly zero-DC on the
+  finite 35 × 35 window.
+
+**Reference value (cited as the 2006 version).** Fusion Code on Tongji has
+**EER = 0.0731 %** in **Table I of CO3Net** (p. 7) and **Table I of CCNet**
+(p. 5164). Both papers cite **[FC06]** for it (CO3Net ref. [24], CCNet
+ref. [19]), not [FC]. It is not a result of [FC06] itself: Tongji was published
+in 2017, and CO3Net states that the compared methods were "reproduced by
+MATLAB or Python" (p. 7) without giving the filter settings. The value is
+therefore a reference and **not a target** for our [FC] implementation: the
+version of the method may differ and the protocol does (§6).
 
 ---
 
@@ -77,7 +95,7 @@ using only the phase also makes it independent of contrast ([FC] §2.1).
 
 | Parameter | Value | Source |
 |---|---|---|
-| orientations θ | 0, π/4, π/2, 3π/4 | [FC] §2 |
+| orientations θ | 0, π/4, π/2, 3π/4 | chapter p. 177, [FC] §2 |
 | frequency u | 0.0916 cycles / pixel | [FC] §2, [PC] §3.1 (tuned on PolyU) |
 | Gaussian σ | 5.6179 px | [FC] §2, [PC] §3.1 |
 | filter size 2n+1 | **35** (n = 17) | **not given** in the papers; our choice: n = ⌈3σ⌉ = 17 keeps > 99 % of the Gaussian envelope. Same 35×35 size as the largest learnable Gabor kernel of CO3Net/CCNet (CB1), which makes the comparison fair |
@@ -95,8 +113,9 @@ mean (`docs/code_paper_mapping.md`, note (c)) — the same zero-DC idea as
   `2, 6, …, 126` (offset 2 so the grid is centred). The papers do not say
   where the grid starts; this is our choice.
 * **ROI size: chapter → Tongji.** The text of [PC] states the code size
-  (32 × 32) but not the size of the PolyU ROI it is computed from (M6: take it
-  from the chapter, §preprocessing, and add the page). The Tongji ROIs are
+  (32 × 32) but not the size of the PolyU ROI it is computed from. The chapter
+  does not state it either: it only says that the central part is extracted
+  (pp. 175–176) from images of 384 × 284 pixels (p. 178). The Tongji ROIs are
   already 128 × 128 (`data/README.md`), so we keep the **code size** of the
   papers (32 × 32, 384-byte template) and adapt the sampling step to it:
   step = 128 / 32 = 4 px. The Gabor parameters (σ, u in pixels) are **not**
@@ -117,7 +136,8 @@ mean (`docs/code_paper_mapping.md`, note (c)) — the same zero-DC idea as
   i.e. $h_i = 1 \iff P_k \in [0,\pi)$ and $h_r = 1 \iff P_k \in [0,\pi/2)\cup[3\pi/2,2\pi)$
   — essentially the signs of the imaginary and real parts. Compute $P_k$ with
   `np.angle(...) % (2π)` and apply the table literally so the boundary cases
-  follow the paper.
+  follow [FC]. The chapter (p. 177) uses Re ≥ 0 and Im ≥ 0 instead, which
+  differs only when a part is exactly 0.
 * The orientation index $k$ itself is **not** stored ([FC] §3: "the feature
   format is exactly the same as that of PalmCode").
 
@@ -191,9 +211,11 @@ Same protocol as the networks (owned by S2-11 / `splits/README.md`):
 * Secondary run on the papers' lists: F-08 also scores the official closed-set
   lists of the CCNet repository (`data/train_Tongji.txt` = session 1 as
   enrolment, `data/test_Tongji.txt` = session 2 as probes; 6,000 images and
-  600 palms each, checked). This removes the protocol difference only. The
-  published 0.0731 % may be quoted next to it **only** with the note that it is
-  attributed to [FC06], so a gap is not evidence of an implementation error.
+  600 palms each, checked). All pairs give 60,000 genuine and 35,940,000
+  impostor scores, the counts reported by both papers. This removes the
+  protocol difference only. The published 0.0731 % may be quoted next to it
+  **only** with the note that the papers cite [FC06], so a gap is not evidence
+  of an implementation error.
 
 Fixed parameters live in `baselines/fusion_code/config.yaml`
 (`u`, `sigma`, `ksize`, `orientations`, `stride`, `offset`, `max_shift`,
@@ -204,7 +226,7 @@ No seed is needed (the method is deterministic).
 
 | Item | Book / papers | Ours | Why |
 |---|---|---|---|
-| Data | PolyU contact device, 7,752 images, 386 palms | Tongji contactless ROIs, 128 × 128 | main dataset of CO3Net/CCNet; fair comparison |
+| Data | PolyU contact device: 7,752 images, 386 palms ([FC] §4); 8,025 images, 400 palms (chapter p. 178) | Tongji contactless ROIs, 128 × 128 | main dataset of CO3Net/CCNet; fair comparison |
 | Gabor parameters | tuned on PolyU ([PC] §3.1) | same values, **not re-tuned** | re-tuning on Tongji would need the val split and would turn the baseline into a tuned method; can be a small ablation in F-08 if time allows |
 | Filter size | not stated | 35 × 35 | ±3σ, see §2 |
 | Mask | intensity threshold for platform border | all ones by default | Tongji ROIs have no border |
