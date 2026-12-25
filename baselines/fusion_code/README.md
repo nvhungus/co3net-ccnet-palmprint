@@ -32,7 +32,7 @@ F-08 must follow; any deviation is recorded in §7. The interface is fixed in §
 
 | Item | Chapter | Original paper |
 |---|---|---|
-| ROI extraction (central part of the palm) | §9.3.1, pp. 174–176, Fig. 9.4; ROI size not stated | [PC] |
+| ROI extraction (central part of the palm) | §9.3.1, pp. 174–176, Fig. 9.4; ROI size not stated | [PC] §2.2, size not stated |
 | four circular zero-DC Gabor filters, θ = 0, π/4, π/2, 3π/4 | §9.3.2, p. 177, Eq. (9.1) | [FC] §2, Eq. 1; [PC] Eqs. 1–2 |
 | values of u and σ | not stated | [FC] §2, [PC] §3.1 |
 | fusion rule, maximum magnitude | §9.3.2, p. 177, steps 2–3 | [FC] Eq. 4 |
@@ -107,13 +107,14 @@ mean (`docs/code_paper_mapping.md`, note (c)) — the same zero-DC idea as
 
 ## 3. Sampling, fusion and coding
 
-* **Sampling.** [PC] reports a 2,048-bit feature (= 2 × 32 × 32) and 384 bytes
+* **Sampling.** [PC] reports 2,048 dimensions (§3.1; = 2 × 32 × 32 bits) and 384 bytes
   for feature + mask (= 3 × 32 × 32 bits), i.e. a **32 × 32** code. From a
   128 × 128 ROI we keep every 4th response, at pixel centres
   `2, 6, …, 126` (offset 2 so the grid is centred). The papers do not say
   where the grid starts; this is our choice.
-* **ROI size: chapter → Tongji.** The text of [PC] states the code size
-  (32 × 32) but not the size of the PolyU ROI it is computed from. The chapter
+* **ROI size: chapter → Tongji.** [PC] gives a 2,048-dimensional feature
+  and 384 bytes with the mask, from which the 32 × 32 code size follows; it does
+  not state the size of the PolyU ROI (only "a fixed size", §2.2). The chapter
   does not state it either: it only says that the central part is extracted
   (pp. 175–176) from images of 384 × 284 pixels (p. 178). The Tongji ROIs are
   already 128 × 128 (`data/README.md`), so we keep the **code size** of the
