@@ -209,6 +209,19 @@ normalisation constants, batch sampler that forces ≥ 1 same-class pair,
 LR schedule details, evaluation pairing, …), with `file:line` and why it
 was likely chosen.
 
+### Matching and evaluation (S2-09)
+
+| Detail | Where | Probable reason |
+|---|---|---|
+| The scalar product is **clipped to [−1, 1]** before `arccos`, and everything stays in `float32` | `train.py` L140–141 (both) | Rounding can give 1.0000001, for which `arccos` is NaN. Side effect: near d = 0 the distance moves in steps, the smallest non-zero value being 1.1e-4 (measured); irrelevant for a threshold far from 0. `matching.py` should clip too |
+| `test()` prints **two EERs** from different pairs, and the message of the first one is wrong | `train.py` L126, L202 (both) | Probably left over from development. Use block A to compare with the paper (see "Rows 12–14 in detail") |
+| Wrong rank-1 matches are **saved as unblurred palm images** in `veriEER/rank1_hard/` | `train.py` L185–193 (both); CCNet `inference.py` | Debugging help. For S2-02 / S2-03: this folder is biometric data and must never be committed or shown |
+| Output paths are joined with `+`, and `getGI.py` / `getEER.py` are started with `os.system`, whose return code is ignored | `train.py` L150–163, L226–234 (both) | Quick scripting. For S2-02 / S2-03: `--path_rst` needs a trailing `/`, the command must be run from inside the submodule, and a missing EER file is the only sign that the script failed |
+| CO3Net `inference.py` **cannot run** at the pinned commit: `from models import compnet` imports the module, not the class, so L19 raises `TypeError: 'module' object is not callable` (reproduced) | CO3Net `inference.py` L6, L19; class name `co3net` in `models/compnet.py` | Left over from the earlier CompNet repository. Evaluate CO3Net through `train.py::test`, or with a patch in `third_party/patches/` |
+| CCNet `inference.py` loads the checkpoint with `strict=False` | CCNet `inference.py` L99 | Probably to accept checkpoints with other layer names. Risk for S2-03: missing or renamed weights are ignored silently and stay random; print the value returned by `load_state_dict` and check that both lists are empty |
+
+### Other components
+
 | Detail | Where | Probable reason |
 |---|---|---|
 | **Gabor formula differs from the textbook form** (check against Eq. (1) of each paper): code computes `-exp(-0.5·((γ·x_θ)² + y_θ²) / (8σ²)) · cos(2π f x_θ + ψ)`. So (1) γ multiplies **x_θ** (the direction of the wave), not y_θ; (2) the variance term is 8σ² (envelope std = √8·σ ≈ 2.83σ along y_θ, 2.83σ/γ along x_θ); (3) there is a leading **minus** sign; (4) only the real (cosine) part is used | CO3Net `compnet.py` L77–82; CCNet `ccnet.py` L76–81 | (3): with ψ = 0 the kernel centre is negative, so a **dark** palm line on brighter skin gives a **positive** response, and the softmax competition (max over orientations) picks the orientation of the darkest line, as in CompCode. (1)–(2) are re-parameterisations, probably inherited from the same authors' earlier CompNet code; they do not change what the layer can represent, but the learned σ, γ cannot be compared directly with values from other papers |
@@ -216,10 +229,4 @@ was likely chosen.
 | **Envelope is truncated by the kernel window**: along y_θ the envelope std (2.83σ = 26 / 13 / 6.5 px) is larger than the half-window (17 / 8 / 3 px) in all three branches at initialisation | follows from L40–42 + kernel sizes | Not documented. The filter acts almost like a windowed cosine across the line direction; σ can still learn to shrink. Relevant when interpreting learned σ (report §3) |
 | One σ, γ, f **shared by all orientations** of a layer (scalars); θ_k = kπ/N | CO3Net `compnet.py` L46–52; CCNet `ccnet.py` L45–51 | Keeps the N filters identical up to rotation, so the competition compares orientations only, not different filter shapes; only 3 Gabor parameters per layer (18 in each network) |
 | The kernel is **rebuilt at every forward pass** from (σ, γ, f, θ, ψ) and stored in `self.kernel` | CO3Net `compnet.py` L89–95; CCNet `ccnet.py` L88–94 | Required so gradients flow to σ, γ, f; cost is negligible next to the conv. `self.kernel` keeps the last kernel for visualisation |
-| The scalar product is **clipped to [−1, 1]** before `arccos`, and everything stays in `float32` | `train.py` L140–141 (both) | Rounding can give 1.0000001, for which `arccos` is NaN. Side effect: near d = 0 the distance moves in steps, the smallest non-zero value being 1.1e-4 (measured); irrelevant for a threshold far from 0. `matching.py` should clip too |
-| `test()` prints **two EERs** from different pairs, and the message of the first one is wrong | `train.py` L126, L202 (both) | Probably left over from development. Use block A to compare with the paper (see "Rows 12–14 in detail") |
-| Wrong rank-1 matches are **saved as unblurred palm images** in `veriEER/rank1_hard/` | `train.py` L185–193 (both); CCNet `inference.py` | Debugging help. For S2-02 / S2-03: this folder is biometric data and must never be committed or shown |
-| Output paths are joined with `+`, and `getGI.py` / `getEER.py` are started with `os.system`, whose return code is ignored | `train.py` L150–163, L226–234 (both) | Quick scripting. For S2-02 / S2-03: `--path_rst` needs a trailing `/`, the command must be run from inside the submodule, and a missing EER file is the only sign that the script failed |
-| CO3Net `inference.py` **cannot run** at the pinned commit: `from models import compnet` imports the module, not the class, so L19 raises `TypeError: 'module' object is not callable` (reproduced) | CO3Net `inference.py` L6, L19; class name `co3net` in `models/compnet.py` | Left over from the earlier CompNet repository. Evaluate CO3Net through `train.py::test`, or with a patch in `third_party/patches/` |
-| CCNet `inference.py` loads the checkpoint with `strict=False` | CCNet `inference.py` L99 | Probably to accept checkpoints with other layer names. Risk for S2-03: missing or renamed weights are ignored silently and stay random; print the value returned by `load_state_dict` and check that both lists are empty |
-| TODO (other members: data, competition, losses, training) | TODO | TODO |
+| TODO (other members: data, competition, losses, training, matching) | TODO | TODO |
