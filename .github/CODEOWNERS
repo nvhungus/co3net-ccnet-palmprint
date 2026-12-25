@@ -1,60 +1,11 @@
-# Who must approve changes to which path (mirror of ASSIGNMENT.md section 2).
-# The LAST matching pattern wins. Every user listed must have write access.
-# Pairs: owner + reviewer, so the author's partner is always a valid approver.
+# Who GitHub asks to review a PR (see CONTRIBUTING.md rule 9 and ASSIGNMENT.md §2).
+#
+# Review rule (since 2026-12-26): the lead @nvhungus reviews and merges every
+# PR; the lead's own PRs are self-reviewed (CONTRIBUTING.md §7).
+# Do not turn on "Require review from Code Owners" in branch protection:
+# GitHub does not let authors approve their own PRs, so the lead's PRs could
+# not be merged.
+# Path ownership (who writes what) is in ASSIGNMENT.md §2; authors also
+# request the owner of any other file they touch, for comments.
 
-# Default: lead + deputy
-*                                   @nvhungus @khoaoe
-
-# Governance and repository tooling
-/README.md                          @nvhungus @khoaoe
-/ASSIGNMENT.md                      @nvhungus @khoaoe
-/CONTRIBUTING.md                    @nvhungus @khoaoe
-/.github/                           @nvhungus @khoaoe
-/.pre-commit-config.yaml            @nvhungus @khoaoe
-/.gitignore                         @nvhungus @khoaoe
-
-# M1 Hung (reviewer M2 Khoa): data and protocol
-/data/                              @nvhungus @khoaoe
-/splits/                            @nvhungus @khoaoe
-/scripts/prepare_data.py            @nvhungus @khoaoe
-/scripts/make_splits.py             @nvhungus @khoaoe
-/src/palmrec/data/                  @nvhungus @khoaoe
-/tests/test_splits.py               @nvhungus @khoaoe
-/third_party/                       @nvhungus @trhgbao @ChungDat
-
-# M2 Khoa (reviewer M1 Hung): matching, evaluation, demo
-/src/palmrec/matching.py            @khoaoe @nvhungus
-/src/palmrec/metrics.py             @khoaoe @nvhungus
-/scripts/evaluate.py                @khoaoe @nvhungus
-/scripts/demo.py                    @khoaoe @nvhungus
-/results/                           @khoaoe @nvhungus
-/tests/test_metrics.py              @khoaoe @nvhungus
-
-# M3 Gia Bao (reviewer M6 Phuc): CO3Net
-/src/palmrec/models/co3net.py       @trhgbao @fuxi611
-/configs/co3net_*.yaml              @trhgbao @fuxi611
-
-# M4 Duy Bao (reviewer M5 Dat): losses, training, utils, environment
-/src/palmrec/losses.py              @zeepaulus @ChungDat
-/scripts/train.py                   @zeepaulus @ChungDat
-/src/palmrec/utils/                 @zeepaulus @ChungDat
-/configs/default.yaml               @zeepaulus @ChungDat
-/requirements*.txt                  @zeepaulus @ChungDat
-/pyproject.toml                     @zeepaulus @ChungDat
-/tests/test_config.py               @zeepaulus @ChungDat
-
-# Model interface: both team leads must be able to approve
-/src/palmrec/models/__init__.py     @zeepaulus @trhgbao @ChungDat
-
-# M5 Dat (reviewer M4 Duy Bao): CCNet
-/src/palmrec/models/ccnet.py        @ChungDat @zeepaulus
-/configs/ccnet_*.yaml               @ChungDat @zeepaulus
-
-# M6 Phuc (reviewer M3 Gia Bao): learnable Gabor layer, Fusion Code baseline
-/src/palmrec/models/gabor.py        @fuxi611 @trhgbao
-/baselines/                         @fuxi611 @trhgbao
-
-# Shared documents edited row by row by several members
-/docs/code_paper_mapping.md         @trhgbao @ChungDat @nvhungus
-/docs/AI_USAGE.md                   @nvhungus @khoaoe
-/docs/run_reports/                       @trhgbao @ChungDat
+*       @nvhungus
