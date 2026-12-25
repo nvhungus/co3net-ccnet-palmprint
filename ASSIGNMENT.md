@@ -107,7 +107,7 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 | F-15 | Improvement experiment from Seminar 1 (Đ2 binary codes or Đ3 phase) | M6 | M4 | F-09, F-10 | Results table + short analysis |
 | F-16 | Demo video recording and editing | M2 | M6 | F-07 | Video with blurred biometric regions |
 | F-17 | Final report integration, README final state | M1 | M2 | all | Submission package |
-| F-18 | 11K Hands palm ROI extraction (palmar images only) + list file `data/11khands_all.txt` | M1 | M2 | S2-01 | Script in `scripts/`; ROI 128 × 128 grayscale; failure rate and dropped images reported; blurred sample sheet checked by the reviewer (not committed) |
+| F-18 | 11K Hands palm ROI extraction (palmar images only) + rewrite of `splits/11khands` to the ROI paths (the list file `data/11khands_all.txt` was done in S2-12) | M1 | M2 | S2-01, S2-12 | Script in `scripts/`; ROI 128 × 128 grayscale; failure rate and dropped images reported; blurred sample sheet checked by the reviewer (not committed) |
 
 ## 5. Timeline
 
