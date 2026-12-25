@@ -22,9 +22,9 @@ Legend: ✅ matches the paper · ⚠️ differs from the paper · ❓ not descri
 | 9 | Supervised contrastive loss | Sec. III-C / Sec. III-D | `loss.py::TODO` | `loss.py::TODO` | `losses.py` | ⚠️ see note (f) |
 | 10 | Loss weights 0.8 : 0.2 | Sec. III-C & IV-D / Sec. III-D | `train.py` args `weight1`, `weight2` | `train.py` args `weight1`, `weight2` | `configs/default.yaml` | ⚠️ see note (d) |
 | 11 | Training loop, optimizer, LR schedule | Sec. IV-B / Sec. IV-B | `train.py::TODO` | `train.py::TODO` | `scripts/train.py` | TODO |
-| 12 | Matching distance `arccos(cos)/π` | TODO / TODO | `inference.py` / `getEER.py::TODO` | `inference.py` / `getEER.py::TODO` | `matching.py` | TODO |
-| 13 | EER computation | — | `getEER.py::TODO` | `getEER.py::TODO` | `metrics.py` | TODO |
-| 14 | Genuine/impostor distribution | — | `getGI.py::TODO` | `getGI.py::TODO` | `metrics.py::d_prime` | TODO |
+| 12 | Matching distance `arccos(cos)/π` | Sec. III-C, Eq. (12) / not given, note (j) | `train.py::test` L140–141 (also L214–215); embedding: `models/compnet.py::co3net.getFeatureCode` L304–318 | `train.py::test` L140–141 (also L214–215), `inference.py::test` L219–220; embedding: `models/ccnet.py::ccnet.getFeatureCode` L284–298 | `matching.py` | ✅ CO3Net: same formula. ❓ CCNet: same code, but the paper gives no matching formula. See "Rows 12–14 in detail" |
+| 13 | EER computation | Sec. IV-C (definition only) / Sec. IV-B (definition only) | `getEER.py` (script, no functions): L82–83, L98–102, L109–113; second estimate L124–128 | `getEER.py`, identical file | `metrics.py::eer` | ❓ both papers define EER but not how it is interpolated; the code and `metrics.eer` give the same EER (checked) |
+| 14 | Genuine/impostor pairs and their distribution | Sec. IV-A (pairs, counts), Fig. 5 (distributions) / Sec. IV-A (pairs, counts), Fig. 4 and Table III (distributions) | pairs: `train.py::test` L134–148 and L207–222; distribution: `getGI.py` (script) L73–80, L100–135, L149–162 | pairs: `train.py::test`, same lines, and `inference.py::test` L213–227; `getGI.py`, identical file | `matching.py::genuine_impostor_scores`, `metrics.py::d_prime` | ✅ the pair counts of both papers are those of L134–148 (CCNet prints the two IITD counts swapped, note (j)) |
 
 ### Row 3 in detail — learnable Gabor layer per branch (S2-05)
 
@@ -68,6 +68,125 @@ networks differ only in how they use it:
 | Input of Gabor 2 | coordinate-attention output of Gabor 1 (L195–196) | raw Gabor 1 response (L167 → L179) |
 | Features kept | only the 2nd-order response goes to the competition | both 1st- and 2nd-order responses go to separate competition + SE + conv paths and are concatenated (L169–188) |
 
+### Rows 12–14 in detail — matching, pairs, EER (S2-09)
+
+Read at the pinned commits (CO3Net `7ba6494`, CCNet `9f1d83d`). `getEER.py`
+and `getGI.py` are byte-for-byte identical in the two repositories, and
+`train.py::test` (L26–234) is identical too, so every line number below holds
+for both unless a repository is named.
+
+**Matching (row 12).** `getFeatureCode` returns the output of the second FC
+layer `fc1`, divided by its L2 norm: a 2,048-d `float32` vector with norm 1
+(checked with a forward pass of both networks). Dropout and the ArcMargin
+head are not used, and neither is the 6,144-d vector of the contrastive loss
+(note (f)). The distance is
+
+```
+d(z1, z2) = arccos( clip(z1 · z2, −1, 1) ) / π        # 0 = same direction, 0.5 = orthogonal, 1 = opposite
+```
+
+Eq. (12) of CO3Net prints `arccos(z1, z2)/π`; the code shows that the comma
+stands for the dot product of the normalised vectors. One comparison is one
+image against one image: there is no fusion of the enrolled images of a palm,
+no score normalisation and no test-time shift or rotation.
+
+**Pairs (row 14).** `test()` evaluates two different sets of pairs and prints
+an EER for each. They are easy to confuse because of the messages printed:
+
+| Block in `train.py::test` | Pairs | Printed as | Score file / result folder |
+|---|---|---|---|
+| A, L134–163 | every **test** image × every **train** image | "Start EER for Test-Test Set!" (L126, wrong: it is test vs. train) | `veriEER/scores_VeriEER.txt` → `veriEER/scores_VeriEER/` |
+| B, L202–234 | every unordered pair of two different **test** images | "Real EER of the test set..." | `veriEER/scores_EER_test.txt` → `veriEER/scores_EER_test/` |
+
+A pair is genuine (label 1) if the two palm labels are equal, impostor
+(label −1) otherwise; the other hand of the same person is an impostor.
+Pair counts, computed from the list files shipped in `data/` (the counts are
+the same for both repositories):
+
+| List | Train / test images | Palms | Block A genuine / impostor | Block B genuine / impostor |
+|---|---|---:|---:|---:|
+| Tongji | 6,000 (session 1) / 6,000 (session 2) | 600 | **60,000 / 35,940,000** | 27,000 / 17,970,000 |
+| IITD | 1,380 / 920 | 460 | 2,760 / 1,266,840 | 460 / 422,280 |
+| PolyU | 3,780 / 3,780 | 378 | 37,800 / 14,250,600 | 17,010 / 7,125,300 |
+| Multispectral, each band | 3,000 / 3,000 | 500 | 18,000 / 8,982,000 | 7,500 / 4,491,000 |
+
+Sec. IV-A of CO3Net states that the training samples are the gallery and the
+test samples the queries, and all of its counts equal **block A**. Sec. IV-A
+of CCNet only says that session 1 is used for training and session 2 for
+testing, but its counts are block A too (note (j)). So the EER to compare with
+the tables of both papers is the one in
+`scores_VeriEER/rst_eer_th_auc.txt`, first line; not the "Real EER".
+
+What this means for our protocol (S2-11):
+
+* The official protocol is **closed-set**: all 600 test palms are also
+  training classes, and the enrolled templates are the very images the network
+  was trained on. Our main protocol uses palms that were never seen in
+  training, so the two EERs answer different questions and are **not directly
+  comparable**. We run the official protocol only to compare with the papers.
+  The CCNet paper shows how large the gap can be: its EER on Tongji is
+  0.00004 % (Table I), but 2.22 % when the network is trained on PolyU and
+  3.22 % when it is trained on IITD (Table X, "cross-ID"; the dataset changes
+  there as well, so this is not exactly our protocol).
+* The pair rule itself (session 2 probe × session 1 enrolled image, all
+  against all) is the same, so S2-11 can keep it.
+
+**EER (row 13).** `getEER.py` splits the scores by label, negates them if the
+genuine mean is lower than the impostor mean (so distances become
+similarities), calls `sklearn.metrics.roc_curve`, and solves
+`1 − x − TPR(x) = 0` with `brentq` on the linearly interpolated ROC. There is
+no fixed threshold grid: the thresholds are the observed scores. It then
+writes a second estimate, `eer_1/2`, the mean of FAR and FRR at the observed
+threshold where they are closest. Differences from `src/palmrec/metrics.py`:
+
+| | Official `getEER.py` | Ours `metrics.eer` |
+|---|---|---|
+| Score direction | guessed from the two means | explicit argument `is_distance` |
+| Thresholds | `roc_curve`, collinear points dropped (scikit-learn default) | every distinct score |
+| EER | root of the interpolated ROC (`brentq`) | linear interpolation between the two neighbouring thresholds |
+| Second estimate `eer_1/2`, AUC | yes | no |
+| TAR@FAR, FAR/FRR at a threshold chosen on other data | no | `tar_at_far`, `threshold_at_far`, `rates_at_threshold` |
+| Empty, NaN or infinite scores | not checked | `ValueError` |
+
+Check (2026-12-26): the unmodified `getEER.py` and `metrics.eer` were run on
+the same synthetic distances (6,000 genuine, 200,000 impostor, NumPy seed 0;
+Python 3.10, scikit-learn 1.7.2; throw-away script, not committed):
+
+| Synthetic case | Official `eer` | Official `eer_1/2` | Ours |
+|---|---:|---:|---:|
+| overlapping Gaussians | 2.283333 % | 2.284167 % | 2.283333 % |
+| few errors | 0.249500 % | 0.249750 % | 0.249500 % |
+| scores rounded to 2 decimals (many ties) | 2.368913 % | 2.364083 % | 2.368913 % |
+| one genuine pair ranked behind 14 impostors | 0.007000 % | 0.003500 % | 0.007000 % |
+| perfect separation | 0 % | 0 % | 0 % |
+
+The EER and its threshold agree in all five cases to the printed precision,
+so our numbers can be compared with the official code; quote `eer`, not
+`eer_1/2`. With perfect separation both put the threshold exactly on the
+largest genuine distance, i.e. with no margin (S2-11 takes this into account).
+
+**How many errors are behind the published EERs.** On Tongji one genuine
+error is 1 / 60,000 = 0.00167 %. The 0.0050 % of CO3Net (Table I) therefore
+corresponds to 3 genuine pairs out of 60,000. The 0.00004 % of CCNet
+(Table I) is *smaller than one genuine error*: it can only come from the
+vertical step of the ROC, as in the fourth case above, where FRR falls from
+one error to zero. It is then the FAR at that step, about 14 impostors of
+35,940,000 (our inference from the counts, not stated by the authors). In the
+same way, the 0.00006 % on PolyU is about 9 impostors of 14,250,600, while
+the 0.18 % on IITD is about 5 genuine pairs of 2,760. Table III agrees that
+the separation on Tongji is not perfect: the largest genuine distance (0.4074)
+is above the smallest impostor distance (0.3935).
+Differences between methods at this level rest on a handful of pairs, so
+a reproduced EER that differs by a few thousandths of a percent is not
+evidence of a wrong implementation.
+
+**`getGI.py` (row 14)** prints and saves min, max, mean, standard deviation
+and number of pairs of each class (`matching_score_distr.txt`), a 101-bin
+histogram (`matching_hist.txt`) and its plot (`GI_curve.png`). Each class is
+scaled by **its own** min and max before binning (L103–104), so the bins of the
+two curves have different widths: their heights must not be compared. It does
+not compute d′; our `metrics.d_prime` gives it from the same scores.
+
 ## 2. Known paper ↔ code differences (from the Seminar 1 report, Sec. 4)
 
 Verify each one in the pinned code and replace "TODO" with `file:line`.
@@ -83,6 +202,7 @@ Verify each one in the pinned code and replace "TODO" with `file:line`.
 | (g) | CO3Net | — | model class lives in `models/compnet.py` (file name of the earlier CompNet) | `models/compnet.py` | naming only |
 | (h) | CCNet | Fig. 1 (p. 5163) gives stride 2 for both Gabor layers of every branch (k35n9s2, k17n36s2, k7n9s2), **the same as the code computes**; only the `stride=3` argument in the code is misleading | the `stride` (and `padding`) argument of `CompetitiveBlock_Mul_Ord_Comp` is **ignored**: both Gabor layers are built with a hard-coded `stride=2`, padding `ksize//2`. A 128×128 ROI gives 64×64 (1st order) and 32×32 (2nd order) maps. CO3Net uses the argument: stride 3 then 1 → 43×43 and 43×43 (checked by a forward pass) | CCNet `models/ccnet.py` L141–144 (stride=2), L259–261 (stride=3 passed, unused); CO3Net `models/compnet.py` L176–177 | Must be copied **as the code does it** to get the FC input size 13,152 (`ccnet.py` L263); with stride 3 the concatenated feature would be 5,232 (checked), so `fc` would fail. `gabor.py` takes `stride`/`padding` explicitly; `ccnet.py` (M5) passes 2 |
 | (i) | both | CCNet: "2nd-order" texture = Gabor applied to the 1st-order response | the 2nd Gabor layer has `channel_in = N`, but its kernel is **the same 2-D Gabor for every input channel** (coordinates repeated over `channel_in`, θ only per output channel). So it equals one Gabor bank applied to the **sum over channels** of the 1st-order response (verified: kernel slices identical across the 9 input channels). CCNet feeds the raw 1st-order response (not the softmax output) into it; CO3Net feeds the coordinate-attention output | CCNet `models/ccnet.py` L65–66 (repeat over `channel_in`), L143–144, L167 → L179; CO3Net `models/compnet.py` L66–67, L177, L193–196 | Cheaper than a full N×N bank (still 3 learnable scalars). Consequence: the 2nd order cannot weight orientations of the 1st order separately. `gabor.py` must reproduce it (kernel `[N_out, N_in, k, k]` built by repeating one `[N_out, 1, k, k]` bank) |
+| (j) | CCNet | No matching formula: Eq. (1)–(6) cover the network and the loss only. Sec. IV-A gives the pair counts, but for IITD it prints "1,266,840 genuine" and "2,760" for the other class, and for the multispectral data it speaks of 600 palms | Same `arccos(cos)/π` as CO3Net (row 12). The list files give IITD 2,760 genuine / 1,266,840 impostor and 500 palms per band; the paper's multispectral counts (18,000 / 8,982,000) also need 500 palms | `train.py::test` L140–148; list files in `data/` | The two IITD counts are swapped in the paper: use the ones in "Rows 12–14 in detail". Cite CO3Net Eq. (12), or the code, for the distance. The mean impostor distance of about 0.50 in Table III fits `arccos(cos)/π`, where orthogonal vectors give 0.5 |
 
 ## 3. Undocumented implementation details
 
@@ -90,6 +210,19 @@ List here anything the code does that neither paper mentions (initialisation,
 normalisation constants, batch sampler that forces ≥ 1 same-class pair,
 LR schedule details, evaluation pairing, …), with `file:line` and why it
 was likely chosen.
+
+### Matching and evaluation (S2-09)
+
+| Detail | Where | Probable reason |
+|---|---|---|
+| The scalar product is **clipped to [−1, 1]** before `arccos`, and everything stays in `float32` | `train.py` L140–141 (both) | Rounding can give 1.0000001, for which `arccos` is NaN. Side effect: near d = 0 the distance moves in steps, the smallest non-zero value being 1.1e-4 (measured); irrelevant for a threshold far from 0. `matching.py` should clip too |
+| `test()` prints **two EERs** from different pairs, and the message of the first one is wrong | `train.py` L126, L202 (both) | Probably left over from development. Use block A to compare with the paper (see "Rows 12–14 in detail") |
+| Wrong rank-1 matches are **saved as unblurred palm images** in `veriEER/rank1_hard/` | `train.py` L185–193 (both); CCNet `inference.py` | Debugging help. For S2-02 / S2-03: this folder is biometric data and must never be committed or shown |
+| Output paths are joined with `+`, and `getGI.py` / `getEER.py` are started with `os.system`, whose return code is ignored | `train.py` L150–163, L226–234 (both) | Quick scripting. For S2-02 / S2-03: `--path_rst` needs a trailing `/`, the command must be run from inside the submodule, and a missing EER file is the only sign that the script failed |
+| CO3Net `inference.py` **cannot run** at the pinned commit: `from models import compnet` imports the module, not the class, so L19 raises `TypeError: 'module' object is not callable` (reproduced) | CO3Net `inference.py` L6, L19; class name `co3net` in `models/compnet.py` | Left over from the earlier CompNet repository. Evaluate CO3Net through `train.py::test`, or with a patch in `third_party/patches/` |
+| CCNet `inference.py` loads the checkpoint with `strict=False` | CCNet `inference.py` L99 | Probably to accept checkpoints with other layer names. Risk for S2-03: missing or renamed weights are ignored silently and stay random; print the value returned by `load_state_dict` and check that both lists are empty |
+
+### Other components
 
 | Detail | Where | Probable reason |
 |---|---|---|
