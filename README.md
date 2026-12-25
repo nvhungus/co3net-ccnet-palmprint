@@ -127,11 +127,20 @@ citations and expected folder layout of each dataset. Every member downloads
 the data from the official source; we never share or re-upload copies.
 
 ```bash
-# check that the dataset is where the config expects it
-python scripts/prepare_data.py --dataset tongji --root data/tongji
+# check that each dataset is in place (image counts)
+python scripts/prepare_data.py --dataset tongji   --root data/tongji
+python scripts/prepare_data.py --dataset 11khands --root data/11khands
+```
 
-# build identity-disjoint train/val/test lists (written to splits/)
+The identity-disjoint train / val / test lists are **already committed** in
+[`splits/`](splits/README.md) (60 / 20 / 20 % of subjects, seed 42). To
+re-create them:
+
+```bash
+python scripts/prepare_data.py --dataset tongji --root data/tongji --write-list
 python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42
+python scripts/prepare_data.py --dataset 11khands --root data/11khands --write-list
+python scripts/make_splits.py --list data/11khands_all.txt --out splits/11khands --seed 42
 ```
 
 ## 5. Planned commands (train / evaluate / demo)
@@ -171,7 +180,8 @@ config.
 - [ ] Fill in the code ↔ paper mapping table ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
 - [ ] Re-implement shared LGF, CO3Net, CCNet, losses, matching
 - [ ] Fusion Code baseline
-- [ ] Identity-disjoint (open-set) protocol, threshold chosen on the validation split
+- [x] Identity-disjoint train / val / test splits for Tongji and 11K Hands (`splits/`)
+- [ ] Open-set matching protocol, threshold chosen on the validation split
 - [ ] Ablations / cross-dataset experiments, demo video
 
 ## 7. Team and task assignment
