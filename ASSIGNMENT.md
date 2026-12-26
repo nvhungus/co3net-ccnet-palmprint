@@ -171,7 +171,7 @@ practice of the branch → PR → review → merge workflow.
 
 | Member | Read and agreed on |
 |---|---|
-| M1 Hùng | |
+| M1 Hùng | 2026-12-26 |
 | M2 Khoa | 2026-12-26 |
 | M3 Gia Bảo | |
 | M4 Duy Bảo | 2026-12-24 |
