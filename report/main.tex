@@ -1,241 +1,46 @@
-% !TEX program = xelatex
-\documentclass[11pt,a4paper]{article}
+% Seminar 2 -- Sinh trắc học: chuẩn bị thực nghiệm cho CO3Net và CCNet.
+% Same template and settings as the Seminar 1 report (required by the brief):
+% HCMUS unofficial report template
+% (https://github.com/khongsomeo/hcmus-unofficial-report-template, GPL-3.0).
+% Compile with XeLaTeX (Overleaf: Settings -> Compiler -> XeLaTeX), as Seminar 1.
+\documentclass[12pt,a4paper]{article}
 
-% ==========================================================
-% 01. LANGUAGE AND FONTS
-% ==========================================================
-
-\usepackage{fontspec}
-\usepackage{polyglossia}
-
-\setdefaultlanguage{vietnamese}
-\setotherlanguage{english}
-
-% TeX Gyre is loaded by file name first, so the same source compiles on
-% TeX Live (Overleaf/Prism) and MiKTeX without system-installed fonts.
-\newcommand{\GyreFont}[1]{%
-    Extension=.otf,
-    UprightFont=#1-regular,
-    BoldFont=#1-bold,
-    ItalicFont=#1-italic,
-    BoldItalicFont=#1-bolditalic}
-
-\IfFontExistsTF{texgyretermes-regular.otf}
-    {\setmainfont{texgyretermes}[\GyreFont{texgyretermes}]}
-    {\IfFontExistsTF{TeX Gyre Termes}
-        {\setmainfont{TeX Gyre Termes}}
-        {\setmainfont{Liberation Serif}}}
-
-\IfFontExistsTF{texgyreheros-regular.otf}
-    {\setsansfont{texgyreheros}[\GyreFont{texgyreheros}]}
-    {\IfFontExistsTF{TeX Gyre Heros}
-        {\setsansfont{TeX Gyre Heros}}
-        {\setsansfont{Liberation Sans}}}
-
-\IfFontExistsTF{texgyrecursor-regular.otf}
-    {\setmonofont{texgyrecursor}[\GyreFont{texgyrecursor},Scale=0.88]}
-    {\IfFontExistsTF{TeX Gyre Cursor}
-        {\setmonofont{TeX Gyre Cursor}[Scale=0.88]}
-        {\setmonofont{Liberation Mono}[Scale=0.86]}}
-
-% ==========================================================
-% 02. PACKAGES
-% ==========================================================
-
-% Page geometry (A4, 0.75in margins) is set by hcmus-report-template.sty.
-
-\usepackage{microtype}
-\usepackage{indentfirst}
-
-% Mathematics
-\usepackage{amsmath,amssymb,mathtools,bm,amsthm}
-
-% Colors
-\usepackage[table]{xcolor}
-
-% Figures and tables
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{multirow}
-\usepackage{float}
-\usepackage{caption}
-\usepackage{subcaption}
-
-% Drawing
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
-
-% Boxes and code
-\usepackage{tcolorbox}
-\tcbuselibrary{skins,breakable}
-\usepackage{listings}
-
-% Layout
-\usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage{enumitem}
-
-% References (IEEE numeric style)
-\usepackage{cite}
-
-% HCMUS report template: geometry, hyperref, fancyhdr, listings.
-% Loaded after the packages above so it can set up hyperref last.
 \usepackage{hcmus-report-template}
 
-% ==========================================================
-% 03. COLOR PALETTE
-% ==========================================================
+\AtBeginDocument{%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\listfigurename}{Danh sách hình}%
+  \renewcommand{\listtablename}{Danh sách bảng}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\appendixname}{Phụ lục}%
+  \renewcommand{\refname}{Tài liệu tham khảo}}
 
-\definecolor{Navy}{HTML}{16384B}
-\definecolor{Ink}{HTML}{1B242B}
-\definecolor{CodeBG}{HTML}{F7F9FB}
-\definecolor{CodeText}{HTML}{2C4A5E}
-\definecolor{CalloutBG}{HTML}{F5F7F9}
-\definecolor{TableHead}{HTML}{EFF2F5}
-\definecolor{Muted}{HTML}{5E6B73}
-\definecolor{Border}{HTML}{CBD5E1}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\baselinestretch}{1.05}
+\captionsetup{font=small}
 
-\hypersetup{
-    unicode=true,
-    colorlinks=true,
-    pdftitle={Seminar 2: Chuẩn bị thực nghiệm -- CO3Net và CCNet},
-    pdfsubject={Nhận dạng vân lòng bàn tay -- Sinh trắc học},
-    pdfauthor={Nhóm 6}
-}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.8ex minus 0.2ex}{1.2ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.6ex minus 0.2ex}{0.8ex plus 0.2ex}
+\titlespacing*{\paragraph}{0pt}{1.0ex plus 0.3ex minus 0.2ex}{0.8em}
 
-% ==========================================================
-% 04. TYPOGRAPHY AND PAGE LAYOUT
-% ==========================================================
-
-\setlength{\parindent}{1.15cm}
-\setlength{\parskip}{0pt}
-
-% Let TeX stretch spaces a bit instead of pushing long
-% words (code names, formulas) into the margin.
+% Long code names in tables: let TeX stretch spaces instead of overflowing.
 \setlength{\emergencystretch}{2em}
 
-\linespread{1.12}
+\newcommand{\cothree}{CO\textsubscript{3}Net}
+\newcommand{\cothreepdf}{\texorpdfstring{\cothree{}}{CO3Net}}
 
-\setcounter{secnumdepth}{3}
-\setcounter{tocdepth}{2}
-
-\setlist[itemize]{nosep, leftmargin=1.6em}
-\setlist[enumerate]{nosep, leftmargin=1.8em}
-
-\graphicspath{{figures/}{../figures/}}
-
-\renewcommand{\arraystretch}{1.18}
-
-% Captions: left aligned, even for one-line captions.
-\captionsetup{
-    font=small,
-    labelfont=bf,
-    labelsep=period,
-    justification=raggedright,
-    singlelinecheck=false,
-    skip=6pt
-}
-
-% ==========================================================
-% 05. SECTION HEADINGS
-% ==========================================================
-
-\titleformat{\section}
-    {\normalfont\fontsize{14.5}{18}\selectfont\bfseries\color{Ink}}
-    {\thesection}{0.8em}{}
-
-\titleformat{\subsection}
-    {\normalfont\fontsize{12}{15}\selectfont\bfseries\color{Ink}}
-    {\thesubsection}{0.8em}{}
-
-\titleformat{\subsubsection}
-    {\normalfont\normalsize\bfseries\color{Ink}}
-    {\thesubsubsection}{0.8em}{}
-
-\titlespacing*{\section}{0pt}{16pt}{8pt}
-\titlespacing*{\subsection}{0pt}{11pt}{5pt}
-\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
-
-% ==========================================================
-% 06. HEADER AND FOOTER
-% ==========================================================
-
-% Report title on the left, school and course on the right,
-% page number in the lower-right corner.
-\fancypagestyle{reportbody}{
-    \fancyhf{}
-    \renewcommand{\headrulewidth}{0.4pt}
-    \fancyhead[L]{\reporttitle}
-    \fancyhead[R]{
-    Trường ĐH Khoa học Tự nhiên {--} ĐHQG-HCM\\
-    \coursename{}
-    }
-    \fancyfoot[R]{Trang \thepage}
-}
-\pagestyle{reportbody}
-
-\fancypagestyle{plain}{
-    \fancyhf{}
-    \fancyfoot[R]{Trang \thepage}
-    \renewcommand{\headrulewidth}{0pt}
-}
-
-% ==========================================================
-% 07. SOURCE CODE STYLE AND BOXES
-% ==========================================================
-
-\lstdefinestyle{reportcode}{
-    language=Python,
-    basicstyle=\ttfamily\footnotesize\color{CodeText},
-    keywordstyle=\bfseries\color{Navy},
-    commentstyle=\itshape\color{Muted},
-    stringstyle=\color{Navy},
-    showstringspaces=false,
-    breaklines=true,
-    columns=fullflexible,
-    keepspaces=true,
-    tabsize=4,
-    frame=none,
-    numbers=none,
-    backgroundcolor=\color{CodeBG}
-}
-\lstset{style=reportcode}
-
-% Remark / callout box.
-\newtcolorbox{notebox}[1]{
-    enhanced, breakable,
-    colback=CalloutBG, colframe=Border,
-    boxrule=0.5pt, arc=1.5pt,
-    left=10pt, right=10pt, top=8pt, bottom=8pt,
-    title={#1}, fonttitle=\bfseries, coltitle=Ink,
-    colbacktitle=CalloutBG,
-    attach title to upper={\par\smallskip},
-    before skip=10pt, after skip=10pt
-}
-
-% ==========================================================
-% 08. NOTATION
-% ==========================================================
-
-\theoremstyle{definition}
-\newtheorem{definition}{Định nghĩa}[section]
-\theoremstyle{remark}
-\newtheorem{remark}{Nhận xét}[section]
-
-\newcommand{\softmax}{\operatorname{softmax}}
+% ============ REPORT HELPERS (Seminar 2) ============
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\definecolor{Navy}{HTML}{16384B}
+\definecolor{Muted}{HTML}{5E6B73}
 
-% ==========================================================
-% 09. DRAFT PLACEHOLDERS
-% ==========================================================
-
-% Set \draftmodefalse before submitting the final report:
-% every \TODO note then disappears from the PDF.
+% Draft notes. Set \draftmodefalse before submitting: every \TODO note
+% then disappears from the PDF.
 \newif\ifdraftmode
 \draftmodetrue
-
 \newcommand{\TODO}[1]{%
     \ifdraftmode
         \par\noindent
@@ -243,168 +48,113 @@
         \par
     \fi
 }
+% Writer / reviewer of a section: kept in the source to show who owns it,
+% never printed in the PDF.
+\newcommand{\Writer}[2]{}
 
-% Writer / reviewer tag under a heading (draft mode only).
-\newcommand{\Writer}[2]{%
-    \ifdraftmode
-        \par\noindent
-        {\small\color{Navy}\textbf{Người viết:} #1
-        \quad\textbf{Người duyệt:} #2}
-        \par
-    \fi
+\hypersetup{
+    pdftitle={Seminar 2: Chuẩn bị thực nghiệm -- CO3Net và CCNet},
+    pdfauthor={Nhóm 6}
 }
 
-\newcommand{\TBD}{{\color{Muted}Chưa cập nhật}}
-
-% ==========================================================
-% 10. EDITABLE REPORT INFORMATION
-% ==========================================================
-
-\newcommand{\ClassName}{\TBD}      % mã lớp
-\newcommand{\LecturerName}{\TBD}   % giảng viên
-\newcommand{\GroupName}{Nhóm 6}
-\newcommand{\ReportYear}{2026}
-
-\newcommand{\GroupRepo}{https://github.com/nvhungus/co3net-ccnet-palmprint}
-
-% Macros used by the HCMUS template (cover and header).
+% ============ REPORT INFORMATION (as on the Seminar 1 cover) ============
 \newcommand{\coursename}{Sinh trắc học}
 \newcommand{\reporttitle}{Seminar 2: Chuẩn bị thực nghiệm}
-\newcommand{\reportname}{Tái lập CO3Net và CCNet cho nhận dạng
-vân lòng bàn tay không tiếp xúc}
+\newcommand{\reportname}{Tái lập \cothree{} và CCNet cho nhận dạng vân lòng bàn tay không tiếp xúc}
+\newcommand{\GroupRepo}{https://github.com/nvhungus/co3net-ccnet-palmprint}
 
-% MSSV: thay \TBD bằng mã số sinh viên của từng thành viên.
 \newcommand{\studentname}{\begin{tabular}[t]{@{}ll@{}}
-\TBD      & Nguyễn Việt Hùng (trưởng nhóm)\\
-\TBD      & Nguyễn Ngọc Khoa\\
-\TBD      & Trần Hoàng Gia Bảo\\
-\TBD      & Bùi Duy Bảo\\
-\TBD      & Chung Tín Đạt\\
-23120158  & Tống Thanh Phúc
+23122021 & Bùi Duy Bảo\\
+23122022 & Trần Hoàng Gia Bảo\\
+23122024 & Chung Tín Đạt\\
+23122032 & Nguyễn Việt Hùng\\
+23122036 & Nguyễn Ngọc Khoa\\
+23120158 & Tống Thanh Phúc
 \end{tabular}}
-\newcommand{\teachername}{\LecturerName}
+\newcommand{\teachername}{PGS.\ TS.\ Lê Hoàng Thái\\Dương Thái Bảo\\Võ Thanh Lâm}
 
-\AtBeginDocument{%
-  \renewcommand{\contentsname}{Mục lục}%
-  \renewcommand{\figurename}{Hình}%
-  \renewcommand{\tablename}{Bảng}%
-  \renewcommand{\refname}{Tài liệu tham khảo}}
+\lhead{\reporttitle}
+\rhead{
+Trường ĐH Khoa học Tự nhiên {--} ĐHQG-HCM\\
+\coursename{}
+}
+\fancyfoot[R]{Trang \thepage}
 
-% ==========================================================
-% BEGIN DOCUMENT
-% ==========================================================
-
+% ============ DOCUMENT ============
 \begin{document}
 
-% ==========================================================
-% COVER PAGE
-% Required by the assignment (Sec. 3.1): group name, members and
-% student IDs, book chapter, paper citations with DOI, original code
-% links, group GitHub repository.
-% ==========================================================
-
+\pagenumbering{roman}
 \begin{titlepage}
     \newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
     \centering
 
-    {\LARGE ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\[0.3cm]
-    {\Large TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\[0.3cm]
-    {\large KHOA CÔNG NGHỆ THÔNG TIN}\\[0.5cm]
+    \textsc{\LARGE đại học quốc gia thành phố hồ chí minh}\\[0.3cm]
+    \textsc{\Large trường đại học khoa học tự nhiên}\\[0.3cm]
+    \textsc{\large khoa công nghệ thông tin}\\[0.4cm]
 
-    \IfFileExists{hcmus-logo.pdf}{
-        \includegraphics[width=3cm]{hcmus-logo.pdf}
-    }{
-        \includegraphics[width=3cm]{logo_hcmus.png}
-    }\\[0.5cm]
+    \includegraphics[width=2.8cm]{hcmus-logo.pdf}\\[0.3cm]
 
     \HRule{}\\[0.3cm]
     {
-    \huge{\bfseries{\reporttitle}}\\[0.4cm]
-    \Large{\bfseries{\reportname}}
+    \huge{\bfseries{\reporttitle}}\\[0.3cm]
+    \large{\bfseries{\reportname}}
     }\\[0.3cm]
     \HRule{}\\[0.4cm]
 
-    \textbf{\large Môn học: \coursename}\\[0.15cm]
-    \textbf{\large Lớp: \ClassName{} \quad -- \quad \GroupName}\\[0.6cm]
+    \textbf{\large Môn học: \coursename}\\[0.2cm]
+    \textbf{\large Nhóm 6}\\[0.3cm]
 
-    \begin{minipage}[t]{0.58\textwidth}
+    \begin{minipage}[t]{0.52\textwidth}
         \begin{flushleft}
-            \large
-            \emph{Sinh viên thực hiện:}\\[0.15cm]
+            \emph{Sinh viên thực hiện:}\\
             \studentname{}
         \end{flushleft}
     \end{minipage}
     \hfill
-    \begin{minipage}[t]{0.38\textwidth}
+    \begin{minipage}[t]{0.44\textwidth}
         \begin{flushright}
-            \large
-            \emph{Giảng viên hướng dẫn:}\\[0.15cm]
+            \emph{Giảng viên:} \\
             \teachername{}
         \end{flushright}
-    \end{minipage}
+    \end{minipage}\\[0.3cm]
 
-    \vspace{0.6cm}
-
-    {\small
-    \begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
-        \toprule
-        Chương sách &
-        G. Lu, D. Zhang, W.-K. Kong, M. Wong, ``A palmprint
-        authentication system,'' \textit{Handbook of Biometrics},
-        ch.~9, Springer, 2008, doi: 10.1007/978-0-387-71041-9\_9. \\
-        Bài báo 1 &
-        Z. Yang \textit{et al.}, ``CO3Net: Coordinate-aware contrastive
-        competitive neural network for palmprint recognition,''
-        \textit{IEEE Trans. Instrum. Meas.}, vol.~72, 2023,
-        doi: 10.1109/TIM.2023.3276506. \\
-        Bài báo 2 &
-        Z. Yang \textit{et al.}, ``Comprehensive competition mechanism in
-        palmprint recognition,'' \textit{IEEE Trans. Inf. Forensics
-        Security}, vol.~18, pp.~5160--5170, 2023,
-        doi: 10.1109/TIFS.2023.3306104. \\
-        Mã gốc &
-        \url{https://github.com/Zi-YuanYang/CO3Net},
-        \url{https://github.com/Zi-YuanYang/CCNet} \\
-        Kho GitHub nhóm & \url{\GroupRepo} \\
-        \bottomrule
-    \end{tabularx}
-    }
+    {\small\renewcommand{\baselinestretch}{1.0}\selectfont
+    \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Chương sách} & G. Lu, D. Zhang, W. K. Kong, and M. Wong, ``A Palmprint Authentication System,'' in \emph{Handbook of Biometrics}, A. K. Jain, P. Flynn, and A. A. Ross, Eds. Boston, MA: Springer US, 2008, ch.~9, pp.~171--187. DOI: \href{https://doi.org/10.1007/978-0-387-71041-9_9}{10.1007/978-0-387-71041-9\_9} \\
+    \midrule
+    \textbf{Bài báo 1} & Z. Yang, W. Xia, Y. Qiao, Z. Lu, B. Zhang, L. Leng, and Y. Zhang, ``CO\textsubscript{3}Net: Coordinate-Aware Contrastive Competitive Neural Network for Palmprint Recognition,'' \emph{IEEE Trans. Instrum. Meas.}, vol.~72, 2023, Art.~no.~2514114. DOI: \href{https://doi.org/10.1109/TIM.2023.3276506}{10.1109/TIM.2023.3276506} \\
+    \textbf{Mã nguồn 1} & \url{https://github.com/Zi-YuanYang/CO3Net} \\
+    \midrule
+    \textbf{Bài báo 2} & Z. Yang, H. Huangfu, L. Leng, B. Zhang, A. B. J. Teoh, and Y. Zhang, ``Comprehensive Competition Mechanism in Palmprint Recognition,'' \emph{IEEE Trans. Inf. Forensics Security}, vol.~18, pp.~5160--5170, 2023. DOI: \href{https://doi.org/10.1109/TIFS.2023.3306104}{10.1109/TIFS.2023.3306104} \\
+    \textbf{Mã nguồn 2} & \url{https://github.com/Zi-YuanYang/CCNet} \\
+    \midrule
+    \textbf{Kho GitHub nhóm} & \url{\GroupRepo} \\
+    \bottomrule
+    \end{tabularx}\par}
 
     \vfill
-    {\large Thành phố Hồ Chí Minh, tháng 12 năm \ReportYear}
+    {\large Thành phố Hồ Chí Minh, tháng 12 năm 2026}
 \end{titlepage}
 
-% ==========================================================
-% TABLE OF CONTENTS
-% ==========================================================
-
-\pagenumbering{roman}
-\pagestyle{plain}
-
 \tableofcontents
+\pagebreak
+\listoftables
+\pagebreak
 
-\clearpage
 \pagenumbering{arabic}
-\pagestyle{reportbody}
+\setcounter{page}{1}
 
-% ==========================================================
-% REPORT BODY (assignment Sec. 3, items 2--4, in this order)
-% Content: 4--6 pages, excluding cover, references and appendix.
+% ============ REPORT BODY (brief Sec. 3, items 2--4, in this order) ============
 % Each file is owned by its writers (see ASSIGNMENT.md, report table).
-% ==========================================================
-
 \input{sections/01_thiet_lap_thuc_nghiem}
 \input{sections/02_doc_hieu_ma_nguon}
 \input{sections/03_ke_hoach}
 
-% ==========================================================
-% REFERENCES (IEEE)
-% ==========================================================
-
+%=====================================================================
 \clearpage
 \phantomsection
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
-
 \begin{thebibliography}{99}
 \small
 
@@ -433,11 +183,10 @@ collaborative representation based identification approach,''
 \textit{Pattern Recognit.}, vol.~69, pp.~199--212, 2017,
 doi: 10.1016/j.patcog.2017.04.016.
 
-\bibitem{kumar2008iitd}
-A. Kumar, ``Incorporating cohort information for reliable palmprint
-authentication,'' in \textit{Proc. 6th Indian Conf. Comput. Vis.,
-Graph. Image Process. (ICVGIP)}, Bhubaneswar, India, Dec. 2008,
-pp.~583--590.
+\bibitem{afifi2019hands}
+M. Afifi, ``11K Hands: Gender recognition and biometric identification using
+a large dataset of hand images,'' \textit{Multimedia Tools Appl.}, vol.~78,
+no.~15, pp.~20835--20854, 2019, doi: 10.1007/s11042-019-7424-8.
 
 \bibitem{kong2004fusion}
 A. W.-K. Kong and D. Zhang, ``Feature-level fusion for effective
@@ -468,10 +217,7 @@ Z. Yang, ``CCNet,'' GitHub repository, commit 9f1d83d, 2024.
 
 \end{thebibliography}
 
-% ==========================================================
-% APPENDIX (not counted in the page limit)
-% ==========================================================
-
+%=====================================================================
 \clearpage
 \appendix
 \input{sections/04_phu_luc}

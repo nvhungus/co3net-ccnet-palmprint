@@ -94,12 +94,101 @@ làm mờ vùng sinh trắc (theo \code{docs/demo_plan.md}, S2-15).}
 \label{sec:timeline}
 \Writer{M1 Hùng}{cả nhóm}
 
-\TODO{bảng theo tuần đến hạn nộp đồ án (ASSIGNMENT.md, mục 5).}
+Mỗi việc trong bảng là một task trong \code{ASSIGNMENT.md} (mã F-xx) và có
+một Issue trên GitHub. Thứ tự các tuần đi theo quan hệ phụ thuộc giữa các task:
+module dữ liệu, lớp Gabor và hàm mất mát phải xong trước khi lắp hai mô hình;
+hai mô hình phải tái lập được kết quả theo giao thức gốc trước khi làm các thí
+nghiệm kiểm chứng hạn chế và cải tiến (Bảng~\ref{tab:timeline}).
+
+\begin{table}[H]
+\centering
+\caption{Kế hoạch theo tuần đến hạn nộp đồ án.}
+\label{tab:timeline}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.05\linewidth}
+                             >{\raggedright\arraybackslash}p{0.15\linewidth}
+                             >{\raggedright\arraybackslash}X
+                             >{\raggedright\arraybackslash}p{0.22\linewidth}}
+\toprule
+\textbf{Tuần} & \textbf{Thời gian} & \textbf{Việc chính (người làm)} & \textbf{Mốc kiểm tra} \\
+\midrule
+0 & 16--31/12/2026 & S2-01 đến S2-16: dữ liệu, chia tập, chạy mã gốc, bảng đối
+chiếu, interface, giao thức, môi trường, báo cáo Seminar~2 (cả nhóm) &
+Nộp Seminar~2, gắn tag \code{seminar2} \\
+1 & 01--07/01/2027 & F-01 đọc dữ liệu (M1), F-02 lớp Gabor (M6), F-05 hàm mất
+mát (M4), F-07 so khớp và đánh giá (M2) & Mỗi module có unit test \\
+2 & 08--14/01 & F-03 CO3Net (M3), F-04 CCNet (M5), F-06 vòng huấn luyện (M4),
+F-08 baseline Fusion Code (M6) & Chạy thử 1 epoch; EER của Fusion Code \\
+3 & 15--21/01 & F-09, F-10 tái lập theo giao thức gốc (M3, M5); F-13 khoảng
+tin cậy bootstrap (M2) & EER so với bài báo và với mã gốc \\
+4 & 22--28/01 & F-11 (M4), F-12 (M5), F-14 đánh giá chéo, F-15 mã nhị phân,
+F-19 nhân khẩu học, F-20 chi phí so khớp $1:N$ (M1) & Bảng kết quả với 3 seed \\
+5 & 29/01 đến hạn nộp & F-16 video demo (M2), F-17 báo cáo cuối kỳ và README
+(M1); cả nhóm duyệt bảng phân công & Nộp đồ án, gắn tag \code{final} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nếu hạn nộp đồ án sớm hơn kế hoạch, tuần~4 và~5 được gộp lại; khi đó các thí
+nghiệm mở rộng (ablation, F-19, F-20) được cắt trước, còn phần tái lập và một
+hướng cải tiến (F-15) được giữ nguyên.
 
 % ----------------------------------------------------------
 \subsection{Rủi ro và phương án dự phòng}
 \label{sec:risks}
 \Writer{M1 Hùng}{cả nhóm}
 
-\TODO{bảng: rủi ro (GPU, dữ liệu IITD chưa được cấp, mã gốc lỗi với
-PyTorch mới, \ldots) | khả năng | ảnh hưởng | phương án dự phòng.}
+Bảng~\ref{tab:risks} liệt kê các rủi ro chính. Ba rủi ro đầu (cột ``Khả
+năng'' ghi ``Đã xảy ra'') là những vấn đề nhóm đã gặp trong Seminar~2 và đã có
+cách xử lý; các rủi ro còn lại thuộc giai đoạn đồ án.
+
+\begin{table}[H]
+\centering
+\caption{Rủi ro và phương án dự phòng.}
+\label{tab:risks}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}
+                             >{\raggedright\arraybackslash}p{0.10\linewidth}
+                             >{\raggedright\arraybackslash}p{0.17\linewidth}
+                             >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Rủi ro} & \textbf{Khả năng} & \textbf{Ảnh hưởng} & \textbf{Phương án dự phòng} \\
+\midrule
+Không có bộ dữ liệu thứ hai như kế hoạch (IITD bị từ chối, PolyU không còn trang chính thức) &
+Đã xảy ra & Mất thí nghiệm đánh giá chéo &
+Dùng 11K Hands, nhóm tự cắt ROI; báo cáo tỉ lệ FTE (0,85\%). \\
+Mã gốc không chạy với thư viện mới (\code{resample} bị bỏ khỏi torchvision) &
+Đã xảy ra & Huấn luyện báo lỗi &
+Patch riêng trong \code{third_party/patches/}; không sửa submodule. \\
+Lỗi sẵn có trong mã gốc (đối số \code{type=str}, CCNet đánh giá trên tập train,
+checkpoint chọn theo độ chính xác train) &
+Đã xảy ra & Số liệu của mã gốc sai lệch &
+Ghi vào bảng đối chiếu; mã của nhóm đặt seed và chọn checkpoint trên val. \\
+Thiếu GPU: cấu hình gốc là batch 1024, 3000 epoch, trong khi máy của nhóm có
+4--8~GB VRAM & Cao & Không chạy đủ cấu hình gốc &
+Chạy trên Kaggle hoặc Colab (16~GB); giảm batch hoặc số epoch và ghi là thay
+đổi so với bài báo; ưu tiên tái lập trước ablation. \\
+Giới hạn của Kaggle (khoảng 30 giờ GPU mỗi tuần cho mỗi tài khoản, mỗi phiên
+tối đa 12 giờ; mã gốc không chạy tiếp được từ checkpoint) &
+Trung bình & Lần chạy dài bị ngắt &
+Checkpoint của mã nhóm lưu cả trạng thái optimizer và scheduler để chạy tiếp;
+phân chia các lần chạy theo tài khoản của từng thành viên. \\
+ROI 11K Hands do nhóm tự cắt, khác cách cắt của Tongji &
+Trung bình & Kết quả đánh giá chéo lẫn ảnh hưởng của tiền xử lý &
+Kiểm tra ROI trung bình, ảnh mẫu đã làm mờ và nhật ký từng ảnh; nêu rõ giới
+hạn này khi phân tích F-14. \\
+EER quá nhỏ: một lỗi genuine trên tập test Tongji đã bằng 0,0083\% &
+Cao & Không xếp hạng được các phương pháp &
+Khoảng tin cậy bootstrap theo người (F-13), 3 seed; báo cáo FAR và FRR tại ngưỡng
+chọn trên val. \\
+Lộ dữ liệu sinh trắc: mã gốc ghi ảnh lòng bàn tay của các ca sai ra thư mục kết
+quả & Trung bình & Vi phạm quy định môn học &
+Kết quả ghi vào \code{checkpoints/} (git bỏ qua); làm mờ ảnh trong báo cáo và
+video; không dùng ảnh 11K Hands trong video. \\
+Trễ tiến độ do các task phụ thuộc nhau &
+Trung bình & Không kịp hạn &
+Mỗi task một Issue và một hạn trung gian; trưởng nhóm review mọi PR; task
+trễ được chuyển người qua một PR sửa \code{ASSIGNMENT.md}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
