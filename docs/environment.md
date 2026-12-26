@@ -11,7 +11,7 @@ Seminar 2 report (§2 and §4).
 ## 1. Team hardware & GPU inventory
 
 Collect each member's specs via comments on Issue #14 and update this table
-before merging.
+as members report in (Issue #14 stays open until all 6 rows are filled).
 
 | ID | Member | GitHub | OS | GPU + VRAM | CUDA Driver | Colab / Kaggle |
 |---|---|---|---|---|---|---|
@@ -30,7 +30,7 @@ before merging.
 |---|---|---|---|
 | Python | 3.7–3.8 (circa 2022) | **3.10** (verified on `3.10.22`) | Matches `pyproject.toml` (`>=3.9`), supported by PyTorch 2.x and `ruff` |
 | PyTorch / torchvision | PyTorch `1.10` + CUDA `11.3` | **PyTorch `2.6.0+cu124` / torchvision `0.21.0+cu124`** (CUDA `12.4`; CPU wheel for non-GPU dev/tests) | PyTorch 1.10 + CUDA 11.3 wheels do not support Ada Lovelace (RTX 40-series, compute capability 8.9) and are incompatible with modern CUDA 12 drivers / Colab / Kaggle |
-| Core libraries | `third_party/*/requirements.txt` | `requirements.txt` + `requirements-lock.txt` | Drops unused visualization/logging deps (`visdom`, `tensorboardX`, `torchsummary`, `h5py`); adds `pyyaml`, `pytest`, `ruff==0.15.1`, `pre-commit`, `wandb` |
+| Core libraries | `third_party/*/requirements.txt` | `requirements.txt` + `requirements-lock.txt` | Drops unused visualization/logging deps (`visdom`, `tensorboardX`, `torchsummary`); keeps `scipy`, `scikit-learn`, and `h5py` needed to run the official CCNet/CO3Net code (aligned with PR #41); adds `pyyaml`, `pytest`, `ruff==0.15.1`, `pre-commit`, `wandb` |
 
 ### Generating and verifying the lock file
 
@@ -65,14 +65,15 @@ running under **Python 3.10 + PyTorch 2.x** (coordinate with `#3` and `#4`):
    `TypeError: RandomRotation.__init__() got an unexpected keyword argument 'resample'`
    in torchvision ≥ 0.14 (parameter renamed to `interpolation=T.InterpolationMode.BICUBIC`).
    Needs a minimal patch in `third_party/patches/` for S2-02 / S2-03.
-2. **CLI argument type bug (`train.py` L311–312 in CO3Net, L312–313 in CCNet):**
+2. **CLI argument type bug (`train.py` L315–316 in CO3Net, L316–317 in CCNet):**
    `--test_interval` and `--save_interval` are declared with `type=str` while
    defaults are ints (`1000`, `500`), causing `TypeError` on `epoch % args.test_interval`
    if overridden from the CLI.
-3. **Unused upstream packages:** `visdom`, `tensorboardX`, `torchsummary`, and `h5py`
-   are listed in `third_party/*/requirements.txt` but are not required by our
-   re-implementation (`src/palmrec/`). `scipy` and `scikit-learn` may be needed
-   only when running the upstream `getEER.py` / `getGI.py` scripts (S2-02, S2-03).
+3. **Upstream package dependencies:** `visdom`, `tensorboardX`, and `torchsummary`
+   are not required by our re-implementation (`src/palmrec/`). `h5py`,
+   `scikit-learn`, and `scipy` are needed when running the official CCNet /
+   CO3Net scripts (`S2-02`, `S2-03`; `h5py` and `scikit-learn` are added to
+   `requirements.txt` in PR #41).
 4. **Python 3.10 `SyntaxWarning` (`models/dataset.py` L27):** `if c is not 1:`
    emits a `SyntaxWarning` (harmless at runtime; should be `!=` in our own code).
 5. **Windows Smart App Control:** Always invoke tools via `python -m pytest`,
