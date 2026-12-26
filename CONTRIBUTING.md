@@ -188,7 +188,7 @@ Rules:
 1. Push your branch: `git push -u origin <branch>`.
 2. Open a PR **into `main`** on GitHub. The template is filled in automatically — complete **every** item.
 3. Title = the main commit format, e.g. `feat(co3net): add coordinate attention block`.
-4. The description **MUST** contain `Closes #<issue>` and say whether AI tools were used.
+4. The description **MUST** contain `Closes #<issue>` (or `Refs #<issue>` if the task is not finished by this PR), the **Definition of Done copied from the issue** with the completed items ticked (every unticked item explained), and say whether AI tools were used.
 5. Size: aim for ≤ 400 changed lines of code (docs excluded). Split bigger work into several PRs.
 6. Requirements to merge (enforced by GitHub):
    * CI (`checks`) is green;
