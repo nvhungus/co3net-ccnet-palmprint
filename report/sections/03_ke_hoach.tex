@@ -9,20 +9,77 @@
 \label{sec:limitations}
 \Writer{M4 Duy Bảo (CO3Net), M5 Đạt (CCNet)}{M3 Gia Bảo}
 
-\TODO{ít nhất hai hạn chế, mỗi hạn chế kèm thí nghiệm dùng để kiểm chứng;
-một hướng cải tiến gắn với một hạn chế, phát triển từ đề xuất ở Seminar 1
-(F-15: Đ2 mã nhị phân hoặc Đ3 pha).}
+Từ phân tích ở Seminar~1 và quá trình đọc mã nguồn gốc CO3Net~\cite{yang2023co3net,co3netcode},
+nhóm xác định hai hạn chế trọng tâm cần kiểm chứng bằng thực nghiệm và một
+hướng cải tiến trực tiếp gắn với hạn chế triển khai:
+\begin{enumerate}
+  \item \textbf{Hạn chế 1 --- Đánh giá closed-set gây lạc quan về EER:}
+  CO3Net đánh giá trên chính 600 lòng bàn tay đã nằm trong tập huấn luyện
+  (gallery là tập train), dẫn tới EER rất thấp ($\approx 0{,}005\%$) nhưng
+  không phản ánh khả năng nhận dạng người dùng chưa từng thấy.
+  \textit{Thí nghiệm kiểm chứng (F-11):} huấn luyện và đánh giá CO3Net trên
+  giao thức \textbf{open-set không trùng đối tượng} với ngưỡng chọn cố định
+  trên tập \code{val}, sau đó so sánh khoảng cách EER với kết quả tái lập
+  theo giao thức gốc (F-09) và kiểm tra tổng quát hóa chéo tập dữ liệu
+  Tongji $\leftrightarrow$ 11K Hands (F-14).
+  \item \textbf{Hạn chế 2 --- Mâu thuẫn trọng số tương phản $w_2$ và thiếu
+  kiểm soát tính tái lập:} Mục~III-C của bài báo CO3Net ghi $(w_1, w_2) =
+  (0{,}2; 0{,}8)$, trong khi mục~IV-D và mã nguồn dùng $(0{,}8; 0{,}2)$;
+  đồng thời mã gốc không đặt seed và chọn checkpoint theo train accuracy.
+  \textit{Thí nghiệm kiểm chứng (F-11):} cố định quy trình seed và chọn
+  checkpoint trên \code{val}, thực hiện khảo sát quét tham số
+  $w_2 \in \{0{,}0;\, 0{,}2;\, 0{,}5;\, 0{,}8\}$ (với $w_1 = 1 - w_2$) qua
+  3~seeds ($0, 1, 2$) để đo tác động thực sự của \code{SupConLoss}.
+  \item \textbf{Hướng cải tiến (F-15, Đ2 --- Mã nhị phân dấu):}
+  Đặc trưng so khớp của CO3Net và CCNet là vector thực 2048 chiều
+  (\code{float32}, tốn 8~KB/mẫu), gây chi phí lưu trữ và so khớp $1:N$ lớn.
+  Nhóm triển khai hướng cải tiến \textbf{Đ2} từ Seminar~1: nhị phân hóa theo
+  dấu của embedding và so khớp bằng khoảng cách Hamming (giảm kích thước mẫu
+  xuống 256~byte, tức nhỏ hơn $32\times$), đánh giá đánh đổi giữa EER /
+  FNMR@FMR (F-15) và thời gian/bộ nhớ tìm kiếm $1:N$ (F-20).
+\end{enumerate}
+\TODO{M5 Đạt bổ sung phần hạn chế riêng của CCNet (khối cạnh tranh kênh +
+không gian và độ nhạy với \code{com\_weight} cho F-12).}
 
 % ----------------------------------------------------------
 \subsection{Các thí nghiệm dự kiến}
 \label{sec:experiments}
 \Writer{M4 Duy Bảo (CO3Net), M5 Đạt (CCNet)}{M3 Gia Bảo}
 
-\TODO{bảng: thí nghiệm | mục tiêu | cấu hình | người làm. Gồm tái lập theo
-giao thức gốc (F-09, F-10), giao thức mở và khảo sát $w_2$ (F-11),
-ablation khối cạnh tranh (F-12), khoảng tin cậy bootstrap (F-13),
-cross-dataset Tongji $\rightarrow$ IITD (F-14), baseline Fusion Code
-(F-08).}
+Bảng~\ref{tab:planned-experiments} tổng hợp kế hoạch các thí nghiệm từ giai
+đoạn tái lập đến kiểm chứng hạn chế và cải tiến cho đồ án cuối kỳ.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục các thí nghiệm dự kiến cho giai đoạn đồ án cuối kỳ.}
+\label{tab:planned-experiments}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.10\linewidth}
+                             >{\raggedright\arraybackslash}p{0.26\linewidth}
+                             >{\raggedright\arraybackslash}X
+                             >{\raggedright\arraybackslash}p{0.12\linewidth}}
+\toprule
+\textbf{Mã} & \textbf{Thí nghiệm} & \textbf{Mục tiêu và cấu hình chính} & \textbf{Phụ trách} \\
+\midrule
+F-08 & Baseline Fusion Code &
+Thiết lập mốc thủ công trên tập test open-set Tongji; tính EER, FNMR@FMR, $d'$. & M6 Phúc \\
+F-09, F-10 & Tái lập CO3Net \& CCNet (giao thức gốc) &
+Chạy mã tự cài đặt lại theo giao thức gốc Tongji (600 lớp, $w_1{:}w_2 = 0{,}8{:}0{,}2$) để đối chiếu với bài báo và S2-02 / S2-03. & M3 Gia Bảo, M5 Đạt \\
+F-11 & Open-set \& khảo sát $w_2$ (CO3Net) &
+Đánh giá CO3Net trên chia tập không trùng người (Tongji), quét $w_2 \in \{0{,}0; 0{,}2; 0{,}5; 0{,}8\}$, 3 seeds ($0, 1, 2$), ngưỡng trên \code{val}. & M4 Duy Bảo \\
+F-12 & Open-set \& ablation khối cạnh tranh (CCNet) &
+Đánh giá CCNet trên giao thức open-set và khảo sát tách thành phần khối cạnh tranh (3 seeds $0, 1, 2$). & M5 Đạt \\
+F-13 & Khoảng tin cậy bootstrap &
+Tính khoảng tin cậy 95\% theo đối tượng cho toàn bộ các giá trị EER trong các bảng kết quả. & M2 Khoa \\
+F-14 & Đánh giá chéo tập (Tongji $\leftrightarrow$ 11K Hands) &
+Huấn luyện trên một bộ dữ liệu và kiểm thử trên bộ còn lại theo cả hai chiều (dùng ROI 11K Hands từ F-18). & M1 Hùng \\
+F-15, F-20 & Cải tiến Đ2 (mã nhị phân) \& chi phí $1:N$ &
+So sánh embedding thực vs. nhị phân dấu (Hamming): EER, FNMR@FMR, dung lượng mẫu và thời gian tìm kiếm $1:N$ ($10^2$--$10^4$ đối tượng). & M1 Hùng \\
+F-19 & Phân tích nhân khẩu học trên 11K Hands &
+Đo EER và FNMR@FMR theo giới tính, nhóm tuổi, màu da (\code{HandInfo.csv}) trên toàn bộ 189 đối tượng kèm CI 95\%. & M1 Hùng \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ----------------------------------------------------------
 \subsection{Kịch bản video demo}

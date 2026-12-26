@@ -100,14 +100,61 @@ baseline của nhóm phải đạt.
 \label{sec:env}
 \Writer{M4 Duy Bảo}{M5 Đạt}
 
-\TODO{phần cứng (GPU từng thành viên), Python, PyTorch, CUDA theo
-\code{requirements-lock.txt} (S2-13); seed 42 khi phát triển, seed
-0, 1, 2 cho kết quả cuối.}
+Nhóm thống nhất dùng môi trường Python~3.10 (kiểm thử thực tế trên
+\code{Python~3.10.22}) với \code{PyTorch~2.6.0+cu124},
+\code{torchvision~0.21.0+cu124} và \code{CUDA~12.4}. Toàn bộ phiên bản thư
+viện được khóa cố định trong \code{requirements-lock.txt} (S2-13) và đã xác
+nhận vượt qua toàn bộ kiểm tra \code{ruff} cùng 47 bài kiểm thử đơn vị
+\code{pytest}. Về phần cứng cục bộ, máy của M4 trang bị Windows~11 và
+NVIDIA GeForce RTX~4060 Laptop GPU (8~GB VRAM, driver~591.44, đã xác nhận
+CUDA khả dụng). Khi huấn luyện với batch lớn vượt quá 8~GB VRAM, nhóm sử dụng
+phương án dự phòng trên Kaggle (2$\times$T4 hoặc P100 16~GB) và Google Colab
+(T4 15~GB), chi tiết lưu tại \code{docs/environment.md}.
+\TODO{M4 cập nhật bảng cấu hình GPU của 5 thành viên còn lại sau khi thu thập
+đủ trên Issue \#14.}
+
+Để đảm bảo tính tái lập (mã gốc không đặt random seed), mọi lần chạy trong
+kho mã nhóm đều gọi hàm \code{palmrec.utils.set\_seed} cố định đồng thời
+seed của \code{random}, \code{numpy}, \code{torch} (CPU/CUDA), bật
+\code{cudnn.deterministic=True} và tắt \code{cudnn.benchmark}. Nhóm dùng
+\code{seed=42} trong giai đoạn phát triển và chạy độc lập 3~lần với
+\code{seed} $\in \{0, 1, 2\}$ để báo cáo trung bình $\pm$ độ lệch chuẩn cho
+các bảng kết quả cuối kỳ.
 
 % ----------------------------------------------------------
 \subsection{Thay đổi so với bài báo}
 \label{sec:changes}
 \Writer{M4 Duy Bảo}{M5 Đạt}
 
-\TODO{bảng: thay đổi (giao thức chia tập theo đối tượng, số epoch, kích
-thước dữ liệu, \ldots) $\rightarrow$ lý do $\rightarrow$ ảnh hưởng dự kiến.}
+Bảng~\ref{tab:changes-vs-papers} tóm tắt các điểm điều chỉnh có chủ đích của
+nhóm so với thiết lập trong hai bài báo gốc~\cite{yang2023co3net,yang2023ccnet}.
+
+\begin{table}[H]
+\centering
+\caption{Các thay đổi chính so với thiết lập trong hai bài báo gốc.}
+\label{tab:changes-vs-papers}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.26\linewidth}
+                             >{\raggedright\arraybackslash}X
+                             >{\raggedright\arraybackslash}p{0.30\linewidth}}
+\toprule
+\textbf{Thay đổi} & \textbf{Lý do} & \textbf{Ảnh hưởng dự kiến} \\
+\midrule
+Chia tập \textbf{open-set không trùng đối tượng} (theo người) thay cho closed-set &
+Bài báo gốc để cả 600 lòng bàn tay xuất hiện ở cả train và test (gallery là chính tập train), không phản ánh người dùng mới. &
+EER cao hơn đáng kể so với số báo cáo gốc; phản ánh đúng năng lực tổng quát hóa. \\
+Dùng \textbf{11K Hands} thay cho IITD làm bộ dữ liệu thứ hai (cross-dataset) &
+Đơn xin quyền truy cập IITD không được cấp; 11K Hands công khai và có siêu dữ liệu nhân khẩu học. &
+Cần tự trích xuất ROI $128\times128$ (F-18); cho phép đánh giá thêm công bằng theo nhóm nhân khẩu học (F-19). \\
+Chọn ngưỡng và checkpoint tốt nhất trên tập \textbf{val} &
+Mã gốc chọn \code{best\_net} theo độ chính xác trên tập train và tính EER trực tiếp trên tập test. &
+Loại bỏ rò rỉ dữ liệu từ tập test; kết quả đánh giá khách quan hơn. \\
+Nâng cấp \textbf{PyTorch 2.6 + CUDA 12.4} thay cho PyTorch 1.10 + CUDA 11.3 &
+Phiên bản cũ không hỗ trợ GPU RTX 40-series và môi trường Colab/Kaggle hiện tại; cần patch nhỏ cho tham số \code{resample} của \code{RandomRotation}. &
+Khác biệt số học không đáng kể; cần kiểm chứng lại khi chạy mã gốc (S2-02, S2-03). \\
+Cố định \textbf{random seed} và điều chỉnh \code{batch\_size} / số epoch theo VRAM &
+Mã gốc không đặt seed và mặc định \code{batch\_size=1024}, 3000 epoch (vượt 8~GB VRAM cục bộ). &
+Đảm bảo tái lập được; giảm batch size có thể làm đổi nhẹ số cặp âm trong SupCon, được ghi nhận rõ trong config. \\
+\bottomrule
+\end{tabularx}
+\end{table}
