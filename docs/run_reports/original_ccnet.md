@@ -7,7 +7,7 @@
 | Machine | NVIDIA GeForce RTX 3050 4 GB, 12th Gen Intel Core i5-12500H, 16 GB RAM, CachyOS |
 | Environment | Python 3.10, PyTorch 2.14+cu130, CUDA 13.5 |
 | Dataset / protocol | Tongji, official `train_Tongji.txt` / `test_Tongji.txt` (600 classes) |
-| Command | `cd third_party/CCNet`<br>`python data/genText.py`<br>`python train.py --id_num 600 --train_set_file data/train_Tongji.txt --test_set_file data/test_Tongji.txt --des_path ../../checkpoints/original_ccnet/my_run --path_rst ../../results/original_ccnet/my_run/ --batch_size 16 --epoch_num 5`<br>`python inference.py --batch_size 16 --id_num 600 --source_id_num 600 --train_set_file data/train_Tongji.txt --test_set_file data/test_Tongji.txt --path_rst ../../checkpoints/original_ccnet/my_run/results/ --check_point ../../checkpoints/original_ccnet/my_run/net_params_best.pth` |
+| Command | `cd third_party/CCNet`<br>`python data/genText.py`<br>`python train.py --batch_size 16 --epoch_num 5 --id_num 600 --train_set_file data/train_Tongji.txt --test_set_file data/test_Tongji.txt --des_path ../../checkpoints/original_ccnet/my_run --path_rst ../../checkpoints/original_ccnet/my_run/results/`<br>`python inference.py --batch_size 16 --id_num 600 --source_id_num 600 --train_set_file data/train_Tongji.txt --test_set_file data/test_Tongji.txt --path_rst ../../checkpoints/original_ccnet/my_run/results/ --check_point ../../checkpoints/original_ccnet/my_run/net_params_best.pth` |
 | Changes vs. paper  | Epochs `3000 -> 5`, batch size `1024 -> 16` (5-epoch smoke run on a 4 GB VRAM GPU to verify environment and module compatibility) |
 | Seed | Not fixed (no seed set in `train.py` or `inference.py`) |
 | Wall-clock time | Not recorded |
