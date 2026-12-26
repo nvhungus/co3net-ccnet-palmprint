@@ -55,9 +55,8 @@ numbers of subjects give unequal numbers of images.
 
 A pair is **genuine** if both images come from the same palm, **impostor**
 otherwise (this includes the other hand of the same person, as in the
-papers, where each palm is a class). The final matching protocol is fixed in
-S2-11; these counts are given for the
-report.
+papers, where each palm is a class). The table lists what the splits allow;
+the pairs we actually score are fixed in [Protocol](#protocol-s2-11).
 
 | Dataset | Split | All pairs within the split: genuine | impostor | Session 1 (enrolled) vs session 2 (probe): genuine | impostor |
 |---|---|---:|---:|---:|---:|
@@ -70,9 +69,165 @@ report.
 
 * **Tongji** has two sessions: within val/test, session 1 images can be
   enrolled and session 2 images used as probes (`palmrec.data.tongji_session`).
-* **11K Hands** has a single session, so S2-11 must choose another
-  enrolment rule (for example all pairs, or the first image(s) of each palm
-  enrolled and the rest as probes).
+* **11K Hands** has a single session, so it needs another pair rule
+  (Protocol, step 3).
+
+## Protocol (S2-11)
+
+Every number of the project except the comparison with the papers (last
+subsection) follows these rules. They are fixed **before** any model is
+trained; a later change needs a PR that says why.
+
+### 1. Identities
+
+* Split by **subject**, 60 / 20 / 20 % train / val / test, seed 42; both hands
+  of a person are in the same split. No subject and no palm of val or test is
+  seen in training (*open-set* verification).
+* The networks are trained on both sessions of the **train** palms only
+  (Tongji: 360 palms, so 360 classes, not the 600 of the original protocol).
+
+### 2. What each split is used for
+
+| Split | Used for | Never used for |
+|---|---|---|
+| train | network weights | thresholds, reported numbers |
+| val | choosing the checkpoint and hyper-parameters, **choosing the decision threshold** | reported performance |
+| test | final numbers, once per model and seed | choosing anything |
+
+### 3. Pairs
+
+One comparison = one image against one image, distance `arccos(cos)/π`, lower
+= more similar (Fusion Code uses its own distance, same pairs). Several
+enrolled images of a palm are not fused. Genuine = same palm; impostor =
+different palm, **including the other hand of the same person**.
+
+* **Tongji: enrolment = session 1, probe = session 2, all probes against all
+  enrolled images** of the same split. Each image pair is used once and every
+  genuine pair crosses the two sessions. This is the pair rule of the official
+  code (test image × gallery image), applied to unseen palms.
+* **11K Hands (single session): all unordered pairs of different images, with
+  at most 10 images per palm.** For a palm with n > 10 images, sort the file
+  names and keep the indices `floor(k · n / 10)`, k = 0 … 9 (spread over the
+  capture instead of the first shots, no random choice). Reason for the
+  limit: a palm with n images gives n(n − 1)/2 genuine pairs, so without it
+  5 of the 73 val palms would supply 46 % of the genuine pairs (35 % in test,
+  5 of 76), and one of them 17 % (11 % in test).
+  Genuine pairs come from the same session, so 11K Hands is easier in this
+  respect than Tongji; do not read the two EERs as a comparison of datasets.
+
+Number of comparisons:
+
+| Dataset | Split | Palms | Images used | Genuine | Impostor | Impostor pairs at a rate of 1e-3 / 1e-4 |
+|---|---|---:|---:|---:|---:|---:|
+| Tongji | val | 120 | 1,200 enrolled + 1,200 probes | 12,000 | 1,428,000 | 1,428 / 142 |
+| Tongji | test | 120 | 1,200 enrolled + 1,200 probes | 12,000 | 1,428,000 | 1,428 / 142 |
+| 11K Hands | val | 73 | 674 | 2,855 | 223,946 | 223 / 22 |
+| 11K Hands | test | 76 | 656 | 2,668 | 212,172 | 212 / 21 |
+| 11K Hands | all subjects (F-19) | 373 | 3,323 | 13,784 | 5,505,719 | 5,505 / 550 |
+
+Check for Tongji test: 120 palms × 10 × 10 = 12,000 genuine; 1,200 × 1,200 −
+12,000 = 1,428,000 impostor, of which 12,000 (0.84 %) compare the two hands of
+one person. To recompute the table from the committed lists (standard library only,
+run from the repository root):
+
+```python
+from collections import Counter
+
+def rows(dataset, split):
+    return [line.split() for line in open(f"splits/{dataset}/{split}.txt")]
+
+for split in ("val", "test"):
+    r = rows("tongji", split)
+    enrol = Counter(palm for path, palm, _ in r if path.startswith("session1/"))
+    probe = Counter(palm for path, palm, _ in r if path.startswith("session2/"))
+    genuine = sum(enrol[p] * probe[p] for p in probe)
+    total = sum(enrol.values()) * sum(probe.values())
+    print("tongji", split, genuine, total - genuine)
+
+for splits in (["val"], ["test"], ["train", "val", "test"]):
+    count = Counter(palm for s in splits for _, palm, _ in rows("11khands", s))
+    n = [min(c, 10) for c in count.values()]
+    genuine = sum(k * (k - 1) // 2 for k in n)
+    print("11khands", splits, sum(n), genuine, sum(n) * (sum(n) - 1) // 2 - genuine)
+```
+
+### 4. Decision thresholds
+
+For each model and seed, three thresholds are computed on the **val** scores
+and applied unchanged to the **test** scores:
+
+| Operating point | Computed with | Reported on test |
+|---|---|---|
+| EER point | `metrics.eer(val)` | FAR and FRR at this threshold |
+| FAR = 1e-3 | `metrics.threshold_at_far(val impostors, 1e-3)` | FAR and FRR (TAR = 1 − FRR) |
+| FAR = 1e-4 | `metrics.threshold_at_far(val impostors, 1e-4)` | FAR and FRR (TAR = 1 − FRR) |
+
+```bash
+python scripts/evaluate.py --scores <run>/scores_test.npz \
+    --threshold-from <run>/scores_val.npz --far 1e-3 1e-4 --plot <run>
+```
+
+* `threshold_at_far` returns the most permissive threshold whose FAR on val
+  does not exceed the target. The FAR obtained on test will differ from the
+  target: both are reported, the threshold is not corrected.
+* If val is perfectly separated, the EER threshold falls exactly on the
+  largest val genuine distance, with no margin. The two FAR-based thresholds
+  are then the ones to use, and the report says so.
+* Cross-dataset runs (F-14, F-19): the threshold comes from the val split of
+  the **training** dataset, because a deployed system has no labelled data of
+  the new sensor. EER and TAR@FAR on the target dataset show how much of the
+  loss is due to the threshold only.
+
+**Are there enough impostor pairs for FAR = 1e-4?** On Tongji yes: 142 val
+impostors lie beyond the threshold, a relative standard error of about 8 %
+(1/√142) if pairs were independent. They are not (the pairs come from 120
+palms), so the real uncertainty is larger, which is why F-13 resamples
+identities. On 11K Hands val only 22 impostors remain (about 21 %): there
+FAR = 1e-3 is the main operating point and FAR = 1e-4 is only indicative.
+FAR = 1e-5 is not reported (14 impostors on Tongji val).
+
+### 5. Metrics
+
+| Metric | Computed from | Why |
+|---|---|---|
+| FAR, FRR at the val thresholds | test scores, val threshold | the errors a deployed system would make; the **main result** |
+| EER | test scores | one number without a threshold to choose; used by both papers, needed for comparison |
+| TAR@FAR = 1e-3, 1e-4 | test scores | verification systems work at low FAR, where methods with the same EER can differ |
+| ROC (log FAR), DET | test scores | all operating points at once; DET spreads out the low-error region where these methods lie |
+| d′ | test scores | separation of the two distributions; still informative when the EER is 0 |
+
+EER, TAR@FAR, ROC and DET describe the test scores; the threshold they imply
+is never used as an operating point. FAR and FRR count comparisons of
+images that gave a usable ROI; the 11K Hands failure-to-enrol rate (0.85 %,
+`data/README.md`) is reported next to them.
+
+**Resolution.** One genuine error on Tongji test is 1/12,000 = 0.0083 %, more
+than the 0.0050 % EER that CO3Net reports under the original protocol. With 0
+errors in 12,000 pairs the 95 % upper bound of the FRR is still 0.025 %, even
+if pairs were independent. Therefore: every EER, FRR and TAR is given with a
+95 % bootstrap CI that resamples **subjects**, not pairs (F-13); final numbers
+are mean ± std over seeds 0, 1, 2; two methods are not ranked on an EER
+difference of a few genuine pairs.
+
+### 6. Original protocol: only to compare with the papers
+
+The official code trains on session 1 of **all 600** Tongji palms and compares
+each session 2 image with each training image: 60,000 genuine and 35,940,000
+impostor pairs. Every test palm is a training class and the enrolled images
+are the training images, so it is *closed-set*. It also has no val split and
+no threshold chosen on separate data. We run it (S2-02, S2-03, F-09, F-10) only
+to check our code against the published EERs, always in a separate table
+labelled "original protocol". Its EER must not be compared directly with the
+EER of the protocol above.
+
+### Seminar 2 requirements covered
+
+| Requirement (Seminar 2 brief, §3) | Where |
+|---|---|
+| Train and test share no subject | step 1; checked by `make_splits.py` |
+| Threshold chosen on a separate set, not on test | steps 2 and 4 |
+| Genuine / impostor pairs described | step 3 |
+| Suitable metrics, with reasons | step 5 |
 
 ## Tongji subject id: how it was checked
 
