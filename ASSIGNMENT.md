@@ -174,6 +174,6 @@ practice of the branch → PR → review → merge workflow.
 | M1 Hùng | |
 | M2 Khoa | 2026-12-26 |
 | M3 Gia Bảo | |
-| M4 Duy Bảo | |
+| M4 Duy Bảo | 2026-12-24 |
 | M5 Đạt | 2026-12-26 |
 | M6 Phúc | 2026-12-23 |
