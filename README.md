@@ -132,12 +132,26 @@ citations and expected folder layout of each dataset. Every member downloads
 the data from the official source; we never share or re-upload copies.
 
 ```bash
-# check that the dataset is where the config expects it
-python scripts/prepare_data.py --dataset tongji --root data/tongji
-
-# build identity-disjoint train/val/test lists (written to splits/)
-python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42
+# check that each dataset is in place (image counts)
+python scripts/prepare_data.py --dataset tongji   --root data/tongji
+python scripts/prepare_data.py --dataset 11khands --root data/11khands
 ```
+
+The identity-disjoint train / val / test lists are **already committed** in
+[`splits/`](splits/README.md) (60 / 20 / 20 % of subjects, seed 42). To
+re-create them:
+
+```bash
+python scripts/prepare_data.py --dataset tongji --root data/tongji --write-list
+python scripts/make_splits.py --list data/tongji_all.txt --out splits/tongji --seed 42
+python scripts/prepare_data.py --dataset 11khands --root data/11khands --write-list
+python scripts/make_splits.py --list data/11khands_all.txt --out splits/11khands --seed 42
+# 11K Hands palm ROIs (F-18), then point the 11K splits to them (~2.5 min)
+python scripts/extract_roi_11khands.py --root data/11khands --workers 6 --rewrite-splits splits/11khands
+```
+
+The committed 11K Hands splits already point to the ROIs; members who only
+need the images run the last command **without** `--rewrite-splits`.
 
 ## 5. Planned commands (train / evaluate / demo)
 
@@ -171,12 +185,13 @@ config.
 - [x] Repository skeleton, configs, seeding, evaluation metrics, identity-disjoint split tool
 - [x] Team rules, task assignment, CI and code-owner reviews
 - [x] Download Tongji (main dataset) and 11K Hands (second dataset); IITD access not granted
-- [ ] 11K Hands palm ROI extraction (F-18)
+- [x] 11K Hands palm ROI extraction (F-18): 5,350 / 5,396 palmar images, FTE 0.85 % (`data/README.md`)
 - [ ] Run the original CO3Net and CCNet code on Tongji (original protocol)
 - [ ] Fill in the code ↔ paper mapping table ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
 - [ ] Re-implement shared LGF, CO3Net, CCNet, losses, matching
 - [ ] Fusion Code baseline
-- [ ] Identity-disjoint (open-set) protocol, threshold chosen on the validation split
+- [x] Identity-disjoint train / val / test splits for Tongji and 11K Hands (`splits/`)
+- [ ] Open-set matching protocol, threshold chosen on the validation split
 - [ ] Ablations / cross-dataset experiments, demo video
 
 ## 7. Team and task assignment
