@@ -15,6 +15,8 @@ pillow>=10.0
 scipy>=1.10         # 11K Hands ROI extraction (distance transform, morphology)
 scikit-image>=0.21  # 11K Hands ROI extraction (Otsu, HSV, warp)
 tqdm>=4.66
+h5py>=3.16
+scikit-learn>=1.7
 pytest>=7.4
 ruff==0.15.1      # lint; same version in CI and pre-commit
 pre-commit>=3.5   # local guards, see CONTRIBUTING.md

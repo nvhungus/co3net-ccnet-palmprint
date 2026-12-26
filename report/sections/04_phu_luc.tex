@@ -6,13 +6,96 @@
 \label{app:contribution}
 \Writer{M1 Hùng}{cả nhóm}
 
-\TODO{bảng: thành viên | MSSV | nhiệm vụ Seminar 2 (mã S2-xx) | phần viết
-báo cáo | tỷ lệ đóng góp. Lấy từ ASSIGNMENT.md, mục 6, theo các PR đã
-merge.}
+Bảng~\ref{tab:contribution} lấy từ \code{ASSIGNMENT.md} và các PR đã merge
+trên GitHub. Mỗi thành viên commit bằng tài khoản của mình; trưởng nhóm review
+và merge mọi PR. Mỗi thành viên ký xác nhận luật làm việc của nhóm bằng một PR
+của chính mình (\code{ASSIGNMENT.md}, mục~8).
+
+\begin{table}[H]
+\centering
+\caption{Phân công Seminar~2.}
+\label{tab:contribution}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.17\linewidth}
+                             >{\raggedright\arraybackslash}X
+                             >{\raggedright\arraybackslash}p{0.27\linewidth}
+                             >{\raggedleft\arraybackslash}p{0.07\linewidth}}
+\toprule
+\textbf{Thành viên} & \textbf{Nhiệm vụ Seminar 2} & \textbf{Phần viết báo cáo} & \textbf{Đóng góp} \\
+\midrule
+Nguyễn Việt Hùng (23122032), trưởng nhóm &
+S2-01 dữ liệu; S2-04 bảng đối chiếu dòng 1--2; S2-12 danh sách và chia tập;
+F-18 cắt ROI 11K Hands (làm sớm); S2-16 README, tag; luật làm việc, review và
+merge mọi PR &
+\ref{sec:method}, \ref{sec:ta-feedback}, \ref{sec:scope}, \ref{sec:data}
+(dữ liệu, chia tập), \ref{sec:mapping}, \ref{sec:timeline}, \ref{sec:risks},
+phụ lục & 16,67\% \\
+Nguyễn Ngọc Khoa (23122036) &
+S2-09 bảng đối chiếu dòng 12--14; S2-11 giao thức đánh giá; S2-15 kịch bản
+demo &
+\ref{sec:data} (số cặp), \ref{sec:metrics}, \ref{sec:matching-code},
+\ref{sec:demo} & 16,67\% \\
+Trần Hoàng Gia Bảo (23122022) &
+S2-02 chạy mã gốc CO3Net; S2-06 bảng đối chiếu dòng 4, 5, 7 (CO3Net) &
+\ref{sec:co3net-code} (mô hình) & 16,67\% \\
+Bùi Duy Bảo (23122021) &
+S2-08 bảng đối chiếu dòng 8--11; S2-10 interface mô hình; S2-13 môi trường &
+\ref{sec:env}, \ref{sec:changes}, \ref{sec:co3net-code} (hàm mất mát),
+\ref{sec:limitations}, \ref{sec:experiments} & 16,67\% \\
+Chung Tín Đạt (23122024) &
+S2-03 chạy mã gốc CCNet; S2-07 bảng đối chiếu, phần CCNet &
+\ref{sec:ccnet-code} (mô hình), \ref{sec:limitations} (CCNet) & 16,67\% \\
+Tống Thanh Phúc (23120158) &
+S2-05 bảng đối chiếu dòng 3 (Gabor); S2-14 thiết kế baseline Fusion Code;
+khung báo cáo LaTeX &
+\ref{sec:baseline}, \ref{sec:ccnet-code} (lớp Gabor) & 16,67\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Khai báo sử dụng công cụ AI}
 \label{app:ai}
 \Writer{M1 Hùng}{cả nhóm}
 
-\TODO{chép bảng trong \code{docs/AI_USAGE.md}: ngày | thành viên | công cụ |
-mục đích | file/PR | người kiểm tra.}
+Nhóm dùng hai công cụ AI: Claude (Anthropic) và Antigravity (Google). Theo
+cho phép của giảng viên, AI được dùng để gỡ lỗi, viết mã phụ trợ, hỗ trợ viết và
+kiểm tra kết quả. Mỗi lần dùng được ghi một dòng trong \code{docs/AI_USAGE.md}
+ngay trong PR có thay đổi tương ứng, kèm người đã kiểm tra lại. Thành viên phụ
+trách chịu trách nhiệm về nội dung của mình: đã tự mở lại các vị trí
+\code{file:dòng}, chạy lại các lệnh và đối chiếu số liệu với bài báo.
+Bảng~\ref{tab:ai} tóm tắt theo thành viên; bảng đầy đủ nằm trong kho mã.
+
+\begin{table}[H]
+\centering
+\caption[Tóm tắt sử dụng công cụ AI]{Tóm tắt sử dụng công cụ AI (chi tiết ở \code{docs/AI_USAGE.md}).}
+\label{tab:ai}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.13\linewidth}
+                             >{\raggedright\arraybackslash}p{0.12\linewidth}
+                             >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Thành viên} & \textbf{Công cụ} & \textbf{Mục đích} \\
+\midrule
+M1 Hùng & Claude &
+Khung kho mã (README, cấu hình, hàm đo, test), luật làm việc và CI; sửa
+pre-commit trên Windows; kiểm tra trang dữ liệu chính thức và tìm bộ dữ liệu
+thứ hai; mã phụ trợ cho danh sách, chia tập (S2-12) và cắt ROI 11K Hands
+(F-18); bảng đối chiếu dòng 1--2 (S2-04); đề xuất các task mở rộng; bản nháp
+các mục báo cáo của M1. \\
+M2 Khoa & Claude &
+Đọc và đếm cặp trong mã đánh giá gốc (S2-09); giao thức đánh giá (S2-11); kịch
+bản demo và chọn mẫu (S2-15). \\
+M3 Gia Bảo & Claude &
+Đọc mô hình CO3Net, đo kích thước tensor và số tham số bằng các đoạn mã nhỏ
+không commit (S2-06). \\
+M4 Duy Bảo & Antigravity &
+Interface mô hình (S2-10), tài liệu môi trường (S2-13), bảng đối chiếu dòng
+8--11 (S2-08), các mục báo cáo của M4. \\
+M5 Đạt & Antigravity &
+Patch tương thích và báo cáo chạy mã gốc CCNet (S2-03). \\
+M6 Phúc & Claude &
+Trích công thức và tham số Fusion Code (S2-14); kiểm tra lớp Gabor (S2-05);
+cài đặt môi trường; bản nháp hai mục báo cáo của M6. \\
+\bottomrule
+\end{tabularx}
+\end{table}

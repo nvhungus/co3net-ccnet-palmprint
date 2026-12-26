@@ -52,12 +52,14 @@ repos:
         language: python
         additional_dependencies: [pre-commit-hooks==5.0.0]
         types: [text]
+        exclude: ^third_party/patches/
       - id: trailing-whitespace
         name: trim trailing whitespace
         entry: python -m pre_commit_hooks.trailing_whitespace_fixer --markdown-linebreak-ext=md
         language: python
         additional_dependencies: [pre-commit-hooks==5.0.0]
         types: [text]
+        exclude: ^third_party/patches/
 
       # ---- lint (same ruff version as CI) ----
       - id: ruff
