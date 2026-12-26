@@ -5,18 +5,83 @@
 
 \section{Đọc hiểu mã nguồn gốc}
 
-\TODO{1--2 câu: phiên bản mã đã đọc (CO3Net commit \code{7ba6494},
-CCNet commit \code{9f1d83d}~\cite{co3netcode,ccnetcode}); chưa yêu cầu
-chạy ra kết quả.}
+Nhóm đọc mã gốc ở đúng commit đã ghim trong \code{third_party/} (CO3Net
+\code{7ba6494}, CCNet \code{9f1d83d})~\cite{co3netcode,ccnetcode} và đối chiếu
+từng thành phần với bài báo, kiểm tra bằng các đoạn mã nhỏ khi cần (hình dạng
+tensor, gradient, số tham số). Bảng chi tiết, kèm vị trí \code{file:dòng} và
+các ghi chú, nằm ở \code{docs/code_paper_mapping.md} trong kho của nhóm; mục
+này tóm tắt kết quả và trình bày những điểm quan trọng nhất.
 
 % ----------------------------------------------------------
 \subsection{Bảng đối chiếu mã nguồn và bài báo}
 \label{sec:mapping}
 \Writer{M1 Hùng (tổng hợp từ \code{docs/code_paper_mapping.md})}{M3 Gia Bảo, M5 Đạt}
 
-\TODO{bảng gọn: thành phần (tiền xử lý, Gabor học được, khối cạnh tranh,
-attention/SE, FC, hàm mất mát, so khớp, EER) | công thức/mục trong bài báo |
-file::hàm trong mã | khớp / khác / bài báo không nêu.}
+Bảng~\ref{tab:mapping-summary} tóm tắt 14 thành phần. Ký hiệu: \textbf{K}
+là mã khớp với bài báo, \textbf{Kh} là mã khác bài báo, \textbf{BN} là bài báo
+không nêu chi tiết này. Hai kho mã dùng chung \code{models/dataset.py},
+\code{loss.py} và phần lớn \code{train.py}, nên nhiều dòng áp dụng cho cả hai
+mạng.
+
+\begin{table}[H]
+\centering
+\caption{Tóm tắt đối chiếu mã nguồn và bài báo (chi tiết ở \code{docs/code_paper_mapping.md}).}
+\label{tab:mapping-summary}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedleft\arraybackslash}p{0.02\linewidth}
+                             >{\raggedright\arraybackslash}p{0.17\linewidth}
+                             >{\raggedright\arraybackslash}p{0.13\linewidth}
+                             >{\raggedright\arraybackslash}p{0.21\linewidth}
+                             >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{\#} & \textbf{Thành phần} & \textbf{Bài báo (CO3Net / CCNet)} & \textbf{Mã gốc} & \textbf{Kết luận} \\
+\midrule
+1 & Đọc dữ liệu, ROI & IV-A / IV-A & \code{dataset.py::}\allowbreak\code{MyDataset} &
+K: phiên 1 để huấn luyện và làm gallery, phiên 2 làm probe, nhãn là lòng bàn
+tay. BN: kích thước ROI $128\times128$ và chuẩn hoá z-score trên các điểm ảnh
+khác 0. \\
+2 & Tăng cường dữ liệu, hai ảnh thật & I, III-C / -- & \code{dataset.py} &
+Kh: mỗi ảnh huấn luyện qua đúng một trong bốn phép ngẫu nhiên, trong đó có cắt
+và xoay $\pm10^\circ$, dù CO3Net cho rằng cắt và xoay làm hỏng kết cấu. Ảnh thứ
+hai là một ảnh khác cùng nhãn. BN: CCNet không mô tả. \\
+3 & Gabor học được & (1) / (1) & \code{GaborConv2d} &
+Kh: $\theta,\psi$ cố định, chỉ học $\sigma,\gamma,f$; kernel được trừ trung bình
+(BN); CCNet dùng stride 2 cố định (mục~\ref{sec:ccnet-code}). \\
+4 & Khối cạnh tranh & (8) / (2)--(3) & \code{CompetitiveBlock}; \code{CompetitiveBlock_}\allowbreak\code{Mul_Ord_Comp} &
+K: đúng công thức. CO3Net: $\beta$ trong (8) không có tác dụng. CCNet:
+$w_c=0{,}8$, $w_s=(1-w_c)/2=0{,}1$. \\
+5 & Coordinate attention (CO3Net) & (2)--(7) & \code{CoordAtt} &
+Kh: dùng h-swish thay ReLU; không nén kênh (\code{reduction=1}). \\
+6 & SE (CCNet) & -- / III-C & \code{SELayer} &
+Đặt sau phép cạnh tranh, trước conv--pool, ở cả hai bậc; không nén kênh
+(\code{reduction=1}). \\
+7 & Ghép đặc trưng, FC & III-A / III-A & lớp \code{fc}, \code{fc1} &
+BN: kích thước ghép 17\,328 (CO3Net) và 13\,152 (CCNet), sau đó
+$\rightarrow4096\rightarrow2048$; Dropout $0{,}5$ trước lớp phân loại. \\
+8 & Hàm mất mát phân loại & III-C / III-D & \code{ArcMarginProduct} &
+Kh: biên ArcFace $s=30$, $m=0{,}5$ thay cho cross-entropy thường. \\
+9 & Hàm mất mát tương phản & (11) / III-D & \code{loss.py::}\allowbreak\code{SupConLoss} &
+BN: $\tau=0{,}07$; tính trên đầu ra của cả hai lớp FC ghép lại (6\,144 chiều),
+không phải embedding dùng để so khớp. \\
+10 & Trọng số hàm mất mát & III-C, IV-D / III-D & \code{train.py} &
+Kh: $0{,}8:0{,}2$, trái với mục III-C của CO3Net, khớp mục IV-D. \\
+11 & Vòng huấn luyện & IV-B / IV-A & \code{train.py::fit} &
+Kh: Adam $10^{-3}$, StepLR(500; 0,8), batch 1024, 3000 epoch (CCNet ghi
+$0{,}01$ và 512). BN: không đặt seed; checkpoint ``tốt nhất'' chọn theo độ
+chính xác trên tập train. \\
+12 & Khoảng cách so khớp & (12) / -- & \code{train.py::test} &
+K với CO3Net: $\arccos(\cos)/\pi$ trên embedding 2048 chiều. BN: CCNet không
+ghi công thức. \\
+13 & Tính EER & IV-C / IV-B & \code{getEER.py} &
+BN: hai bài chỉ định nghĩa EER; cách nội suy của mã cho cùng kết quả với hàm
+\code{metrics.eer} của nhóm. \\
+14 & Cặp genuine / impostor & IV-A / IV-A & \code{train.py::test} &
+K: số cặp khớp bài báo (Tongji: 60\,000 genuine, 35\,940\,000 impostor).
+\code{test()} in hai EER; giá trị để so với bài báo là của khối thứ nhất (ảnh
+test $\times$ ảnh train), không phải ``Real EER'' (mục~\ref{sec:matching-code}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ----------------------------------------------------------
 \subsection{CO3Net}
