@@ -28,21 +28,22 @@ before merging.
 
 | Component | Official papers / repos | Our team standard | Rationale |
 |---|---|---|---|
-| Python | 3.7–3.8 (circa 2022) | **3.10** (tested on 3.10.0) | Matches `pyproject.toml` (`>=3.9`), supported by PyTorch 2.x and `ruff` |
-| PyTorch / torchvision | PyTorch `1.10` + CUDA `11.3` | **PyTorch `2.4+` + CUDA `12.1` or `12.4`** (CPU wheel for non-GPU dev/tests) | PyTorch 1.10 + CUDA 11.3 wheels do not support Ada Lovelace (RTX 40-series, compute capability 8.9) and are incompatible with modern CUDA 12 drivers / Colab / Kaggle |
+| Python | 3.7–3.8 (circa 2022) | **3.10** (verified on `3.10.22`) | Matches `pyproject.toml` (`>=3.9`), supported by PyTorch 2.x and `ruff` |
+| PyTorch / torchvision | PyTorch `1.10` + CUDA `11.3` | **PyTorch `2.6.0+cu124` / torchvision `0.21.0+cu124`** (CUDA `12.4`; CPU wheel for non-GPU dev/tests) | PyTorch 1.10 + CUDA 11.3 wheels do not support Ada Lovelace (RTX 40-series, compute capability 8.9) and are incompatible with modern CUDA 12 drivers / Colab / Kaggle |
 | Core libraries | `third_party/*/requirements.txt` | `requirements.txt` + `requirements-lock.txt` | Drops unused visualization/logging deps (`visdom`, `tensorboardX`, `torchsummary`, `h5py`); adds `pyyaml`, `pytest`, `ruff==0.15.1`, `pre-commit`, `wandb` |
 
-### Generating the lock file
+### Generating and verifying the lock file
 
-Run in a **clean** `palmrec` environment after installing PyTorch and
-`requirements.txt`:
+Generated from a clean `palmrec` conda environment (`Python 3.10.22`,
+`torch==2.6.0+cu124`, `torchvision==0.21.0+cu124`, CUDA `12.4` verified active
+on RTX 4060 Laptop GPU) after installing `requirements.txt` and `pip install -e .`
+(removing the local editable `-e ...#egg=palmrec` line):
 
 ```bash
 pip freeze > requirements-lock.txt
+python -m ruff check .      # All checks passed!
+python -m pytest -q         # 47 passed
 ```
-
-*(Pending: generate and commit `requirements-lock.txt` on the final clean
-environment before merging PR #14.)*
 
 ---
 
