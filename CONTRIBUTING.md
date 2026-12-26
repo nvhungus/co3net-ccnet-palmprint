@@ -22,7 +22,7 @@ their own code in an oral check can lose up to 50 % of the group grade.
 6. **MUST NOT** commit biometric data, model weights, API keys or `.env` files.
 7. **MUST** follow the branch-name and commit-message formats below (CI rejects anything else).
 8. **MUST** run `ruff check .` and `pytest` locally before every push; CI must be green before merging.
-9. **MUST** get **one approval from the designated reviewer** before merging; nobody approves their own PR.
+9. **MUST** be reviewed and merged by the **lead (M1)**: the lead approves every PR of the other members and merges it. The lead's own PRs need no second approval (GitHub does not let authors approve): the lead merges them after a self-review (see §7). Nobody else approves or merges.
 10. **MUST** log every AI-tool use in `docs/AI_USAGE.md`, and be able to explain every line you commit.
 
 ---
@@ -71,9 +71,13 @@ will not count as your work — fix `user.email` immediately and tell the lead.
 
 ## 3. Ownership
 
-* Every path has an owner and a reviewer (`ASSIGNMENT.md` §2,
-  `.github/CODEOWNERS`). GitHub automatically requests the owner's review
-  when a PR touches their files.
+* Every path has an owner (`ASSIGNMENT.md` §2). The **reviewer of every PR
+  is the lead (M1)**; `.github/CODEOWNERS` makes GitHub request the lead
+  automatically. The lead's own PRs are self-reviewed (§7).
+* When a PR touches files owned by another member, the author also requests
+  that owner's review; the owner answers with **Comment** (or **Request
+  changes** if something is wrong). Their approval is still needed for
+  interface changes (§5.3).
 * You **MUST NOT** commit work that belongs to someone else's task, even to
   "help". Pair programming is allowed only with a
   `Co-authored-by: Name <email>` trailer in the commit message, and the
@@ -184,18 +188,19 @@ Rules:
 1. Push your branch: `git push -u origin <branch>`.
 2. Open a PR **into `main`** on GitHub. The template is filled in automatically — complete **every** item.
 3. Title = the main commit format, e.g. `feat(co3net): add coordinate attention block`.
-4. The description **MUST** contain `Closes #<issue>` and say whether AI tools were used.
+4. The description **MUST** contain `Closes #<issue>` (or `Refs #<issue>` if the task is not finished by this PR), the **Definition of Done copied from the issue** with the completed items ticked (every unticked item explained), and say whether AI tools were used.
 5. Size: aim for ≤ 400 changed lines of code (docs excluded). Split bigger work into several PRs.
 6. Requirements to merge (enforced by GitHub):
    * CI (`checks`) is green;
-   * approved by the designated reviewer / code owner;
+   * approved by the lead (M1); for the lead's own PRs, the self-review comment below instead;
    * all review conversations resolved;
    * branch up to date with `main`.
 7. New commits after an approval dismiss the approval; the reviewer approves again.
-8. Merge method: **"Create a merge commit"** only. The **author** merges after approval (the lead may merge if the author is unavailable).
+8. Merge method: **"Create a merge commit"** only. The **lead** merges every PR once it is approved and CI is green. For the lead's own PRs the lead first ticks the whole checklist, re-runs the commands in "How it was tested" and adds the comment `Self-reviewed by the lead: <what was checked>`; then merges. If the lead is unavailable for more than 48 h, the deputy lead (M2) reviews and merges in the lead's place.
 
 ### Reviewer duties
-* Review within **48 hours** of being requested. If you cannot, tell the lead so another reviewer is assigned.
+* The lead reviews within **48 hours** of the request; if not possible, the deputy lead (M2) takes over.
+* Other members asked for their opinion (file owners, team partner) answer within 48 hours with **Comment**; they do not approve, except for interface changes (§5.3).
 * Pull the branch and run it locally when it touches code: `git fetch && git switch <branch> && pytest`.
 * Check: correctness against the paper/mapping table, tests, no data/weights/secrets, rule compliance, readability.
 * Use "Request changes" for any MUST violation. Approve only what you understand — you may be asked about it in the oral check.
@@ -252,7 +257,7 @@ If you push something forbidden **by mistake**:
 |---|---|
 | Forbidden file pushed, history rewritten, commit under someone else's name | PR reverted, lead informs the team; recorded in `ASSIGNMENT.md` change log |
 | Rule broken in a PR (format, missing tests, no Issue, …) | "Request changes"; not merged until fixed |
-| Review not done within 48 h twice | Lead re-assigns reviews; noted in the contribution table |
+| Requested comment not given within 48 h twice | Noted in the contribution table |
 | Task not delivered and no notice to the lead | Task re-assigned; contribution % adjusted at submission |
 
 ## 13. Cheat sheet
