@@ -10,42 +10,192 @@
 \label{sec:method}
 \Writer{M1 Hùng}{M2 Khoa}
 
-\TODO{tối đa nửa trang, không viết lại phân tích Seminar 1. Khung chung
-của CO3Net~\cite{yang2023co3net} và CCNet~\cite{yang2023ccnet}: bộ lọc
-Gabor học được $\rightarrow$ cơ chế cạnh tranh $\rightarrow$ ghép đặc trưng
-$\rightarrow$ FC; hàm mất mát; so khớp $\arccos(\cos)/\pi$. Điểm khác:
-coordinate attention (CO3Net), cạnh tranh kênh + không gian, SE và đặc
-trưng bậc 2 (CCNet).}
+CO3Net~\cite{yang2023co3net} và CCNet~\cite{yang2023ccnet} có cùng nhóm
+tác giả và cùng giải bài toán xác thực vân lòng bàn tay không tiếp xúc theo
+một khung chung (đã phân tích ở Seminar~1). Ảnh ROI xám $128\times128$ đi vào
+ba nhánh song song, mỗi nhánh có bộ lọc Gabor học được với kernel
+$35\times35$, $17\times17$ hoặc $7\times7$. Đáp ứng theo các hướng được đưa
+vào cơ chế \emph{cạnh tranh mềm}: softmax theo kênh hướng tại từng vị trí,
+thay cho phép $\arg\max$ của mã cạnh tranh cổ điển, nhờ đó mạng khả vi và giữ
+được thứ hạng của mọi hướng. Đặc trưng của ba nhánh được ghép lại rồi đi qua
+hai lớp FC ($4096\rightarrow2048$). Mạng được huấn luyện như một bài toán phân
+lớp danh tính với hàm mất mát $\ell=w_1\ell_{ce}+w_2\ell_{con}$, trong đó
+$\ell_{con}$ là hàm mất mát tương phản có giám sát với cặp dương là \emph{hai
+ảnh thật} của cùng một lòng bàn tay. Khi kiểm tra, lớp phân loại bị bỏ; hai
+ảnh được so bằng khoảng cách góc $\arccos(z_1\cdot z_2)/\pi$ giữa hai
+embedding 2048 chiều đã chuẩn hoá $L_2$.
+
+Hai mạng khác nhau ở phần nằm giữa bộ lọc và FC. CO3Net xếp mỗi nhánh theo
+thứ tự Gabor $\rightarrow$ coordinate attention $\rightarrow$ Gabor
+$\rightarrow$ coordinate attention $\rightarrow$ cạnh tranh, để đánh lại
+trọng số theo hàng, theo cột và theo hướng trước khi cạnh tranh. CCNet dùng
+hai tầng Gabor nối tiếp để lấy thêm đặc trưng bậc hai, và ở mỗi bậc áp dụng
+cạnh tranh \emph{toàn diện}: cạnh tranh theo kênh cộng với cạnh tranh theo
+hai trục không gian ($0{,}8F_c+0{,}1(F_x+F_y)$), sau đó là một khối
+Squeeze-and-Excitation. Trên Tongji, hai bài báo báo cáo EER lần lượt là
+$0{,}005\%$ (CO3Net) và $0{,}00004\%$ (CCNet).
 
 % ----------------------------------------------------------
 \subsection{Phản hồi góp ý của TA ở Seminar 1}
 \label{sec:ta-feedback}
 \Writer{M1 Hùng}{M2 Khoa}
 
-\TODO{liệt kê từng góp ý của TA và cách nhóm đã xử lý (bắt buộc theo
-đề, mục 2).}
+Nhóm không nhận được góp ý của TA cho báo cáo Seminar~1. Khi đọc mã nguồn ở
+Seminar~2, nhóm tự rà soát lại các nhận định đã viết và điều chỉnh những điểm
+trong Bảng~\ref{tab:self-review}. Nếu nhận được góp ý sau, nhóm sẽ phản hồi
+trong báo cáo đồ án.
+
+\begin{table}[H]
+\centering
+\caption{Các điểm nhóm tự điều chỉnh so với Seminar~1.}
+\label{tab:self-review}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.36\linewidth}
+                             >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Nội dung ở Seminar 1} & \textbf{Điều chỉnh ở Seminar 2} \\
+\midrule
+Kế hoạch đánh giá chéo tập dữ liệu với IITD &
+Đơn xin IITD không được duyệt, PolyU không còn trang tải chính thức; nhóm
+thay bằng 11K Hands~\cite{afifi2019hands} và tự cắt ROI
+(mục~\ref{sec:data}). \\
+CO3Net có ``khoảng 79,4 triệu tham số'' &
+Con số này không tính lớp phân loại; tính cả margin head cho 600 lớp của
+Tongji là 80,65 triệu, riêng lớp FC đầu tiên chiếm 88\%
+(mục~\ref{sec:co3net-code}). \\
+Bài báo mô tả cross-entropy thường, mã dùng lớp có biên ArcFace &
+Xác nhận trên mã đã ghim: $s=30$, $m=0{,}5$, đặt sau Dropout $0{,}5$; bản cài
+đặt của nhóm theo mã. \\
+Trọng số hàm mất mát của CO3Net &
+Mục~III-C ghi $(w_1,w_2)=(0{,}2;0{,}8)$, nhưng mục~IV-D và mã dùng
+$(0{,}8;0{,}2)$; nhóm theo mã và khảo sát $w_2$ ở thí nghiệm F-11. \\
+Coordinate attention dùng ReLU (công thức~(4) của CO3Net) &
+Mã dùng h-swish. Ngoài ra, tham số $\beta$ của công thức~(8) không ảnh hưởng
+đầu ra vì triệt tiêu trong softmax. \\
+CCNet huấn luyện với tốc độ học $0{,}01$, batch 512 &
+Đây là số trong mục~IV-A của bài báo; mã mặc định dùng $10^{-3}$ và 1024.
+Nhóm theo mã và ghi đây là một khác biệt. \\
+Hạn chế ``đánh giá trên tập đóng'' &
+Xác nhận trong mã: gallery chính là các ảnh huấn luyện. Nhóm giữ giao thức
+gốc chỉ để so với bài báo và thêm giao thức chia tập không trùng người. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ----------------------------------------------------------
 \subsection{Phạm vi và cách thực hiện tái lập}
 \label{sec:scope}
 \Writer{M1 Hùng}{M2 Khoa}
 
-\TODO{(1) phạm vi: toàn phần hay cốt lõi, kèm lý do;
-(2) cách làm: chạy mã gốc~\cite{co3netcode,ccnetcode} (S2-02, S2-03) và
-tự cài đặt lại phần cốt lõi trong \code{src/palmrec}.}
+\paragraph{Phạm vi.} Nhóm tái lập \emph{phần cốt lõi}: hai mạng CO3Net và
+CCNet, huấn luyện và đánh giá trên Tongji~\cite{zhang2017tongji}, cùng
+baseline Fusion Code. Các kết quả trên PolyU, IITD và bộ đa phổ của hai bài
+báo không được tái lập, vì nhóm không có bản hợp lệ của các bộ này: đơn xin
+IITD không được duyệt, còn PolyU không còn trang tải chính thức. Bảng so sánh
+với nhiều phương pháp khác cũng nằm ngoài phạm vi; chỉ Fusion Code được cài
+đặt lại làm baseline. Số epoch và kích thước batch thực tế sẽ được chốt sau khi
+đo thời gian chạy trên GPU của nhóm (mục~\ref{sec:env} và~\ref{sec:risks}).
+
+\paragraph{Cách làm.} Gồm hai bước. \emph{Bước~1: chạy mã gốc} ở đúng commit
+đã ghim (CO3Net \code{7ba6494}, CCNet
+\code{9f1d83d})~\cite{co3netcode,ccnetcode}. Mã gốc được giữ nguyên dưới dạng
+submodule; mọi chỉnh sửa cần thiết để chạy trên thư viện hiện tại (đường dẫn,
+tham số \code{resample} đã bị bỏ trong torchvision mới, \code{torch.no_grad()}
+khi suy luận) được lưu thành patch riêng trong \code{third_party/patches/}.
+Với CCNet, trọng số Tongji do tác giả công bố cho đúng EER $0{,}00004\%$ của
+bài báo; một lần huấn luyện thử 5 epoch trên GPU 4~GB chỉ dùng để kiểm tra
+môi trường, không phải kết quả. CO3Net đang được chạy theo cách tương tự
+(S2-02). \emph{Bước~2: tự cài đặt lại} phần cốt lõi trong
+\code{src/palmrec/}: đọc dữ liệu và chia tập, lớp Gabor, hai mô hình, hàm mất
+mát, vòng huấn luyện và đánh giá, theo một interface chung đã chốt (S2-10).
+Khi bài báo và mã khác nhau, bản cài đặt mặc định theo mã để so được với kết
+quả công bố, đồng thời có tuỳ chọn bật hành vi theo bài báo để làm ablation.
+Các khác biệt được tổng hợp ở mục~\ref{sec:mapping}.
 
 % ----------------------------------------------------------
 \subsection{Bộ dữ liệu và giao thức đánh giá}
 \label{sec:data}
 \Writer{M1 Hùng (dữ liệu, giấy phép, chia tập); M2 Khoa (số cặp)}{M2 Khoa}
 
-\TODO{bảng bộ dữ liệu: tên, nguồn, giấy phép, số đối tượng, số mẫu
-(Tongji~\cite{zhang2017tongji}; IITD~\cite{kumar2008iitd} cho
-cross-dataset). Lấy từ \code{data/README.md}.}
+Bảng~\ref{tab:datasets} tóm tắt hai bộ dữ liệu nhóm sử dụng. Với cả hai bộ,
+mỗi thành viên tự tải từ trang chính thức; ảnh không được đưa lên GitHub, ổ
+đĩa chung hay Kaggle ở chế độ công khai. Thư mục \code{data/} bị git bỏ qua,
+chỉ các danh sách đường dẫn được commit. Ảnh 11K Hands chụp cả bàn tay, đôi
+khi có nhẫn hoặc sơn móng, nên không được dùng trong video demo; ảnh Tongji
+đưa vào báo cáo hay video đều được làm mờ.
 
-\TODO{giao thức: chia train/val/test không trùng đối tượng (S2-12),
-enrol = session 1, probe = session 2, số cặp genuine/impostor mỗi tập
-(S2-11); ngưỡng quyết định chọn trên val, không chọn trên test.}
+\begin{table}[H]
+\centering
+\caption{Bộ dữ liệu sử dụng.}
+\label{tab:datasets}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.14\linewidth}
+                             >{\raggedright\arraybackslash}p{0.17\linewidth}
+                             >{\raggedright\arraybackslash}p{0.22\linewidth}
+                             >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Vai trò} & \textbf{Quy mô} & \textbf{ROI và điều khoản sử dụng} \\
+\midrule
+Tongji~\cite{zhang2017tongji} &
+Bộ chính: tái lập, giao thức của nhóm, ablation &
+12\,000 ảnh, 2 phiên; 600 lòng bàn tay của 300 người &
+ROI xám $128\times128$ có sẵn. Trang chính thức không ghi giấy phép; nhóm
+chỉ dùng cho học tập và trích dẫn bài báo gốc. \\
+11K Hands~\cite{afifi2019hands} &
+Bộ thứ hai: đánh giá chéo (F-14), nhân khẩu học (F-19) &
+11\,076 ảnh cả bàn tay; dùng 5\,396 ảnh mặt lòng bàn tay của 375 bàn tay,
+189 người, 1 phiên &
+Nhóm tự cắt ROI $128\times128$; 46 ảnh (0,85\%) không cắt được (FTE).
+Trang chính thức ghi ``free for reasonable academic fair use'', không có
+giấy phép chính thức; nhóm áp dụng cùng quy tắc như Tongji. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+ROI của 11K Hands được cắt tự động (F-18): tách bóng bàn tay khỏi nền trắng,
+lấy tâm lòng bàn tay là tâm đường tròn nội tiếp lớn nhất của bóng, xác định
+trục bàn tay từ cổ tay qua tâm tới các ngón, rồi cắt vùng vuông xoay theo trục
+sao cho phía ngón tay ở trên như ROI của Tongji. Ảnh nào không xác định được
+trục thì bị loại và tính vào FTE. Vì cách cắt khác Tongji, một phần khác biệt
+giữa hai bộ trong thí nghiệm đánh giá chéo có thể đến từ bước tiền xử lý này.
+
+\paragraph{Chia tập.} Hai bộ được chia thành train, val và test theo
+\emph{người} với tỉ lệ 60/20/20\% và seed 42; hai bàn tay của một người luôn
+nằm cùng một tập (Bảng~\ref{tab:splits}). Tongji không cho biết lòng bàn tay
+nào thuộc cùng một người, nên nhóm dùng quy ước người $=\lfloor
+\text{chỉ số lòng bàn tay}/2\rfloor$. Quy ước này dựa trên đoạn lọc theo tính
+chẵn lẻ của \code{userID} trong \code{data/genText.py} của mã gốc và được kiểm
+chứng bằng một kiểm định hoán vị trên độ sáng và độ tương phản của ảnh
+($p<0{,}0005$). Nếu quy ước sai, các tập vẫn không chung lòng bàn tay nào. Script
+chia tập kiểm tra rằng không có người hay lòng bàn tay nào thuộc hai tập và mỗi
+ảnh được dùng đúng một lần; chạy lại cùng lệnh cho ra tệp giống hệt. Nhãn huấn
+luyện là lòng bàn tay, nên theo giao thức của nhóm, mạng được huấn luyện trên
+360 lớp của Tongji, thay vì 600 lớp như giao thức gốc.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả chia tập theo người (seed 42).}
+\label{tab:splits}
+\small
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Tập} & \textbf{Người} & \textbf{Lòng bàn tay} & \textbf{Ảnh} \\
+\midrule
+\multirow{3}{*}{Tongji} & train & 180 & 360 & 7\,200 \\
+                        & val   &  60 & 120 & 2\,400 \\
+                        & test  &  60 & 120 & 2\,400 \\
+\midrule
+\multirow{3}{*}{11K Hands (ROI)} & train & 113 & 224 & 3\,195 \\
+                                 & val   &  37 &  73 & 1\,232 \\
+                                 & test  &  38 &  76 &    923 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\TODO{M2 Khoa: cách ghép cặp genuine/impostor (Tongji: đăng ký phiên 1, probe
+phiên 2; 11K Hands: mọi cặp, tối đa 10 ảnh mỗi lòng bàn tay), bảng số cặp của
+val và test, quy tắc chọn ngưỡng trên val và giao thức gốc chỉ dùng để so với
+bài báo (\code{splits/README.md}, mục Protocol, S2-11).}
 
 % ----------------------------------------------------------
 \subsection{Độ đo đánh giá}
