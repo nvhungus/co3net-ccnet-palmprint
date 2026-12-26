@@ -1,0 +1,113 @@
+% ==========================================================
+% 1. THIẾT LẬP THỰC NGHIỆM  (đề Seminar 2, mục 3.2)
+% Người viết / người duyệt theo ASSIGNMENT.md (bảng "Seminar 2 report").
+% ==========================================================
+
+\section{Thiết lập thực nghiệm}
+
+% ----------------------------------------------------------
+\subsection{Tóm tắt phương pháp}
+\label{sec:method}
+\Writer{M1 Hùng}{M2 Khoa}
+
+\TODO{tối đa nửa trang, không viết lại phân tích Seminar 1. Khung chung
+của CO3Net~\cite{yang2023co3net} và CCNet~\cite{yang2023ccnet}: bộ lọc
+Gabor học được $\rightarrow$ cơ chế cạnh tranh $\rightarrow$ ghép đặc trưng
+$\rightarrow$ FC; hàm mất mát; so khớp $\arccos(\cos)/\pi$. Điểm khác:
+coordinate attention (CO3Net), cạnh tranh kênh + không gian, SE và đặc
+trưng bậc 2 (CCNet).}
+
+% ----------------------------------------------------------
+\subsection{Phản hồi góp ý của TA ở Seminar 1}
+\label{sec:ta-feedback}
+\Writer{M1 Hùng}{M2 Khoa}
+
+\TODO{liệt kê từng góp ý của TA và cách nhóm đã xử lý (bắt buộc theo
+đề, mục 2).}
+
+% ----------------------------------------------------------
+\subsection{Phạm vi và cách thực hiện tái lập}
+\label{sec:scope}
+\Writer{M1 Hùng}{M2 Khoa}
+
+\TODO{(1) phạm vi: toàn phần hay cốt lõi, kèm lý do;
+(2) cách làm: chạy mã gốc~\cite{co3netcode,ccnetcode} (S2-02, S2-03) và
+tự cài đặt lại phần cốt lõi trong \code{src/palmrec}.}
+
+% ----------------------------------------------------------
+\subsection{Bộ dữ liệu và giao thức đánh giá}
+\label{sec:data}
+\Writer{M1 Hùng (dữ liệu, giấy phép, chia tập); M2 Khoa (số cặp)}{M2 Khoa}
+
+\TODO{bảng bộ dữ liệu: tên, nguồn, giấy phép, số đối tượng, số mẫu
+(Tongji~\cite{zhang2017tongji}; IITD~\cite{kumar2008iitd} cho
+cross-dataset). Lấy từ \code{data/README.md}.}
+
+\TODO{giao thức: chia train/val/test không trùng đối tượng (S2-12),
+enrol = session 1, probe = session 2, số cặp genuine/impostor mỗi tập
+(S2-11); ngưỡng quyết định chọn trên val, không chọn trên test.}
+
+% ----------------------------------------------------------
+\subsection{Độ đo đánh giá}
+\label{sec:metrics}
+\Writer{M2 Khoa}{M5 Đạt}
+
+\TODO{EER, FAR/FRR tại ngưỡng chọn trên val, TAR@FAR
+($10^{-2}, 10^{-3}, 10^{-4}$), ROC/DET, $d'$; giải thích vì sao chọn
+(xem \code{src/palmrec/metrics.py}).}
+
+% ----------------------------------------------------------
+\subsection{Phương pháp baseline: Fusion Code}
+\label{sec:baseline}
+\Writer{M6 Phúc}{M5 Đạt}
+
+Baseline thủ công của nhóm là Fusion Code, phương pháp mã hoá của hệ thống
+nhận dạng vân lòng bàn tay PolyU được trình bày trong chương sách đã phân
+tích ở Seminar~1~\cite[tr.~177--178]{lu2008handbook}. Chương sách nêu các bước
+nhưng không cho giá trị $u$ và $\sigma$, nên nhóm lấy công thức và tham số từ
+bài gốc Fusion Code bản 2004~\cite{kong2004fusion} và PalmCode
+\cite{zhang2003online}. Mỗi ảnh ROI $128\times128$ được lọc bằng bốn bộ lọc
+Gabor tròn với $\theta\in\{0,\pi/4,\pi/2,3\pi/4\}$, $u=0.0916$ và
+$\sigma=5.6179$. Mỗi bộ lọc được trừ đi giá trị trung bình (zero-DC) để mã
+không phụ thuộc độ sáng của ảnh. Đáp ứng được lấy mẫu trên lưới
+$32\times32$. Tại mỗi điểm, bộ lọc có biên độ lớn nhất được chọn, và pha của
+đáp ứng đó được lượng tử hoá thành 2 bit. Như vậy mỗi mẫu gồm
+$3\times32\times32$ bit (phần thực, phần ảo và mask), tức 384 byte. Hai mẫu
+được so khớp bằng khoảng cách Hamming chuẩn hoá có mask, lấy giá trị nhỏ
+nhất qua các phép dịch $\pm2$ ô theo hai trục.
+
+Fusion Code không cần huấn luyện và có chung các thành phần cơ bản với
+CO3Net và CCNet: bộ lọc Gabor zero-DC và cơ chế chọn hướng thắng. Vì vậy,
+so sánh với baseline này cho thấy phần cải thiện đến từ bộ lọc học được và
+cơ chế cạnh tranh của hai mạng. Baseline được đánh giá trên cùng tập test
+không trùng đối tượng, cùng cách ghép enrol/probe và cùng ngưỡng chọn trên
+val như hai mạng. Hai chi tiết không có trong bài gốc là lựa chọn của nhóm.
+Thứ nhất, kích thước bộ lọc là $35\times35$ (tương ứng $\pm3\sigma$, bằng
+kernel Gabor lớn nhất của hai mạng). Thứ hai, mask được đặt toàn 1 vì ảnh ROI
+Tongji không có nền; kiểm tra toàn bộ 12\,000 ảnh không thấy ảnh nào có viền
+tối. Tham số Gabor
+được giữ nguyên giá trị đã tinh chỉnh trên ảnh tiếp xúc PolyU. Đây là một
+bất lợi đã biết của baseline khi áp dụng cho dữ liệu không tiếp xúc.
+
+Bảng~I của CO3Net và CCNet~\cite{yang2023co3net,yang2023ccnet} cùng báo cáo EER
+của Fusion Code trên Tongji là 0,0731\%. Hai bài trích dẫn bản
+2006~\cite{kong2006fusion}, còn nhóm cài đặt bản 2004, và giao thức chia tập
+cũng khác. Vì vậy con số này chỉ dùng để tham khảo, không phải mục tiêu mà
+baseline của nhóm phải đạt.
+
+% ----------------------------------------------------------
+\subsection{Môi trường chạy và random seed}
+\label{sec:env}
+\Writer{M4 Duy Bảo}{M5 Đạt}
+
+\TODO{phần cứng (GPU từng thành viên), Python, PyTorch, CUDA theo
+\code{requirements-lock.txt} (S2-13); seed 42 khi phát triển, seed
+0, 1, 2 cho kết quả cuối.}
+
+% ----------------------------------------------------------
+\subsection{Thay đổi so với bài báo}
+\label{sec:changes}
+\Writer{M4 Duy Bảo}{M5 Đạt}
+
+\TODO{bảng: thay đổi (giao thức chia tập theo đối tượng, số epoch, kích
+thước dữ liệu, \ldots) $\rightarrow$ lý do $\rightarrow$ ảnh hưởng dự kiến.}

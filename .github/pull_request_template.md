@@ -6,14 +6,22 @@ Closes #
 
 **Task ID** (from ASSIGNMENT.md): S2-__ / F-__
 
+## Definition of Done (copied from the issue)
+
+<!-- Copy the "Definition of Done" checklist of the linked issue here and tick what this PR
+     completes. Explain every unticked item under "Notes for the reviewer" (done in a later
+     PR? not applicable?). The issue is closed only when every item is ticked. -->
+
+- [ ] …
+
 ## How it was tested
 
 <!-- Commands you ran and their result, e.g. `pytest -q` -> 18 passed; for experiments: config + seed + metrics. -->
 
-## Checklist (all MUST be ticked before review)
+## Checklist (all MUST be ticked before review; same for every PR)
 
 - [ ] This task is assigned to me in `ASSIGNMENT.md`; the branch is named `<type>/<issue>-<desc>`
-- [ ] I only changed files my task requires; owners of other touched files are requested as reviewers
+- [ ] I only changed files my task requires; owners of other touched files are asked for comments
 - [ ] `ruff check .` and `pytest` pass locally
 - [ ] New/changed functions have docstrings (with paper section/equation for method code) and tests
 - [ ] `docs/code_paper_mapping.md` is updated if I implemented part of a paper
