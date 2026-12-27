@@ -1,0 +1,243 @@
+diff --git a/data/genText.py b/data/genText.py
+index fe46848..62a817b 100644
+--- a/data/genText.py
++++ b/data/genText.py
+@@ -1,11 +1,11 @@
+ import os
+ import numpy as np
+ 
+-path1 = '../TongJi/session1/'
+-path2 = '../TongJi/session2/'
++path1 = '../../data/tongji/session1/'
++path2 = '../../data/tongji/session2/'
+ 
+ 
+-root = './'
++root = './data'
+ 
+ 
+ with open(os.path.join(root, 'train_Tongji.txt'), 'w') as ofs:
+@@ -21,7 +21,7 @@ with open(os.path.join(root, 'train_Tongji.txt'), 'w') as ofs:
+         ofs.write('%s %d\n'%(imagePath, userID))
+             # ID_number = 0
+ 
+-with open(os.path.join(root, 'test_right.txt'), 'w') as ofs:
++with open(os.path.join(root, 'test_Tongji.txt'), 'w') as ofs:
+     files = os.listdir(path2)
+     files.sort()
+     for filename in files:
+diff --git a/inference.py b/inference.py
+index 9f947d8..c2d7306 100644
+--- a/inference.py
++++ b/inference.py
+@@ -111,7 +111,7 @@ def test(model):
+     trainset = MyDataset(txt=train_set_file, transforms=None, train=False)
+     testset = MyDataset(txt=test_set_file, transforms=None, train=False)
+ 
+-    batch_size = 1024  # 128
++    batch_size = args.batch_size  # 128
+ 
+     data_loader_train = DataLoader(dataset=trainset, batch_size=batch_size, num_workers=0)
+     data_loader_test = DataLoader(dataset=testset, batch_size=batch_size, num_workers=0)
+@@ -138,24 +138,25 @@ def test(model):
+     featDB_train = []
+     iddb_train = []
+ 
+-    for batch_id, (datas, target) in enumerate(data_loader_train):
+-        # break
++    with torch.no_grad():
++        for batch_id, (datas, target) in enumerate(data_loader_train):
++            # break
+ 
+-        data = datas[0]
++            data = datas[0]
+ 
+-        data = data.cuda()
+-        target = target.cuda()
++            data = data.cuda()
++            target = target.cuda()
+ 
+-        codes = net.getFeatureCode(data)
+-        codes = codes.cpu().detach().numpy()
+-        y = target.cpu().detach().numpy()
++            codes = net.getFeatureCode(data)
++            codes = codes.cpu().detach().numpy()
++            y = target.cpu().detach().numpy()
+ 
+-        if batch_id == 0:
+-            featDB_train = codes
+-            iddb_train = y
+-        else:
+-            featDB_train = np.concatenate((featDB_train, codes), axis=0)
+-            iddb_train = np.concatenate((iddb_train, y))
++            if batch_id == 0:
++                featDB_train = codes
++                iddb_train = y
++            else:
++                featDB_train = np.concatenate((featDB_train, codes), axis=0)
++                iddb_train = np.concatenate((iddb_train, y))
+ 
+     print('completed feature extraction for training set.')
+     print('featDB_train.shape: ', featDB_train.shape)
+@@ -171,26 +172,27 @@ def test(model):
+     iddb_test = []
+ 
+     print('Start Test Feature Extraction.')
+-    for batch_id, (datas, target) in enumerate(data_loader_test):
++    with torch.no_grad():
++        for batch_id, (datas, target) in enumerate(data_loader_test):
+ 
+-        data = datas[0]
+-        data = data.cuda()
+-        target = target.cuda()
++            data = datas[0]
++            data = data.cuda()
++            target = target.cuda()
+ 
+-        codes = net.getFeatureCode(data)
++            codes = net.getFeatureCode(data)
+ 
+-        codes = codes.cpu().detach().numpy()
+-        y = target.cpu().detach().numpy()
++            codes = codes.cpu().detach().numpy()
++            y = target.cpu().detach().numpy()
+ 
+-        if batch_id == 0:
+-            featDB_test = codes
+-            iddb_test = y
+-        else:
+-            featDB_test = np.concatenate((featDB_test, codes), axis=0)
+-            iddb_test = np.concatenate((iddb_test, y))
++            if batch_id == 0:
++                featDB_test = codes
++                iddb_test = y
++            else:
++                featDB_test = np.concatenate((featDB_test, codes), axis=0)
++                iddb_test = np.concatenate((iddb_test, y))
+ 
+-    if batch_id != 1:
+-        print('aaaa')
++        if batch_id != 1:
++            print('aaaa')
+ 
+     print('completed feature extraction for test set.')
+     print('featDB_test.shape: ', featDB_test.shape)
+diff --git a/models/dataset.py b/models/dataset.py
+index 0546f51..7730daa 100644
+--- a/models/dataset.py
++++ b/models/dataset.py
+@@ -1,4 +1,5 @@
+ # -*- coding:utf-8 -*-
++from torchvision.transforms.functional import InterpolationMode
+ import os
+ from PIL import Image
+ import numpy as np
+@@ -24,7 +25,7 @@ class NormSingleROI(object):
+ 
+         c,h,w = tensor.size()
+    
+-        if c is not 1:
++        if c != 1:
+             raise TypeError('only support graysclae image.')
+ 
+         # print(tensor.size)
+@@ -92,8 +93,8 @@ class MyDataset(data.Dataset):
+                         T.RandomResizedCrop(size=self.imside, scale=(0.8,1.0), ratio=(1.0, 1.0)),
+                         T.RandomPerspective(distortion_scale=0.15, p=1),# (0.1, 0.2) (0.05, 0.05)
+                         T.RandomChoice(transforms=[
+-                            T.RandomRotation(degrees=10, resample=Image.BICUBIC, expand=False, center=(0.5*self.imside, 0.0)),
+-                            T.RandomRotation(degrees=10, resample=Image.BICUBIC, expand=False, center=(0.0, 0.5*self.imside)),
++                            T.RandomRotation(degrees=10, interpolation=InterpolationMode.BICUBIC, expand=False, center=(0.5*self.imside, 0.0)),
++                            T.RandomRotation(degrees=10, interpolation=InterpolationMode.BICUBIC, expand=False, center=(0.0, 0.5*self.imside)),
+                         ]),
+                     ]),     
+ 
+diff --git a/train.py b/train.py
+index 658dd6c..052b0c7 100644
+--- a/train.py
++++ b/train.py
+@@ -36,7 +36,7 @@ def test(model):
+     trainset = MyDataset(txt=train_set_file, transforms=None, train=False)
+     testset = MyDataset(txt=test_set_file, transforms=None, train=False)
+ 
+-    batch_size = 512  # 128
++    batch_size = args.batch_size  # 128
+ 
+     data_loader_train = DataLoader(dataset=trainset, batch_size=batch_size, num_workers=2)
+     data_loader_test = DataLoader(dataset=testset, batch_size=batch_size, num_workers=2)
+@@ -61,23 +61,24 @@ def test(model):
+     featDB_train = []
+     iddb_train = []
+ 
+-    for batch_id, (datas, target) in enumerate(data_loader_train):
++    with torch.no_grad():
++        for batch_id, (datas, target) in enumerate(data_loader_train):
+ 
+-        data = datas[0]
++            data = datas[0]
+ 
+-        data = data.cuda()
+-        target = target.cuda()
++            data = data.cuda()
++            target = target.cuda()
+ 
+-        codes = net.getFeatureCode(data)
+-        codes = codes.cpu().detach().numpy()
+-        y = target.cpu().detach().numpy()
++            codes = net.getFeatureCode(data)
++            codes = codes.cpu().detach().numpy()
++            y = target.cpu().detach().numpy()
+ 
+-        if batch_id == 0:
+-            featDB_train = codes
+-            iddb_train = y
+-        else:
+-            featDB_train = np.concatenate((featDB_train, codes), axis=0)
+-            iddb_train = np.concatenate((iddb_train, y))
++            if batch_id == 0:
++                featDB_train = codes
++                iddb_train = y
++            else:
++                featDB_train = np.concatenate((featDB_train, codes), axis=0)
++                iddb_train = np.concatenate((iddb_train, y))
+ 
+     print('completed feature extraction for training set.')
+     print('featDB_train.shape: ', featDB_train.shape)
+@@ -93,23 +94,24 @@ def test(model):
+     iddb_test = []
+ 
+     print('Start Test Feature Extraction.')
+-    for batch_id, (datas, target) in enumerate(data_loader_test):
++    with torch.no_grad():
++        for batch_id, (datas, target) in enumerate(data_loader_test):
+ 
+-        data = datas[0]
+-        data = data.cuda()
+-        target = target.cuda()
++            data = datas[0]
++            data = data.cuda()
++            target = target.cuda()
+ 
+-        codes = net.getFeatureCode(data)
++            codes = net.getFeatureCode(data)
+ 
+-        codes = codes.cpu().detach().numpy()
+-        y = target.cpu().detach().numpy()
++            codes = codes.cpu().detach().numpy()
++            y = target.cpu().detach().numpy()
+ 
+-        if batch_id == 0:
+-            featDB_test = codes
+-            iddb_test = y
+-        else:
+-            featDB_test = np.concatenate((featDB_test, codes), axis=0)
+-            iddb_test = np.concatenate((iddb_test, y))
++            if batch_id == 0:
++                featDB_test = codes
++                iddb_test = y
++            else:
++                featDB_test = np.concatenate((featDB_test, codes), axis=0)
++                iddb_test = np.concatenate((iddb_test, y))
+ 
+     if batch_id != 1:
+         print('aaaa')

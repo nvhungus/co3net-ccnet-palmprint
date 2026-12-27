@@ -20,6 +20,11 @@ train:
   test_interval: 1000
   save_interval: 500
 
+model:
+  margin_scale: 30.0        # official ArcMarginProduct `s`
+  margin: 0.5               # official ArcMarginProduct `m`
+  easy_margin: false        # official ArcMarginProduct `easy_margin`
+
 loss:
   ce_weight: 0.8            # official `weight1`
   supcon_weight: 0.2        # official `weight2`

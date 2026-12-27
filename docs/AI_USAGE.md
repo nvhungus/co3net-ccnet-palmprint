@@ -1,8 +1,9 @@
 # AI usage log
 
-Course rule: AI tools may be used for **debugging and auxiliary code only**,
-every use must be declared in the report appendix, and members must
-understand all code they submit. Add one row per use **in the same PR**
+Course rule: AI tools may be used for **debugging and auxiliary code**; the
+lecturer also allows AI to **help with writing and checking results**. Every
+use must be declared in the report appendix, and members must understand
+everything they submit. Add one row per use **in the same PR**
 as the affected change. This table is copied into the report appendix.
 
 | Date | Member | Tool | Purpose | Files / PR | Verified by |
@@ -28,3 +29,6 @@ as the affected change. This table is copied into the report appendix.
 | 2026-12-26 | M1 Hùng | Claude (Anthropic) | Added the "Definition of Done (copied from the issue)" section to `.github/pull_request_template.md` (suggested by M5), aligned the "asked for comments" wording with the review rule, and updated `CONTRIBUTING.md` §7 item 4 | PR for the template change | M1 Hùng (self-review, 2026-12-26) |
 | 2026-12-26 | M5 Đạt | Antigravity (Google) | Refined the `ccnet_worktree_compatibility` patch description in `third_party/README.md` and the original CCNet Tongji smoke-run report in `docs/run_reports/original_ccnet.md` (fixed commands/paths, and documented worktree/DataLoader/low-VRAM fixes from `third_party/patches/ccnet-worktree-compatibility.patch`) | PR #4 | M5 (reads rewritten descriptions, applies patch to ccnet and confirmed train and inference are working)
 | 2026-12-27 | M5 Đạt | Antigravity (Google) | S2-07: explain the CCNet `ArcMarginProduct`, calculate model params | PR for #8 | M5 (compares agent explanation and implementation code)
+| 2026-12-24 | M4 Duy Bảo | Antigravity (Google) | S2-10: drafted the CO3Net/CCNet model interface contract docstring (input tensor, forward/extract_embedding signatures, loss inputs, `model:` config keys, checkpoint format) in `src/palmrec/models/__init__.py`, aligned `configs/default.yaml`, and updated stub signatures in `co3net.py` / `ccnet.py` | `src/palmrec/models/__init__.py`, `co3net.py`, `ccnet.py`, `configs/default.yaml` (PR #49 / #11) | M4 Duy Bảo (reviewed contract, verified `ruff` and `47 passed` in `pytest`, 2026-12-26); awaiting M3/M5 confirmation and M1 merge |
+| 2026-12-26 | M3 Gia Bảo | Claude (Anthropic) | S2-06: read the pinned `models/compnet.py` and the loss part of `train.py` of CO3Net, and Sec. III and Fig. 1 of the CO3Net paper; compared the attention block with the paper and code of Hou et al. (CVPR 2021); throw-away scripts (not committed) measured the feature-map shapes, the parameter count (with and without the classifier), the effect of β and the softmax weights on four Tongji ROIs; drafted the CO3Net part of rows 4, 5, 7, their detail section, notes (e)–(g), (k), (l) and three rows of §3 with `file:line` | `docs/code_paper_mapping.md` (PR for #7) | M3 Gia Bảo (read the rows and checked the equations against the paper PDF, 2026-12-26); `file:line` references re-checked against the pinned code with the AI tool; reviewer M1 |
+| 2026-12-26 | M1 Hùng | Claude (Anthropic) | S2-REPORT: drafted the M1 sections of the Seminar 2 report (method summary, TA feedback and self-review, scope, datasets and splits, mapping summary table, weekly plan, risks, appendix tables) from the numbers in the repository, the Seminar 1 report and the two briefs; filled the student IDs and the 11K Hands reference in `report/main.tex` | `report/` (PR for #38) | M1 Hùng (checked every number and wording against the cited files, 2026-12-26) |

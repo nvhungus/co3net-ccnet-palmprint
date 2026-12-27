@@ -18,6 +18,12 @@ class CO3Net(nn.Module):
         super().__init__()
         raise NotImplementedError
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Return the embedding used for matching (and logits when training)."""
+    def forward(
+        self, x: torch.Tensor, labels: torch.Tensor | None = None
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Return ``(logits, supcon_features)`` (see ``palmrec.models`` contract)."""
+        raise NotImplementedError
+
+    def extract_embedding(self, x: torch.Tensor) -> torch.Tensor:
+        """Return the L2-normalized 2048-d embedding used for matching."""
         raise NotImplementedError
