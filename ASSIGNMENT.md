@@ -61,22 +61,22 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 
 | ID | Issue | Task | Owner | Reviewer | Depends on | Deliverable / Definition of Done | Due | Status |
 |---|---|---|---|---|---|---|---|---|
-| S2-01 | #2 | Obtain datasets: download Tongji (public, no request) and the second dataset 11K Hands (public; IITD access was not granted), record terms of use | M1 | M1 (self-review) | — | Tongji and 11K Hands downloaded and counts checked; access table, terms, file-naming rules and 11K Hands facts filled in `data/README.md` | Week 1 | todo |
+| S2-01 | #2 | Obtain datasets: download Tongji (public, no request) and the second dataset 11K Hands (public; IITD access was not granted), record terms of use | M1 | M1 (self-review) | — | Tongji and 11K Hands downloaded and counts checked; access table, terms, file-naming rules and 11K Hands facts filled in `data/README.md` | Week 1 | done |
 | S2-02 | #3 | Run the **original CO3Net** code on Tongji (original protocol, reduced epochs allowed) | M3 | M1 | S2-01, S2-13 | `docs/run_reports/original_co3net.md` from the template: environment, command, epochs, EER obtained, errors met; any fix stored as a patch in `third_party/patches/` | Week 2 | todo |
-| S2-03 | #4 | Run the **original CCNet** code on Tongji (same conditions as S2-02) | M5 | M1 | S2-01, S2-13 | `docs/run_reports/original_ccnet.md`, patches as above | Week 2 | todo |
-| S2-04 | #5 | Code↔paper mapping, rows 1–2 (data, augmentation) for both papers | M1 | M1 (self-review) | — | Rows filled with `file:function` and paper section; differences explained | Week 1 | todo |
-| S2-05 | #6 | Mapping row 3 (learnable Gabor) for both papers; verify notes (b), (c) | M6 | M1 | — | Row 3 + notes (b), (c) with `file:line` | Week 1 | todo |
-| S2-06 | #7 | Mapping rows 4, 5, 7 (CO3Net competition, coordinate attention, FC); notes (e)–(g) | M3 | M1 | — | Rows + notes with `file:line` | Week 1 | todo |
-| S2-07 | #8 | Mapping rows 4, 6, 7 (CCNet competition block, SE, FC) | M5 | M1 | — | Rows with `file:line` | Week 1 | todo |
-| S2-08 | #9 | Mapping rows 8–11 (losses, loss weights, training loop) for both papers; notes (a), (d) | M4 | M1 | — | Rows + notes with `file:line` | Week 1 | todo |
-| S2-09 | #10 | Mapping rows 12–14 (matching, EER, genuine/impostor) for both papers | M2 | M1 | — | Rows with `file:line`; how the official code forms pairs | Week 1 | todo |
-| S2-10 | #11 | Model **interface contract**: `forward` signature, embedding dimension, config keys | M4 | M1 (interface also approved by M3 + M5) | S2-06, S2-07, S2-08 | Docstring in `src/palmrec/models/__init__.py`; both team leads approve. **No model code is merged before this.** | Week 2 | todo |
-| S2-11 | #12 | Evaluation protocol: enrolment/probe rule, pair counts, threshold selection on val | M2 | M1 | S2-09 | Section "Protocol" in `splits/README.md`; numbers of genuine/impostor pairs per split | Week 2 | todo |
-| S2-12 | #13 | Data list generation for Tongji and 11K Hands + identity-disjoint splits | M1 | M1 (self-review) | S2-01 | `prepare_data.py --write-list` writes `data/<dataset>_all.txt`; `splits/tongji/*.txt` and `splits/11khands/*.txt` committed; command logged in `splits/README.md` | Week 2 | todo |
-| S2-13 | #14 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M1 | — | Lock file committed; README §3 updated | Week 1 | todo |
-| S2-14 | #15 | Fusion Code baseline design (filters, parameters, matching) | M6 | M1 | — | `baselines/fusion_code/README.md` with parameters taken from the book chapter | Week 2 | todo |
-| S2-15 | #16 | Demo video script (genuine, impostor, failure case; blurring method) | M2 | M1 | S2-11 | `docs/demo_plan.md` | Week 2 | todo |
-| S2-16 | #17 | Update README §6 (status) before submission | M1 | M1 (self-review) | all | README reflects the real state at the submission commit | Submission −1 day | todo |
+| S2-03 | #4 | Run the **original CCNet** code on Tongji (same conditions as S2-02) | M5 | M1 | S2-01, S2-13 | `docs/run_reports/original_ccnet.md`, patches as above | Week 2 | done |
+| S2-04 | #5 | Code↔paper mapping, rows 1–2 (data, augmentation) for both papers | M1 | M1 (self-review) | — | Rows filled with `file:function` and paper section; differences explained | Week 1 | done |
+| S2-05 | #6 | Mapping row 3 (learnable Gabor) for both papers; verify notes (b), (c) | M6 | M1 | — | Row 3 + notes (b), (c) with `file:line` | Week 1 | done |
+| S2-06 | #7 | Mapping rows 4, 5, 7 (CO3Net competition, coordinate attention, FC); notes (e)–(g) | M3 | M1 | — | Rows + notes with `file:line` | Week 1 | done |
+| S2-07 | #8 | Mapping rows 4, 6, 7 (CCNet competition block, SE, FC) | M5 | M1 | — | Rows with `file:line` | Week 1 | done |
+| S2-08 | #9 | Mapping rows 8–11 (losses, loss weights, training loop) for both papers; notes (a), (d) | M4 | M1 | — | Rows + notes with `file:line` | Week 1 | review |
+| S2-09 | #10 | Mapping rows 12–14 (matching, EER, genuine/impostor) for both papers | M2 | M1 | — | Rows with `file:line`; how the official code forms pairs | Week 1 | done |
+| S2-10 | #11 | Model **interface contract**: `forward` signature, embedding dimension, config keys | M4 | M1 (interface also approved by M3 + M5) | S2-06, S2-07, S2-08 | Docstring in `src/palmrec/models/__init__.py`; both team leads approve. **No model code is merged before this.** | Week 2 | done |
+| S2-11 | #12 | Evaluation protocol: enrolment/probe rule, pair counts, threshold selection on val | M2 | M1 | S2-09 | Section "Protocol" in `splits/README.md`; numbers of genuine/impostor pairs per split | Week 2 | done |
+| S2-12 | #13 | Data list generation for Tongji and 11K Hands + identity-disjoint splits | M1 | M1 (self-review) | S2-01 | `prepare_data.py --write-list` writes `data/<dataset>_all.txt`; `splits/tongji/*.txt` and `splits/11khands/*.txt` committed; command logged in `splits/README.md` | Week 2 | done |
+| S2-13 | #14 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M1 | — | Lock file committed; README §3 updated | Week 1 | review |
+| S2-14 | #15 | Fusion Code baseline design (filters, parameters, matching) | M6 | M1 | — | `baselines/fusion_code/README.md` with parameters taken from the book chapter | Week 2 | done |
+| S2-15 | #16 | Demo video script (genuine, impostor, failure case; blurring method) | M2 | M1 | S2-11 | `docs/demo_plan.md` | Week 2 | review |
+| S2-16 | #17 | Update README §6 (status) before submission | M1 | M1 (self-review) | all | README reflects the real state at the submission commit | Submission −1 day | doing |
 
 ### Seminar 2 report (written on Overleaf, not in this repo)
 
