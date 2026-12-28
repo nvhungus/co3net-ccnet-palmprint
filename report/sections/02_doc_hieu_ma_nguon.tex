@@ -125,7 +125,52 @@ huấn luyện (số dòng chi tiết ghi trong bảng đối chiếu, mục~8--
 \subsubsection{Mô hình: cạnh tranh toàn diện, SE, đặc trưng bậc 2}
 \Writer{M5 Đạt}{M3 Gia Bảo}
 
-\TODO{các dòng 4, 6, 7 của bảng đối chiếu.}
+Mô hình CCNet gồm ba nhánh song song (\code{CompetitiveBlock_Mul_Ord_Comp}) để trích xuất đặc trưng kết cấu đa tỉ lệ bằng các lớp \code{GaborConv2d} học được~\cite{fei2019featureem,yang2023ccnet}. Khác với \cothree{} chỉ đưa đáp ứng bậc~2 vào khối cạnh tranh, mỗi nhánh của CCNet áp dụng cơ chế cạnh tranh toàn diện và khối chú ý kênh độc lập cho cả hai bậc đặc trưng:
+
+\begin{itemize}
+  \item \textbf{Đặc trưng bậc~1 và bậc~2:} Trên đầu vào ROI $128\times128$, lớp \code{gabor_conv2d} (bậc~1) tạo bản đồ $N\times64\times64$. Lớp \code{gabor_conv2d2} (bậc~2) nhận đầu của \code{gabor_conv2d} và giảm kích thước còn $N\times32\times32$ (mục~\ref{sec:ccnet-code}, phần lớp Gabor). Đặc trưng bậc~1 và bậc~2 đi qua các khối cạnh tranh toàn diện riêng.
+  \item \textbf{Cạnh tranh toàn diện:} Các phương pháp trước chỉ chọn kênh thắng cuộc nên bỏ qua tương quan giữa các kênh còn lại và thông tin vị trí không gian~\cite{yang2023ccnet}. Khối cạnh tranh của CCNet giữ lại cả hai thông tin qua ba phép Softmax theo chiều kênh ($c$, hướng) và hai chiều không gian ($x, y$):
+  \begin{align*}
+    \mathbf{F_c} &= \text{Softmax}_c(\mathbf{F_{in}}), &
+    \mathbf{F_x} &= \text{Softmax}_x(\mathbf{F_{in}}), &
+    \mathbf{F_y} &= \text{Softmax}_y(\mathbf{F_{in}}),
+  \end{align*}
+  \[
+    \mathbf{F_{out}} = \omega_c \mathbf{F_c} + \omega_s (\mathbf{F_x} + \mathbf{F_y}),
+  \]
+  với $\mathbf{F_{in}}, \mathbf{F_c}, \mathbf{F_x}, \mathbf{F_y}, \mathbf{F_{out}} \in \mathbb{R}^{b \times c \times w \times h}$, $b, c, w, h$ lần lượt là kích thước batch, số kênh, chiều rộng và chiều cao. Trong mã nguồn, \code{weight_chan} $\omega_c = 0{,}8$ và \code{weight_spa} $\omega_s = (1 - \omega_c)/2 = 0{,}1$.
+  \item \textbf{Khối Squeeze-and-Excitation và rút gọn không gian:} Sau cạnh tranh, mỗi bậc đi qua một lớp \code{SELayer} riêng trước khi qua tích chập và \code{MaxPool2d}. Khác với thiết kế SE chuẩn, mã nguồn đặt \code{reduction=1} để không nén kênh. \code{SELayer} nén không gian bằng \code{AdaptiveAvgPool2d(1)} thành vector $\mathbf{F_{squeeze}} \in \mathbb{R}^{b \times c}$, đưa qua hai lớp tuyến tính kẹp giữa bởi ReLU và Sigmoid để sinh trọng số $\mathbf{F_{excitation}} \in \mathbb{R}^{b \times c}$, rồi nhân trực tiếp vào đầu ra cạnh tranh $\mathbf{F_{out}}$ nhằm nhấn mạnh các kênh có ích. Sau \code{maxpool}, đặc trưng bậc~1 và bậc~2 được duỗi phẳng và nối lại thành $4\,384$ chiều cho mỗi nhánh.
+\end{itemize}
+
+Ba nhánh được ghép thành vector $13\,152$ chiều và đi qua hai lớp kết nối đầy đủ: \code{fc} và \code{fc1}. Tương tự \cothree{} (mục~\ref{sec:co3net-code}), vector đặc trưng đối kháng \code{fe} được tạo bằng cách ghép đầu ra của cả \code{fc} và \code{fc1} rồi chuẩn hóa $L_2$ cho \code{SupConLoss}, trong khi nhánh phân loại áp dụng \code{Dropout(0.5)} lên \code{fc1} trước \code{arclayer_} (\code{ArcMarginProduct}, chi tiết hàm mất mát xem mục~2.2.2). Khi suy luận để so khớp (\code{getFeatureCode}), mô hình bỏ qua \code{fe}, \code{Dropout} và \code{arclayer_}, chỉ trả về \code{fc1} chuẩn hóa $L_2$. Bảng~\ref{tab:ccnet-arch} tóm tắt kích thước tensor và số tham số khi áp dụng trên dữ liệu Tongji, 600 lớp.
+
+\begin{table}[H]
+\centering
+\caption[Tensor và số tham số của CCNet]{Kích thước tensor (đầu vào $1\times128\times128$, $N\in\{9,36,9\}$ cho \code{cb1}/\code{cb2}/\code{cb3}) và số tham số học được của CCNet trên Tongji (600 lớp).}
+\label{tab:ccnet-arch}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.44\linewidth}
+                             >{\raggedright\arraybackslash}p{0.25\linewidth}
+                             >{\raggedleft\arraybackslash}X}
+\toprule
+\textbf{Khối / Lớp} & \textbf{Kích thước đầu ra} & \textbf{Tham số học được} \\
+\midrule
+Bậc 1: Gabor 1 $\rightarrow$ Cạnh tranh $\rightarrow$ \code{se1} & $(B, N, 64, 64)$ & 2\,925 (9 Gabor + 2\,916 \code{se1}) \\
+Bậc 1: Conv $5\times5$ $\rightarrow$ MaxPool $2\times2$ & $(B, 16, 15, 15)$ $\rightarrow$ $3\,600$ & 21\,648 \\
+\midrule
+Bậc 2: Gabor 2 $\rightarrow$ Cạnh tranh $\rightarrow$ \code{se2} & $(B, N, 32, 32)$ & 2\,925 (9 Gabor + 2\,916 \code{se2}) \\
+Bậc 2: Conv $5\times5$ $\rightarrow$ MaxPool $2\times2$ & $(B, 16, 7, 7)$ $\rightarrow$ $784$ & 21\,648 \\
+\midrule
+Ghép 2 bậc (mỗi nhánh) $\rightarrow$ Ghép 3 nhánh & $(B, 4\,384) \rightarrow (B, 13\,152)$ & --- \\
+Lớp FC 1 (\code{fc}) & $(B, 4\,096)$ & 53\,874\,688 \\
+Lớp FC 2 (\code{fc1}, \code{getFeatureCode}) & $(B, 2\,048)$ & 8\,390\,656 \\
+Đầu đối kháng (\code{fe = cat(fc, fc1)}) & $(B, 6\,144)$ & --- \\
+Đầu phân loại (\code{drop} $\rightarrow$ \code{arclayer_}) & $(B, 600)$ & 1\,228\,800 \\
+\midrule
+\textbf{Tổng (không có / có \code{arclayer_})} & & \textbf{62\,314\,490 / 63\,543\,290} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsubsection{Lớp Gabor học được}
 \Writer{M6 Phúc}{M3 Gia Bảo}
@@ -201,5 +246,13 @@ train accuracy (và CCNet gọi validation nhầm trên \code{data_loader_train}
 (5)~lỗi \code{type=str} ở \code{--test_interval} / \code{--save_interval} và
 chia loss theo \code{len(dataset)} thay vì số batch. Mã nhóm sẽ khắc phục
 (3)--(5) ở F-06.
-\TODO{M1, M2, M3, M5, M6 bổ sung ngắn gọn các điểm của phần dữ liệu, Gabor,
-cạnh tranh và so khớp từ mục~3 của bảng đối chiếu.}
+
+Với kiến trúc CCNet: (1)~lớp \code{SELayer} đặt \code{reduction=1} để giữ nguyên
+chiều kênh thay vì nén kênh; (2)~không có hàm kích hoạt sau các lớp tích chập
+$5\times5$ và giữa hai lớp \code{fc}, \code{fc1}; (3)~tham số \code{o2=24}
+truyền vào \code{cb2} và \code{stride=3} truyền vào cả ba nhánh đều không được
+sử dụng trong hàm tạo; (4)~\code{SupConLoss} tính trên vector ghép
+\code{fe} ($6\,144$ chiều), khác với vector \code{getFeatureCode} ($2\,048$
+chiều) dùng khi so khớp.
+\TODO{M1, M2, M3, M6 bổ sung ngắn gọn các điểm của phần dữ liệu, Gabor,
+\cothree{} và so khớp từ mục~3 của bảng đối chiếu.}
