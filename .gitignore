@@ -31,6 +31,12 @@ lightning_logs/
 outputs/
 *.log
 
+# ---- Outputs of the original CO3Net / CCNet scripts ----
+# rank1_hard/ holds palm-image PNGs and veriEER/ raw score files: never commit
+**/rank1_hard/
+**/veriEER/
+scores_*.txt
+
 # ---- Secrets ----
 .env
 *.key

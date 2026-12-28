@@ -95,51 +95,28 @@ test $\times$ ảnh train), không phải ``Real EER'' (mục~\ref{sec:matching-
 \subsubsection{Hàm mất mát và vòng huấn luyện}
 \Writer{M4 Duy Bảo}{M5 Đạt}
 
-Đối chiếu trên hai bản mã đã chốt (CO3Net~\cite{co3netcode} và
-CCNet~\cite{ccnetcode}; chi tiết tại \code{docs/code\_paper\_mapping.md},
-dòng 8--11) cho thấy phần hàm mất mát và vòng huấn luyện của hai kho mã gần
-như giống hệt nhau, đồng thời có ba điểm khác biệt quan trọng so với mô tả
-trong bài báo~\cite{yang2023co3net}:
+Hai kho mã~\cite{co3netcode,ccnetcode} dùng chung cấu trúc hàm mất mát và vòng
+huấn luyện (số dòng chi tiết ghi trong bảng đối chiếu, mục~8--11 của
+\code{docs/code_paper_mapping.md}), với bốn điểm khác chính so với bài báo:
 \begin{itemize}
-  \item \textbf{Đầu phân loại ArcFace thay cho cross-entropy thuần (ghi chú~(a)).}
-  Bài báo chỉ nêu mất mát cross-entropy thông thường, nhưng mã nguồn gắn lớp
-  \code{ArcMarginProduct} ($in=2048$, $s=30$, $m=0.5$, \code{easy\_margin=False})
-  sau \code{Dropout(p=0.5)} rồi mới đưa vào \code{nn.CrossEntropyLoss()}
-  (CO3Net: \code{models/compnet.py} dòng 210--261, 282, 299--300 và
-  \code{train.py} dòng 369, 271; CCNet dùng lớp tương tự tại
-  \code{models/ccnet.py} dòng 193--244 và \code{train.py} dòng 371, 271). Khi
-  huấn luyện, lớp áp biên góc $\cos(\theta+m)$ cho lớp đúng; khi đánh giá
-  (\code{eval}), lớp bỏ biên góc và chỉ trả về $s\cos\theta$.
-  \item \textbf{Hàm mất mát tương phản có giám sát \code{SupConLoss} và chiều
-  đặc trưng (ghi chú~(f)).} Cả hai kho mã dùng chung cài đặt
-  \code{SupConLoss} (\code{loss.py} dòng 11--98, \code{contrast\_mode='all'},
-  $\tau=0.07$, khởi tạo tại CO3Net \code{train.py} dòng 370 và CCNet dòng 372).
-  Mạng ghép đầu ra hai lớp FC ($4096 + 2048 = 6144$ chiều) và chuẩn hóa $L_2$
-  (\code{compnet.py} dòng 297--302), rồi xếp hai góc nhìn thành tensor kích
-  thước $[B, 2, 6144]$ đưa vào \code{SupConLoss} (\code{train.py} dòng 264,
-  272). Ngược lại, khi so khớp (\code{getFeatureCode}) chỉ dùng vector 2048
-  chiều đã chuẩn hóa $L_2$.
-  \item \textbf{Trọng số mất mát $0{,}8 : 0{,}2$ (ghi chú~(d)).} Cả hai tệp
-  \code{train.py} đặt mặc định \code{--weight1 0.8} (phân loại) và
-  \code{--weight2 0.2} (SupCon) tại dòng 307--308, tổ hợp tại dòng 274
-  (\code{weight1*ce + weight2*ce2}). Thiết lập này khớp mục~IV-D của CO3Net
-  và mục~III-D của CCNet, nhưng ngược với mục~III-C của CO3Net ($0{,}2 : 0{,}8$).
-  \item \textbf{Tối ưu hóa, lịch learning rate và ghép cặp cùng lớp (ghi chú~(m)).}
-  Cả hai dùng \code{Adam(lr=0.001)} kết hợp
-  \code{StepLR(step\_size=500, gamma=0.8)} gọi mỗi epoch (CO3Net \code{train.py}
-  dòng 372--373; CCNet dòng 374--375), \code{batch\_size=1024} (dòng 304),
-  \code{epoch\_num=3000} (dòng 305); riêng bài báo CCNet mục~IV-B ghi
-  \code{lr=0.01} và \code{batch\_size=512}. Không có \code{BatchSampler} riêng:
-  \code{MyDataset.\_\_getitem\_\_} (\code{models/dataset.py} dòng 133--139) tự
-  rút ngẫu nhiên thêm một ảnh khác cùng nhãn làm góc nhìn thứ hai trong lúc
-  huấn luyện.
+  \item \textbf{Đầu phân loại ArcFace (ghi chú~(a)):} thay vì cross-entropy
+  thuần, mã gắn \code{ArcMarginProduct} ($s=30$, $m=0{,}5$,
+  \code{easy_margin=False}) sau \code{Dropout(0.5)} rồi đưa qua
+  \code{CrossEntropyLoss} (khi \code{eval} chỉ trả $s\cos\theta$).
+  \item \textbf{\code{SupConLoss} và trọng số (ghi chú~(d), (f)):} dùng
+  \code{SupConLoss} ($\tau=0{,}07$, \code{contrast_mode='all'}) trên đặc trưng
+  ghép 6144 chiều chuẩn hóa $L_2$ (khác với vector 2048 chiều khi so khớp);
+  trọng số mặc định là $0{,}8 : 0{,}2$, ngược với mục~III-C của CO3Net
+  ($0{,}2 : 0{,}8$).
+  \item \textbf{Tối ưu hóa và lấy mẫu cặp (ghi chú~(m)):} dùng
+  \code{Adam(lr=1e-3)}, \code{StepLR(500, 0.8)}, \code{batch_size=1024},
+  3000~epoch (bài báo CCNet mục~IV-A ghi \code{lr=0.01}, \code{batch_size=512}).
+  Không có \code{BatchSampler}: \code{MyDataset.__getitem__} tự rút thêm một
+  ảnh khác cùng lớp làm góc nhìn thứ hai.
+  \item \textbf{Khác biệt của CCNet:} thêm cờ \code{--com_weight} ($0{,}8$),
+  đổi tên lớp thành \code{arclayer_}, và truyền nhầm \code{data_loader_train}
+  vào vòng validation của \code{train.py}.
 \end{itemize}
-Về sự khác biệt giữa hai kho mã trong vòng huấn luyện: CCNet thêm tham số
-\code{--com\_weight} (mặc định $0{,}8$, dòng 309), đổi tên thuộc tính đầu ra
-thành \code{arclayer\_}, và mắc một lỗi nhỏ ở dòng 386 khi truyền
-\code{data\_loader\_train} thay vì \code{data\_loader\_test} vào lời gọi
-\code{fit(..., phase='testing')} (trong khi CO3Net truyền
-\code{data\_loader\_test} ở dòng 384).
 
 % ----------------------------------------------------------
 \subsection{CCNet}
@@ -215,39 +192,14 @@ genuine/impostor và tính EER.}
 \label{sec:undocumented}
 \Writer{mỗi người phụ trách phần mình}{M3 Gia Bảo, M5 Đạt}
 
-Bảng~\ref{tab:undocumented-m4} liệt kê các chi tiết cài đặt không được đề cập
-trong bài báo thuộc phần hàm mất mát và vòng huấn luyện (S2-08); các thành
-viên khác bổ sung phần của mình từ mục~3 của \code{docs/code\_paper\_mapping.md}.
-
-\begin{table}[H]
-\centering
-\caption{Một số chi tiết cài đặt không nêu trong bài báo (phần hàm mất mát và huấn luyện).}
-\label{tab:undocumented-m4}
-\small
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.34\linewidth}
-                             >{\raggedright\arraybackslash}p{0.24\linewidth}
-                             >{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Chi tiết trong mã nguồn} & \textbf{Vị trí} & \textbf{Lý do có thể / ghi chú xử lý} \\
-\midrule
-Ghép cặp cùng lớp ngay trong \code{MyDataset.\_\_getitem\_\_}, không dùng \code{BatchSampler} &
-\code{models/dataset.py} L133--139 (cả hai) &
-Đảm bảo mỗi mẫu luôn có ít nhất một cặp dương cho \code{SupConLoss} dù \code{DataLoader} chỉ dùng \code{shuffle=True}; sẽ lặp vô hạn nếu một lớp chỉ có 1 ảnh. \\
-Tính \code{output2} cho góc nhìn 2 nhưng bỏ qua, chỉ tính CE trên góc nhìn 1 &
-\code{train.py} L262--272 (cả hai) &
-Giữ đơn giản phần tính CE trong khi vẫn đưa cả hai góc nhìn \code{fe1, fe2} vào \code{SupConLoss}. \\
-Không đặt random seed ở bất kỳ đâu &
-\code{train.py} (vắng mặt) &
-Làm kết quả mã gốc không tái lập hoàn toàn; mã nhóm sẽ khắc phục bằng \code{set\_seed} (F-06). \\
-Chọn \code{best\_net} theo train accuracy (\code{>=}); CCNet gọi validation trên \code{data\_loader\_train} &
-CO3Net \code{train.py} L384, L396--399; CCNet L386, L398--401 &
-Train accuracy dễ bão hòa 100\% khiến checkpoint bị ghi đè liên tục; dòng 386 của CCNet là lỗi copy-paste. Mã nhóm sẽ chọn checkpoint theo EER trên tập \code{val} (F-06). \\
-Lỗi \code{type=str} ở \code{--test\_interval} / \code{--save\_interval} và chia loss theo \code{len(dataset)} &
-CO3Net \code{train.py} L288--289, L315--316; CCNet L288--289, L316--317 &
-Truyền hai cờ này từ CLI gây \code{TypeError} khi chia lấy dư; chia tổng batch-mean loss cho số mẫu làm loss in ra bị thu nhỏ theo $1/\text{batch\_size}$. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\TODO{M1, M2, M3, M5, M6 bổ sung các dòng của phần dữ liệu, Gabor, cạnh tranh
-và so khớp từ mục~3 của \code{docs/code\_paper\_mapping.md}.}
+Với phần hàm mất mát và huấn luyện (chi tiết dòng lệnh ở mục~3 của
+\code{docs/code_paper_mapping.md}), các điểm mã gốc không nêu trong bài báo
+gồm: (1)~ghép cặp cùng lớp ngay trong \code{MyDataset.__getitem__} thay vì
+\code{BatchSampler}; (2)~chỉ tính CE trên góc nhìn~1, bỏ qua \code{output2}
+của góc nhìn~2; (3)~không đặt random seed; (4)~chọn \code{best_net} theo
+train accuracy (và CCNet gọi validation nhầm trên \code{data_loader_train});
+(5)~lỗi \code{type=str} ở \code{--test_interval} / \code{--save_interval} và
+chia loss theo \code{len(dataset)} thay vì số batch. Mã nhóm sẽ khắc phục
+(3)--(5) ở F-06.
+\TODO{M1, M2, M3, M5, M6 bổ sung ngắn gọn các điểm của phần dữ liệu, Gabor,
+cạnh tranh và so khớp từ mục~3 của bảng đối chiếu.}
