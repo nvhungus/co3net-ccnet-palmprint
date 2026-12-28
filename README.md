@@ -107,7 +107,7 @@ conda activate palmrec
 # 1) PyTorch 2.x: pick the wheel matching your CUDA driver at https://pytorch.org/get-started/locally/
 #    Example for CUDA 12.4 (or omit --index-url for CPU-only development/testing):
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
-# 2) project dependencies (or use `pip install -r requirements-lock.txt` once committed)
+# 2) project dependencies (or exact pinned environment: `pip install -r requirements-lock.txt`)
 pip install -r requirements.txt
 pip install -e .
 python -m pre_commit install --hook-type pre-commit --hook-type commit-msg
@@ -117,10 +117,9 @@ python -m pytest            # quick sanity check (CPU-only, synthetic tensors)
 ```
 
 The official code was written for PyTorch 1.10 + CUDA 11.3. We use **PyTorch
-2.x + CUDA 12.x** instead; this deviation and the `third_party/` compatibility
-notes are documented in [`docs/environment.md`](docs/environment.md) and in §2
-of the Seminar 2 report. After the clean environment is verified, freeze exact
-versions with `pip freeze > requirements-lock.txt` and commit that file.
+2.6 + CUDA 12.4** instead (pinned in [`requirements-lock.txt`](requirements-lock.txt));
+this deviation and the `third_party/` compatibility notes are documented in
+[`docs/environment.md`](docs/environment.md) and in §2 of the Seminar 2 report.
 
 ## 4. Data download and preparation
 
