@@ -65,8 +65,28 @@ F-15, F-20 & Cải tiến Đ2 \& chi phí $1:N$ & So sánh thực vs. nhị phâ
 \label{sec:demo}
 \Writer{M2 Khoa}{M6 Phúc}
 
-\TODO{các bước sẽ quay; mẫu genuine, impostor và một trường hợp sai; cách
-làm mờ vùng sinh trắc (theo \code{docs/demo_plan.md}, S2-15).}
+\paragraph{Các bước sẽ quay.} Video dài khoảng 8 phút (đề đồ án yêu cầu 5--10 phút),
+thuyết minh tiếng Việt, quay trên đúng commit nộp bài; kịch bản chi tiết ở
+\code{docs/demo_plan.md}. (1)~Mã commit, bài toán và phương pháp; (2)~môi
+trường và cài đặt theo README; (3)~lệnh huấn luyện và log, phần tua nhanh có ghi
+thời gian đã bỏ qua; (4)~bảng số liệu và ROC/DET, đối chiếu với báo cáo và bài báo;
+(5)~đăng ký một ảnh rồi xác thực ba cặp, mỗi cặp hiện khoảng cách, ngưỡng, quyết
+định và nhãn đúng; (6)~phân bố điểm genuine/impostor, phần mở rộng và hạn chế.
+
+\paragraph{Mẫu sử dụng.} Chỉ lấy từ tập test Tongji, với mô hình CO3Net seed~0 và
+ngưỡng tại FAR $=10^{-4}$ chọn trên val; quy tắc chọn được cố định trước khi có
+mô hình. Cặp \emph{genuine} và cặp \emph{impostor} được bốc ngẫu nhiên, không xem điểm:
+lòng bàn tay 348 (phiên~1) được đăng ký, rồi so với ảnh phiên~2 của chính nó và ảnh
+phiên~2 của lòng bàn tay 022, thuộc một người khác. \emph{Trường hợp sai} là cặp impostor
+bị nhận nhầm có khoảng cách nhỏ nhất; nếu không có thì lấy cặp genuine bị từ chối có
+khoảng cách lớn nhất; nếu CO3Net không sai cặp nào thì dùng một lỗi của Fusion Code và
+nói rõ điều đó.
+
+\paragraph{Làm mờ.} Toàn bộ ROI được pixel hoá theo khối $16\times16$ (chỉ còn
+$8\times8$ giá trị) trong bộ nhớ, trước khi hiển thị, nên không có khung hình rõ nào
+bị ghi lại; mạng vẫn nhận ảnh gốc. Trước khi quay, nhóm kiểm tra trên val rằng ảnh đã
+làm mờ không còn dùng để xác thực được (TAR $\le1\%$); nếu chưa đạt thì tăng khối lên
+$32\times32$. Video không hiện tên tệp và chỉ chia sẻ cho giảng viên và TA.
 
 % ----------------------------------------------------------
 \subsection{Phân công và mốc thời gian}
