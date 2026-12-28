@@ -250,14 +250,48 @@ baseline của nhóm phải đạt.
 \label{sec:env}
 \Writer{M4 Duy Bảo}{M5 Đạt}
 
-\TODO{phần cứng (GPU từng thành viên), Python, PyTorch, CUDA theo
-\code{requirements-lock.txt} (S2-13); seed 42 khi phát triển, seed
-0, 1, 2 cho kết quả cuối.}
+Nhóm dùng Python~3.10 (\code{3.10.22}), \code{PyTorch 2.6.0+cu124},
+\code{torchvision 0.21.0+cu124} và CUDA~12.4, khóa cố định trong
+\code{requirements-lock.txt} (S2-13; chi tiết tại \code{docs/environment.md}).
+Máy cục bộ của M4 trang bị Windows~11 và RTX~4060 Laptop (8~GB VRAM, driver
+591.44); phương án dự phòng khi cần VRAM lớn là Kaggle (2$\times$T4/P100
+16~GB) và Colab (T4 15~GB). \TODO{M4 bổ sung GPU 5 thành viên còn lại từ
+Issue \#14.}
+
+Để bảo đảm tái lập (mã gốc không đặt seed), mọi lần chạy gọi
+\code{palmrec.utils.set_seed} cố định \code{random}, \code{numpy},
+\code{torch} với \code{cudnn.deterministic=True}: dùng \code{seed=42} khi
+phát triển và \code{seed} $\in \{0, 1, 2\}$ (trung bình $\pm$ độ lệch chuẩn)
+cho kết quả cuối.
 
 % ----------------------------------------------------------
 \subsection{Thay đổi so với bài báo}
 \label{sec:changes}
 \Writer{M4 Duy Bảo}{M5 Đạt}
 
-\TODO{bảng: thay đổi (giao thức chia tập theo đối tượng, số epoch, kích
-thước dữ liệu, \ldots) $\rightarrow$ lý do $\rightarrow$ ảnh hưởng dự kiến.}
+\begin{table}[H]
+\centering
+\caption{Các điều chỉnh chính so với hai bài báo gốc~\cite{yang2023co3net,yang2023ccnet}.}
+\label{tab:changes-vs-papers}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}
+                             >{\raggedright\arraybackslash}X
+                             >{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+\textbf{Thay đổi} & \textbf{Lý do} & \textbf{Ảnh hưởng dự kiến} \\
+\midrule
+Bổ sung giao thức \textbf{open-set không trùng người} bên cạnh giao thức gốc (F-09, F-10) &
+Giao thức gốc dùng cùng 600 lòng bàn tay cho train và test; cần đánh giá người dùng mới. &
+EER open-set cao hơn giao thức gốc, phản ánh năng lực tổng quát hóa. \\
+Dùng \textbf{11K Hands} thay IITD (cross-dataset) &
+IITD không được cấp quyền; 11K Hands công khai và có nhãn nhân khẩu học. &
+Cần tự trích xuất ROI $128\times128$ (F-18); làm thêm phân tích F-19. \\
+Chọn ngưỡng và checkpoint trên \textbf{val} &
+Mã gốc chọn \code{best_net} theo train accuracy và tối ưu EER trên test. &
+Tránh rò rỉ dữ liệu test; kết quả khách quan hơn. \\
+\textbf{PyTorch 2.6 + CUDA 12.4}, cố định seed, chỉnh \code{batch_size} theo VRAM &
+PyTorch~1.10 không hỗ trợ RTX~40-series/Colab; mã gốc không đặt seed và \code{batch_size=1024} vượt 8~GB VRAM. &
+Sai khác số học rất nhỏ; giảm batch size có thể đổi nhẹ số cặp âm SupCon. \\
+\bottomrule
+\end{tabularx}
+\end{table}
