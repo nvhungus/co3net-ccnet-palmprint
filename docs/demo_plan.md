@@ -8,7 +8,7 @@ recorded yet; every value shown as `…` comes from the final run.
 | Item | Choice |
 |---|---|
 | Goal | show that the submitted code was run by us (setup, main experiment, results), then one verification system making three decisions: a correct accept, a correct reject and an error |
-| Model | our CO3Net trained on the Tongji **train** split, seed 42 (CCNet can replace it, same script) |
+| Model | our CO3Net trained on the Tongji **train** split, **seed 0**, one of the three final seeds (0, 1, 2); seed 42 is for development only. CCNet can replace it, same script |
 | Data | Tongji **test** split only; never 11K Hands (`data/README.md`), never a palm of a member or classmate |
 | Threshold | the FAR = 1e-4 threshold chosen on the Tongji **val** split, fixed before the demo |
 | Length | about 8 minutes; the final-project brief (section 4) requires 5–10 |
@@ -57,7 +57,8 @@ pairs that look good.
 ### Genuine and impostor pairs
 
 Drawn at random from `splits/tongji/test.txt` with seed 42, without looking at
-scores. The impostor is a different **person**, not the other hand of the same
+scores (this seed only fixes the draw; it is not the training seed of the
+model). The impostor is a different **person**, not the other hand of the same
 one. Run from the repository root:
 
 ```python
