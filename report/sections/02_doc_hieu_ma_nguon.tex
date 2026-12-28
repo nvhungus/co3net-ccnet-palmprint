@@ -191,11 +191,12 @@ hai mạng.
   \item \textbf{So khớp (dòng 140--141).} \code{getFeatureCode} trả về vector 2048
   chiều đã chuẩn hoá $L_2$, và khoảng cách là
   $d=\arccos(z_1\cdot z_2)/\pi\in[0,1]$: 0 là cùng hướng, $0{,}5$ là vuông góc.
-  Đây là Eq.~(12) của CO3Net; bài CCNet không ghi công thức so khớp. Mỗi lần chỉ
+  Đây là Eq.~(12) của CO3Net~\cite{yang2023co3net}; bài CCNet không ghi công thức so khớp. Mỗi lần chỉ
   so một ảnh với một ảnh, không gộp nhiều ảnh đăng ký và không chuẩn hoá điểm.
   \item \textbf{Ghép cặp: hai tập cặp, hai EER.} Khối thứ nhất (dòng 134--163) so
   mọi ảnh test với mọi ảnh \emph{train}, cho 60\,000 cặp genuine và 35\,940\,000
-  cặp impostor trên Tongji, đúng số cặp hai bài báo nêu. Khối thứ hai (dòng
+  cặp impostor trên Tongji, đúng số cặp hai bài báo
+  nêu~\cite{yang2023co3net,yang2023ccnet}. Khối thứ hai (dòng
   202--234) so các ảnh test với nhau (27\,000 và 17\,970\,000 cặp) và in ra
   ``Real EER''. Để so với bài báo phải lấy EER của khối thứ nhất.
   \item \textbf{Tính EER.} \code{getEER.py} dựng ROC bằng \code{roc_curve} của
