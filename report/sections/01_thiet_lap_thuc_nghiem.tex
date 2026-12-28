@@ -192,19 +192,70 @@ luyện là lòng bàn tay, nên theo giao thức của nhóm, mạng được h
 \end{tabular}
 \end{table}
 
-\TODO{M2 Khoa: cách ghép cặp genuine/impostor (Tongji: đăng ký phiên 1, probe
-phiên 2; 11K Hands: mọi cặp, tối đa 10 ảnh mỗi lòng bàn tay), bảng số cặp của
-val và test, quy tắc chọn ngưỡng trên val và giao thức gốc chỉ dùng để so với
-bài báo (\code{splits/README.md}, mục Protocol, S2-11).}
+\paragraph{Ghép cặp.} Mỗi phép so sánh là một ảnh với một ảnh. Cặp genuine
+gồm hai ảnh của cùng một lòng bàn tay; mọi cặp khác là impostor, kể cả hai bàn
+tay của cùng một người. Với Tongji, ảnh phiên~1 được đăng ký, ảnh phiên~2 là
+probe, và mỗi probe được so với mọi ảnh đăng ký trong cùng tập, nên cặp genuine
+nào cũng gồm hai phiên khác nhau. 11K Hands chỉ có một phiên, nên nhóm lấy mọi
+cặp ảnh khác nhau, với tối đa 10 ảnh cho mỗi lòng bàn tay (chọn cách đều theo
+tên tệp). Nếu không giới hạn, 5 trong 73 lòng bàn tay của tập val sẽ chiếm 46\%
+số cặp genuine. Bảng~\ref{tab:pairs} cho số cặp, đếm từ các danh sách đã commit.
+
+\begin{table}[H]
+\centering
+\caption{Số cặp so sánh theo giao thức của nhóm. Cột cuối là số cặp impostor
+được phép nhận nhầm ở từng mức FAR.}
+\label{tab:pairs}
+\small
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Tập} & \textbf{Genuine} & \textbf{Impostor} & \textbf{FAR $10^{-3}$ / $10^{-4}$} \\
+\midrule
+Tongji & val, test (mỗi tập) & 12\,000 & 1\,428\,000 & 1\,428 / 142 \\
+11K Hands & val  & 2\,855 & 223\,946 & 223 / 22 \\
+11K Hands & test & 2\,668 & 212\,172 & 212 / 21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Chọn ngưỡng.} Với mỗi mô hình và mỗi seed, ba ngưỡng (tại EER, tại
+FAR $=10^{-3}$ và $10^{-4}$) được tính trên điểm số của \emph{val} rồi giữ
+nguyên khi áp dụng cho \emph{test}; tập test không dùng để chọn bất cứ thứ gì.
+Khi đánh giá chéo, ngưỡng lấy từ val của bộ dùng để huấn luyện. Trên 11K Hands,
+mức $10^{-4}$ chỉ dựa vào khoảng 20 cặp nên chỉ để tham khảo.
+
+\paragraph{Giao thức gốc.} Mã của tác giả huấn luyện trên phiên~1 của cả 600
+lòng bàn tay Tongji và dùng chính các ảnh đó làm gallery, nên đây là giao thức
+closed-set và không có tập val. Nhóm chỉ chạy giao thức này để đối chiếu với EER
+đã công bố, và luôn để trong bảng riêng.
 
 % ----------------------------------------------------------
 \subsection{Độ đo đánh giá}
 \label{sec:metrics}
 \Writer{M2 Khoa}{M5 Đạt}
 
-\TODO{EER, FAR/FRR tại ngưỡng chọn trên val, TAR@FAR
-($10^{-2}, 10^{-3}, 10^{-4}$), ROC/DET, $d'$; giải thích vì sao chọn
-(xem \code{src/palmrec/metrics.py}).}
+Hệ thống chấp nhận một cặp khi khoảng cách không vượt quá ngưỡng $t$. FAR là tỉ
+lệ cặp impostor bị nhận nhầm, FRR là tỉ lệ cặp genuine bị từ chối nhầm, và
+TAR $=1-$ FRR. Nhóm báo cáo các độ đo sau, tính bằng
+\code{src/palmrec/metrics.py}:
+\begin{itemize}
+  \item \textbf{FAR và FRR trên test tại ngưỡng chọn trên val} là kết quả chính,
+  vì đây là sai số mà một hệ thống triển khai thật sẽ gặp: ngưỡng phải được cố
+  định trước khi có người dùng mới.
+  \item \textbf{EER} (điểm FAR $=$ FRR) tóm tắt hệ thống bằng một số, không cần
+  chọn ngưỡng, và là độ đo cả hai bài báo sử dụng nên cần có để so sánh.
+  \item \textbf{TAR@FAR} tại $10^{-3}$ và $10^{-4}$: hệ thống xác thực làm việc ở
+  vùng FAR thấp, nơi hai phương pháp có cùng EER vẫn có thể khác nhau rõ rệt.
+  \item \textbf{ROC} (trục FAR theo thang log) và \textbf{DET} cho thấy mọi điểm
+  làm việc cùng lúc; DET giãn rộng vùng sai số nhỏ, nơi các phương pháp này nằm.
+  \item \textbf{$d'=|\mu_g-\mu_i|\big/\sqrt{(\sigma_g^2+\sigma_i^2)/2}$} đo độ tách của hai phân
+  bố điểm genuine và impostor, vẫn có ích khi EER bằng 0.
+\end{itemize}
+Trên tập test Tongji, một lỗi genuine đã ứng với FRR $=1/12\,000\approx0{,}0083\%$,
+lớn hơn EER $0{,}005\%$ mà CO3Net công bố. Vì vậy, mỗi EER, FRR và TAR đi kèm
+khoảng tin cậy bootstrap 95\% lấy mẫu lại theo \emph{người} (F-13), vì các cặp của
+cùng một người không độc lập; kết quả cuối là trung bình $\pm$ độ lệch chuẩn trên
+ba seed. Nhóm không xếp hạng hai phương pháp chỉ dựa vào chênh lệch vài cặp genuine.
 
 % ----------------------------------------------------------
 \subsection{Phương pháp baseline: Fusion Code}

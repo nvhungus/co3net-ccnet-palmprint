@@ -184,8 +184,30 @@ cách giữa bài báo và mã trong thí nghiệm ablation.
 \label{sec:matching-code}
 \Writer{M2 Khoa}{M1 Hùng}
 
-\TODO{dòng 12--14: khoảng cách $\arccos(\cos)/\pi$, cách mã gốc tạo cặp
-genuine/impostor và tính EER.}
+Hàm \code{test()} trong \code{train.py} (dòng 26--234), \code{getEER.py} và
+\code{getGI.py} giống hệt nhau ở hai kho mã, nên nhận xét dưới đây đúng cho cả
+hai mạng.
+\begin{itemize}
+  \item \textbf{So khớp (dòng 140--141).} \code{getFeatureCode} trả về vector 2048
+  chiều đã chuẩn hoá $L_2$, và khoảng cách là
+  $d=\arccos(z_1\cdot z_2)/\pi\in[0,1]$: 0 là cùng hướng, $0{,}5$ là vuông góc.
+  Đây là Eq.~(12) của CO3Net; bài CCNet không ghi công thức so khớp. Mỗi lần chỉ
+  so một ảnh với một ảnh, không gộp nhiều ảnh đăng ký và không chuẩn hoá điểm.
+  \item \textbf{Ghép cặp: hai tập cặp, hai EER.} Khối thứ nhất (dòng 134--163) so
+  mọi ảnh test với mọi ảnh \emph{train}, cho 60\,000 cặp genuine và 35\,940\,000
+  cặp impostor trên Tongji, đúng số cặp hai bài báo nêu. Khối thứ hai (dòng
+  202--234) so các ảnh test với nhau (27\,000 và 17\,970\,000 cặp) và in ra
+  ``Real EER''. Để so với bài báo phải lấy EER của khối thứ nhất.
+  \item \textbf{Tính EER.} \code{getEER.py} dựng ROC bằng \code{roc_curve} của
+  scikit-learn, với ngưỡng là chính các điểm số, rồi nội suy tuyến tính để tìm
+  điểm FAR $=$ FRR. Trên năm bộ điểm giả lập, mã này và hàm \code{metrics.eer}
+  của nhóm cho cùng EER và cùng ngưỡng, nên hai bên so sánh được với nhau.
+  \item \textbf{Ý nghĩa của các EER đã công bố.} Một lỗi genuine trong 60\,000 cặp
+  là $0{,}00167\%$, nên $0{,}005\%$ của CO3Net tương ứng khoảng 3 cặp. EER
+  $0{,}00004\%$ của CCNet còn nhỏ hơn một lỗi genuine; nhóm suy ra nó ứng với khoảng
+  14 cặp impostor trong 35\,940\,000. Chênh lệch vài phần nghìn của một phần trăm
+  khi tái lập vì thế không có nghĩa là cài đặt sai.
+\end{itemize}
 
 % ----------------------------------------------------------
 \subsection{Chi tiết cài đặt bài báo không nêu}
@@ -201,5 +223,11 @@ train accuracy (và CCNet gọi validation nhầm trên \code{data_loader_train}
 (5)~lỗi \code{type=str} ở \code{--test_interval} / \code{--save_interval} và
 chia loss theo \code{len(dataset)} thay vì số batch. Mã nhóm sẽ khắc phục
 (3)--(5) ở F-06.
-\TODO{M1, M2, M3, M5, M6 bổ sung ngắn gọn các điểm của phần dữ liệu, Gabor,
-cạnh tranh và so khớp từ mục~3 của bảng đối chiếu.}
+
+Với phần so khớp: (1)~tích vô hướng được cắt về $[-1,1]$ trước $\arccos$, vì sai
+số làm tròn có thể cho giá trị lớn hơn 1 và sinh NaN; (2)~\code{inference.py} của
+CO3Net không chạy được ở commit đã ghim do gọi nhầm module thay cho lớp, còn của
+CCNet nạp trọng số với \code{strict=False} nên bỏ qua lỗi lệch tên lớp; (3)~ảnh
+lòng bàn tay của các ca nhận sai được ghi ra \code{rank1_hard/} mà không làm mờ.
+\TODO{M1, M3, M5, M6 bổ sung ngắn gọn các điểm của phần dữ liệu, Gabor và
+cạnh tranh từ mục~3 của bảng đối chiếu.}
