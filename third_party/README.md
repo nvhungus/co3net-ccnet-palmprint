@@ -15,6 +15,7 @@ each change as a patch in `patches/` and list it below:
 
 | Patch | Applies to | Why |
 |---|---|---|
+| co3net-torchvision-interpolation | CO3Net | `RandomRotation(resample=...)` was removed in torchvision 0.14; use `interpolation=` with the same bicubic mode. No change in behaviour. |
 | ccnet-worktree-compatibility | CCNet | Adapt paths for the root project worktree, replace deprecated DataLoader arguments, and use configurable test batch size for low-VRAM GPUs. |
 
 Apply / revert a patch:
