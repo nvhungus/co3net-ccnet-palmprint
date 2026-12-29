@@ -76,7 +76,7 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 | S2-13 | #14 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M1 | — | Lock file committed; README §3 updated | Week 1 | done |
 | S2-14 | #15 | Fusion Code baseline design (filters, parameters, matching) | M6 | M1 | — | `baselines/fusion_code/README.md` with parameters taken from the book chapter | Week 2 | done |
 | S2-15 | #16 | Demo video script (genuine, impostor, failure case; blurring method) | M2 | M1 | S2-11 | `docs/demo_plan.md` | Week 2 | done |
-| S2-16 | #17 | Update README §6 (status) before submission | M1 | M1 (self-review) | all | README reflects the real state at the submission commit | Submission −1 day | doing |
+| S2-16 | #17 | Update README §6 (status) before submission | M1 | M1 (self-review) | all | README reflects the real state at the submission commit | Submission −1 day | done |
 
 ### Seminar 2 report (written on Overleaf, not in this repo)
 

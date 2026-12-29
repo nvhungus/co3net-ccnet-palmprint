@@ -6,7 +6,9 @@ Gabor-based competitive networks for palmprint recognition, with the
 hand-crafted baseline.
 
 > Course: Biometrics (HCMUS) — Seminar 2 / Final project, Group 6.
-> Status: **experimental setup stage** — see [Current status](#6-current-status-and-remaining-work).
+> Status: **Seminar 2 (experimental setup) complete** — data, splits, original-code runs,
+> code ↔ paper mapping and module interfaces are in place; the re-implementation
+> (final project, due 2027-01-15) starts on 2027-01-01. See [Current status](#6-current-status-and-remaining-work).
 
 ---
 
@@ -56,8 +58,8 @@ uses both 1st- and 2nd-order texture.
 | Path | Origin |
 |---|---|
 | `third_party/CO3Net/`, `third_party/CCNet/` | **Inherited.** Unmodified git submodules of the official repositories, pinned to a fixed commit. The upstream repositories have **no license file**; we only reference them and do not copy their code into our sources. |
-| `third_party/patches/` | Ours. Minimal patches needed to run the original code (if any), documented one by one. |
-| everything else (`src/`, `scripts/`, `baselines/`, `configs/`, `tests/`, `docs/`) | **Written by the group.** Where an AI tool was used it is declared in the report appendix. |
+| `third_party/patches/` | Ours. Minimal patches needed to run the original code: `co3net-torchvision-interpolation.patch` (newer torchvision API) and `ccnet-worktree-compatibility.patch`; how to apply them is in the run reports (`docs/run_reports/`). |
+| everything else (`src/`, `scripts/`, `baselines/`, `configs/`, `tests/`, `docs/`) | **Written by the group.** Where an AI tool was used it is logged in [`docs/AI_USAGE.md`](docs/AI_USAGE.md) and declared in the report appendix. |
 
 ## 2. Repository structure
 
@@ -66,9 +68,10 @@ co3net-ccnet-palmprint/
 ├── README.md                 # this file
 ├── ASSIGNMENT.md             # who does what: tasks, owners, reviewers, timeline
 ├── CONTRIBUTING.md           # mandatory team rules: branches, commits, PRs, data
-├── .github/                  # CI, CODEOWNERS, PR/issue templates, rule-check script
+├── .github/                  # CI, CODEOWNERS (lead), PR/issue templates, rule-check script
 ├── .pre-commit-config.yaml   # local guards (no commit on main, no data/weights/keys)
 ├── requirements.txt          # Python dependencies (PyTorch installed separately)
+├── requirements-lock.txt     # exact pinned environment (PyTorch 2.6 + CUDA 12.4)
 ├── pyproject.toml            # makes `src/palmrec` installable (pip install -e .)
 ├── .env.example              # template for secrets (never commit the real .env)
 ├── configs/                  # YAML configs: hyper-parameters, data paths, seed
@@ -85,7 +88,8 @@ co3net-ccnet-palmprint/
 ├── baselines/fusion_code/    # hand-crafted baseline (Handbook of Biometrics, ch. 9)
 ├── scripts/                  # CLI entry points: prepare data, make splits, train, evaluate, demo
 ├── results/                  # small CSV / plots only (no palm images, no weights)
-├── docs/                     # code <-> paper mapping, run reports, AI-usage log
+├── docs/                     # code <-> paper mapping, run reports, environment, demo plan, AI-usage log
+├── report/                   # LaTeX source of the Seminar 2 report (XeLaTeX)
 └── tests/                    # unit tests (pytest)
 ```
 
@@ -154,6 +158,11 @@ need the images run the last command **without** `--rewrite-splits`.
 
 ## 5. Planned commands (train / evaluate / demo)
 
+`scripts/train.py`, `scripts/demo.py`, the models, losses, matching, dataset
+loader and Fusion Code are **interfaces only** at the Seminar 2 commit (they
+raise `NotImplementedError`); they are implemented in tasks F-01 … F-08 of
+[`ASSIGNMENT.md`](ASSIGNMENT.md). The commands below are the planned usage.
+
 All randomness is controlled by `seed` in the config (**default seed: 42**;
 additional runs: 0, 1, 2 for mean ± std).
 
@@ -181,17 +190,26 @@ config.
 
 ## 6. Current status and remaining work
 
+State at the Seminar 2 submission (tag `seminar2`, 2026-12-31):
+
 - [x] Repository skeleton, configs, seeding, evaluation metrics, identity-disjoint split tool
-- [x] Team rules, task assignment, CI and code-owner reviews
-- [x] Download Tongji (main dataset) and 11K Hands (second dataset); IITD access not granted
+- [x] Team rules, task assignment, CI; every PR reviewed and merged by the lead; all six members signed the rules
+- [x] Tongji (main dataset) and 11K Hands (second dataset) downloaded from the official pages; IITD access not granted
 - [x] 11K Hands palm ROI extraction (F-18): 5,350 / 5,396 palmar images, FTE 0.85 % (`data/README.md`)
-- [ ] Run the original CO3Net and CCNet code on Tongji (original protocol)
-- [ ] Fill in the code ↔ paper mapping table ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
-- [ ] Re-implement shared LGF, CO3Net, CCNet, losses, matching
-- [ ] Fusion Code baseline
 - [x] Identity-disjoint train / val / test splits for Tongji and 11K Hands (`splits/`)
-- [ ] Open-set matching protocol, threshold chosen on the validation split
-- [ ] Ablations / cross-dataset experiments, demo video
+- [x] Original CO3Net code run on Tongji (original protocol, 300 instead of 3000 epochs, Kaggle T4): EER 0.0307 % ([`docs/run_reports/original_co3net.md`](docs/run_reports/original_co3net.md))
+- [x] Original CCNet code: environment verified with a 5-epoch smoke run, released Tongji weights reproduce the paper's EER ([`docs/run_reports/original_ccnet.md`](docs/run_reports/original_ccnet.md)); the full run is part of F-10
+- [x] Code ↔ paper mapping table for both papers and the shared parts ([`docs/code_paper_mapping.md`](docs/code_paper_mapping.md))
+- [x] Module interfaces (`src/palmrec/`), open-set protocol and threshold rule, environment lock and GPU inventory ([`docs/environment.md`](docs/environment.md)), demo plan ([`docs/demo_plan.md`](docs/demo_plan.md))
+- [x] Seminar 2 report ([`report/`](report/))
+
+Remaining (final project, target 2027-01-12, deadline 2027-01-15; schedule in [`ASSIGNMENT.md`](ASSIGNMENT.md) §5):
+
+- [ ] Re-implement the dataset loader, shared LGF, CO3Net, CCNet, losses, matching and training loop (F-01 … F-07)
+- [ ] Fusion Code baseline (F-08)
+- [ ] Full training of both networks on the RTX PRO 6000, 3 seeds, open-set evaluation with the threshold chosen on val (F-09 … F-13)
+- [ ] Cross-dataset test on 11K Hands, improvement and extension experiments (F-14, F-15, F-19, F-20)
+- [ ] Demo video and final report (F-16, F-17)
 
 ## 7. Team and task assignment
 
