@@ -73,7 +73,7 @@ must appear in the branch name (e.g. S2-05 → `docs/6-mapping-gabor-row`).
 | S2-10 | #11 | Model **interface contract**: `forward` signature, embedding dimension, config keys | M4 | M1 (interface also approved by M3 + M5) | S2-06, S2-07, S2-08 | Docstring in `src/palmrec/models/__init__.py`; both team leads approve. **No model code is merged before this.** | Week 2 | done |
 | S2-11 | #12 | Evaluation protocol: enrolment/probe rule, pair counts, threshold selection on val | M2 | M1 | S2-09 | Section "Protocol" in `splits/README.md`; numbers of genuine/impostor pairs per split | Week 2 | done |
 | S2-12 | #13 | Data list generation for Tongji and 11K Hands + identity-disjoint splits | M1 | M1 (self-review) | S2-01 | `prepare_data.py --write-list` writes `data/<dataset>_all.txt`; `splits/tongji/*.txt` and `splits/11khands/*.txt` committed; command logged in `splits/README.md` | Week 2 | done |
-| S2-13 | #14 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M1 | — | Lock file committed; README §3 updated | Week 1 | review |
+| S2-13 | #14 | Environment: final PyTorch/CUDA versions, `requirements-lock.txt`, GPU availability per member | M4 | M1 | — | Lock file committed; README §3 updated | Week 1 | done |
 | S2-14 | #15 | Fusion Code baseline design (filters, parameters, matching) | M6 | M1 | — | `baselines/fusion_code/README.md` with parameters taken from the book chapter | Week 2 | done |
 | S2-15 | #16 | Demo video script (genuine, impostor, failure case; blurring method) | M2 | M1 | S2-11 | `docs/demo_plan.md` | Week 2 | done |
 | S2-16 | #17 | Update README §6 (status) before submission | M1 | M1 (self-review) | all | README reflects the real state at the submission commit | Submission −1 day | doing |
@@ -124,16 +124,18 @@ F-15, F-19, F-20, owner M1**. They start only after the reproduction tasks
 
 ## 5. Timeline
 
-The lead fills in the real dates once the deadlines are announced.
+Deadlines: Seminar 2 on **2026-12-31**, final project on **2027-01-15**
+(final-project brief). Target: everything done and submitted by **2027-01-12**.
+Long training runs use the Kaggle RTX PRO 6000 (96 GB, full batch 1024) and
+start as soon as F-06 works.
 
-| Week | Dates | Milestone |
+| Phase | Dates | Milestone |
 |---|---|---|
-| 1 | TODO | S2-01, S2-04 … S2-09, S2-13 done; mapping table complete |
-| 2 | TODO | S2-02, S2-03, S2-10, S2-11, S2-12, S2-14, S2-15 done |
-| 3 | TODO | Seminar 2 report reviewed; S2-16; **Seminar 2 submission** (tag `seminar2`) |
-| 4–5 | TODO | F-01 … F-08 |
-| 6–7 | TODO | F-09 … F-15 |
-| 8 | TODO | F-16, F-17; **final submission** (tag `final`) |
+| 0 | 2026-12-16 → 2026-12-31 | S2-01 … S2-16 done; **Seminar 2 submission** (tag `seminar2`) |
+| 1 | 2027-01-01 → 2027-01-03 | F-01, F-02, F-05, F-07, F-08 (unit tests; Fusion Code EER) |
+| 2 | 2027-01-04 → 2027-01-05 | F-03, F-04, F-06 (1-epoch smoke run); F-09, F-10 started on the RTX PRO 6000 |
+| 3 | 2027-01-06 → 2027-01-09 | F-09 … F-15, F-19, F-20 (3-seed tables) |
+| 4 | 2027-01-10 → 2027-01-12 | F-16, F-17; everyone signs the assignment table; **final submission** (tag `final`) |
 
 ## 6. Contribution tracking
 
