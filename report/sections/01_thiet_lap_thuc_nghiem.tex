@@ -104,8 +104,12 @@ tham số \code{resample} đã bị bỏ trong torchvision mới, \code{torch.no
 khi suy luận) được lưu thành patch riêng trong \code{third_party/patches/}.
 Với CCNet, trọng số Tongji do tác giả công bố cho đúng EER $0{,}00004\%$ của
 bài báo; một lần huấn luyện thử 5 epoch trên GPU 4~GB chỉ dùng để kiểm tra
-môi trường, không phải kết quả. CO3Net đang được chạy theo cách tương tự
-(S2-02). \emph{Bước~2: tự cài đặt lại} phần cốt lõi trong
+môi trường, không phải kết quả. Với CO3Net, mã gốc (thêm một patch hai dòng
+cho torchvision) được huấn luyện lại 300 epoch thay vì 3000 trên Kaggle T4
+trong 7,5 giờ và cho EER $0{,}0307\%$ so với $0{,}005\%$ của bài báo, tức
+khoảng 18 so với 3 cặp genuine bị từ chối trong 60\,000. Độ chính xác huấn
+luyện vẫn đang tăng ở epoch cuối, nên đây chưa phải kết quả hội tụ (S2-02,
+\code{docs/run_reports/original_co3net.md}). \emph{Bước~2: tự cài đặt lại} phần cốt lõi trong
 \code{src/palmrec/}: đọc dữ liệu và chia tập, lớp Gabor, hai mô hình, hàm mất
 mát, vòng huấn luyện và đánh giá, theo một interface chung đã chốt (S2-10).
 Khi bài báo và mã khác nhau, bản cài đặt mặc định theo mã để so được với kết
@@ -303,11 +307,13 @@ baseline của nhóm phải đạt.
 
 Nhóm dùng Python~3.10 (\code{3.10.22}), \code{PyTorch 2.6.0+cu124},
 \code{torchvision 0.21.0+cu124} và CUDA~12.4, khóa cố định trong
-\code{requirements-lock.txt} (S2-13; chi tiết tại \code{docs/environment.md}).
-Máy cục bộ của M4 trang bị Windows~11 và RTX~4060 Laptop (8~GB VRAM, driver
-591.44); phương án dự phòng khi cần VRAM lớn là Kaggle (2$\times$T4/P100
-16~GB) và Colab (T4 15~GB). \TODO{M4 bổ sung GPU 5 thành viên còn lại từ
-Issue \#14.}
+\code{requirements-lock.txt} (S2-13; chi tiết tại \code{docs/}\allowbreak\code{environment.md}).
+Về phần cứng, 5 thành viên có GPU laptop 4--8~GB VRAM để phát triển và chạy
+thử (M4: RTX~4060 8~GB; M3: RTX~3060 6~GB; M1: RTX~3050~Ti 4~GB; M5 và M6:
+RTX~3050 4~GB), còn M2 sử dụng trực tiếp Kaggle Tesla~T4 (16~GB). Do
+\code{batch_size=1024} cần khoảng 11,2~GB VRAM, toàn bộ các lần huấn luyện
+chính chạy trên Kaggle \textbf{RTX~PRO~6000 Blackwell (96~GB)} của M1, với
+Kaggle Tesla~T4 (16~GB) và Colab (T4 15~GB) làm phương án dự phòng.
 
 Để bảo đảm tái lập (mã gốc không đặt seed), mọi lần chạy gọi
 \code{palmrec.utils.set_seed} cố định \code{random}, \code{numpy},

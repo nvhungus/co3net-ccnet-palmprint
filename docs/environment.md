@@ -10,17 +10,20 @@ Seminar 2 report (§2 and §4).
 
 ## 1. Team hardware & GPU inventory
 
-Collect each member's specs via comments on Issue #14 and update this table
-as members report in (Issue #14 stays open until all 6 rows are filled).
+Hardware reported by all 6 members on Issue #14 (and team chat for M2).
+M1's Kaggle **RTX PRO 6000 Blackwell Server Edition (96 GB GDDR7)** is the
+team's primary training GPU (`batch_size=1024` uses ~11.2 GB VRAM, see
+`docs/run_reports/original_co3net.md`); local 4–8 GB laptop GPUs are used for
+development and smoke tests, and Kaggle T4 (16 GB) serves as cloud fallback.
 
 | ID | Member | GitHub | OS | GPU + VRAM | CUDA Driver | Colab / Kaggle |
 |---|---|---|---|---|---|---|
-| M1 | Nguyễn Việt Hùng | `@nvhungus` | TODO (Issue #14) | TODO | TODO | TODO |
-| M2 | Nguyễn Ngọc Khoa | `@khoaoe` | TODO (Issue #14) | TODO | TODO | TODO |
-| M3 | Trần Hoàng Gia Bảo | `@trhgbao` | TODO (Issue #14) | TODO | TODO | TODO |
+| M1 | Nguyễn Việt Hùng | `@nvhungus` | Windows 11 Home (local) | NVIDIA GeForce RTX 3050 Ti Laptop GPU (4 GB VRAM) + AMD Radeon integrated | 616.56 (CUDA 12.x capable) | Yes — Kaggle: RTX PRO 6000 Blackwell (96 GB, main training GPU) & Tesla T4 (16 GB) |
+| M2 | Nguyễn Ngọc Khoa | `@khoaoe` | Cloud (Kaggle) | Kaggle Tesla T4 (16 GB VRAM) | Kaggle runtime (CUDA 12.x) | Yes (Kaggle T4) |
+| M3 | Trần Hoàng Gia Bảo | `@trhgbao` | Windows 11 | NVIDIA GeForce RTX 3060 Laptop GPU (6 GB VRAM) | 551.23 (CUDA 12.4) | Yes — Kaggle (T4, used for S2-02); Colab not used yet |
 | M4 | Bùi Duy Bảo | `@zeepaulus` | Windows 11 | NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM) | 591.44 (CUDA 12.x capable) | Yes (Colab & Kaggle) |
-| M5 | Chung Tín Đạt | `@ChungDat` | TODO (Issue #14) | TODO | TODO | TODO |
-| M6 | Tống Thanh Phúc | `@fuxi611` | TODO (Issue #14) | TODO | TODO | TODO |
+| M5 | Chung Tín Đạt | `@ChungDat` | CachyOS x86_64 | NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM) | 620.85.02 | Yes (Colab & Kaggle) |
+| M6 | Tống Thanh Phúc | `@fuxi611` | Windows 11 Home Single Language | NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM) + AMD Radeon 680M integrated | 596.49 (CUDA 13.2) | Yes (Colab & Kaggle, free accounts) |
 
 ---
 

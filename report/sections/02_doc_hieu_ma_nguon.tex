@@ -182,11 +182,11 @@ huấn luyện (số dòng chi tiết ghi trong bảng đối chiếu, mục~8--
 \code{docs/code_paper_mapping.md}), với bốn điểm khác chính so với bài báo:
 \begin{itemize}
   \item \textbf{Đầu phân loại ArcFace (ghi chú~(a)):} thay vì cross-entropy
-  thuần, mã gắn \code{ArcMarginProduct} ($s=30$, $m=0{,}5$,
+  thuần, mã đặt lớp \code{ArcMarginProduct} ($s=30$, $m=0{,}5$,
   \code{easy_margin=False}) sau \code{Dropout(0.5)} rồi đưa qua
   \code{CrossEntropyLoss} (khi \code{eval} chỉ trả $s\cos\theta$).
   \item \textbf{\code{SupConLoss} và trọng số (ghi chú~(d), (f)):} dùng
-  \code{SupConLoss} ($\tau=0{,}07$, \code{contrast_mode='all'}) trên đặc trưng
+  \code{SupConLoss} ($\tau=0{,}07$, \code{contrast_mode=}\allowbreak\code{'all'}) trên đặc trưng
   ghép 6144 chiều chuẩn hóa $L_2$ (khác với vector 2048 chiều khi so khớp);
   trọng số mặc định là $0{,}8 : 0{,}2$, ngược với mục~III-C của CO3Net
   ($0{,}2 : 0{,}8$).
@@ -246,7 +246,7 @@ Bậc 2: Conv $5\times5$ $\rightarrow$ MaxPool $2\times2$ & $(B, 16, 7, 7)$ $\ri
 Ghép 2 bậc (mỗi nhánh) $\rightarrow$ Ghép 3 nhánh & $(B, 4\,384) \rightarrow (B, 13\,152)$ & --- \\
 Lớp FC 1 (\code{fc}) & $(B, 4\,096)$ & 53\,874\,688 \\
 Lớp FC 2 (\code{fc1}, \code{getFeatureCode}) & $(B, 2\,048)$ & 8\,390\,656 \\
-Đầu đối kháng (\code{fe = cat(fc, fc1)}) & $(B, 6\,144)$ & --- \\
+Đầu tương phản (\code{fe = cat(fc, fc1)}) & $(B, 6\,144)$ & --- \\
 Đầu phân loại (\code{drop} $\rightarrow$ \code{arclayer_}) & $(B, 600)$ & 1\,228\,800 \\
 \midrule
 \textbf{Tổng (không có / có \code{arclayer_})} & & \textbf{62\,314\,490 / 63\,543\,290} \\
@@ -255,6 +255,7 @@ Lớp FC 2 (\code{fc1}, \code{getFeatureCode}) & $(B, 2\,048)$ & 8\,390\,656 \\
 \end{table}
 
 \subsubsection{Lớp Gabor học được}
+\label{sec:gabor-code}
 \Writer{M6 Phúc}{M3 Gia Bảo}
 
 Hai kho mã gốc dùng chung một lớp \code{GaborConv2d} giống hệt nhau
@@ -342,9 +343,8 @@ hai mạng.
 \label{sec:undocumented}
 \Writer{mỗi người phụ trách phần mình}{M3 Gia Bảo, M5 Đạt}
 
-Với phần hàm mất mát và huấn luyện (chi tiết dòng lệnh ở mục~3 của
-\code{docs/code_paper_mapping.md}), các điểm mã gốc không nêu trong bài báo
-gồm: (1)~ghép cặp cùng lớp ngay trong \code{MyDataset.__getitem__} thay vì
+Với phần hàm mất mát và huấn luyện, các điểm mã gốc không nêu trong bài báo
+(số dòng ở mục~3 của \code{docs/code_paper_mapping.md}) gồm: (1)~ghép cặp cùng lớp ngay trong \code{MyDataset.__getitem__} thay vì
 \code{BatchSampler}; (2)~chỉ tính CE trên góc nhìn~1, bỏ qua \code{output2}
 của góc nhìn~2; (3)~không đặt random seed; (4)~chọn \code{best_net} theo
 train accuracy (và CCNet gọi validation nhầm trên \code{data_loader_train});
@@ -366,11 +366,24 @@ sử dụng trong hàm tạo; (4)~\code{SupConLoss} tính trên vector ghép
 \code{fe} ($6\,144$ chiều), khác với vector \code{getFeatureCode} ($2\,048$
 chiều) dùng khi so khớp.
 
+Với phần dữ liệu (dòng 1--2 của bảng đối chiếu): (1)~ROI được cố định là ảnh
+xám $128\times128$ trong bộ nạp (\code{imside=128}), kích thước mà cả hai bài
+báo đều không nêu; (2)~mỗi ảnh được chuẩn hoá z-score chỉ trên các điểm ảnh
+khác 0 (\code{NormSingleROI}), để viền đen không ảnh hưởng tới trung bình và
+độ lệch chuẩn; (3)~nhãn là lòng bàn tay chứ không phải người: hai bàn tay của
+một người là hai lớp, và \code{--id_num} mặc định là 378 chứ không phải 600 của
+Tongji, nên phải truyền tham số này khi chạy; (4)~\code{genText.py} không tạo
+lại đúng các danh sách đi kèm (khác tên tệp và đường dẫn), nên nhóm lấy danh
+sách đã commit làm chuẩn; (5)~ảnh thứ hai của mỗi cặp được chọn bằng cách quét
+toàn bộ nhãn ở mỗi lần gọi, khiến khâu nạp dữ liệu chậm khoảng 1,4 lần (đo ở
+S2-02). Bộ nạp của nhóm (F-01) sẽ lập chỉ mục ảnh theo lòng bàn tay một lần.
+
+Với lớp Gabor, các điểm không nêu trong bài báo ($\theta,\psi$ cố định, kernel
+zero-DC, dạng công thức và stride cố định bằng 2) đã trình bày ở
+mục~\ref{sec:gabor-code}.
+
 Với kiến trúc \cothree{}: (1)~không có hàm kích hoạt giữa \code{fc} và \code{fc1},
 cũng như sau các lớp tích chập $5\times5$ và $1\times1$; (2)~với giá trị khởi tạo, phép
 cạnh tranh ``mềm'' đã gần như chọn đúng một hướng ở hai nhánh lớn: trọng số lớn nhất
 trung bình là 0,85 (\code{cb1}) và 0,98 (\code{cb2}), so với 0,40 ở \code{cb3} (đo trên
 bốn ảnh ROI Tongji, mạng chưa huấn luyện).
-
-\TODO{M1, M6 bổ sung ngắn gọn các điểm của phần dữ liệu và Gabor
-từ mục~3 của bảng đối chiếu.}
