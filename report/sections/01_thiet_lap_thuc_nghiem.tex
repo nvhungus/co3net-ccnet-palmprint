@@ -40,9 +40,10 @@ $0{,}005\%$ (CO3Net) và $0{,}00004\%$ (CCNet).
 \label{sec:ta-feedback}
 \Writer{M1 Hùng}{M2 Khoa}
 
-Nhóm không nhận được góp ý của TA cho báo cáo Seminar~1. Khi đọc mã nguồn ở
-Seminar~2, nhóm tự rà soát lại các nhận định đã viết và điều chỉnh những điểm
-trong Bảng~\ref{tab:self-review}. Nếu nhận được góp ý sau, nhóm sẽ phản hồi
+Nhóm không nhận được góp ý của TA cho báo cáo Seminar~1. Khi đọc mã nguồn,
+nhóm tự rà soát lại các nhận định đã viết; Bảng~\ref{tab:self-review} nêu các
+điều chỉnh chính (các khác biệt khác giữa bài báo và mã nằm ở
+Bảng~\ref{tab:mapping-summary}). Nếu nhận được góp ý sau, nhóm sẽ phản hồi
 trong báo cáo đồ án.
 
 \begin{table}[H]
@@ -63,18 +64,9 @@ CO3Net có ``khoảng 79,4 triệu tham số'' &
 Con số này không tính lớp phân loại; tính cả margin head cho 600 lớp của
 Tongji là 80,65 triệu, riêng lớp FC đầu tiên chiếm 88\%
 (mục~\ref{sec:co3net-code}). \\
-Bài báo mô tả cross-entropy thường, mã dùng lớp có biên ArcFace &
-Xác nhận trên mã đã ghim: $s=30$, $m=0{,}5$, đặt sau Dropout $0{,}5$; bản cài
-đặt của nhóm theo mã. \\
 Trọng số hàm mất mát của CO3Net &
 Mục~III-C ghi $(w_1,w_2)=(0{,}2;0{,}8)$, nhưng mục~IV-D và mã dùng
 $(0{,}8;0{,}2)$; nhóm theo mã và khảo sát $w_2$ ở thí nghiệm F-11. \\
-Coordinate attention dùng ReLU (công thức~(4) của CO3Net) &
-Mã dùng h-swish. Ngoài ra, tham số $\beta$ của công thức~(8) không ảnh hưởng
-đầu ra vì triệt tiêu trong softmax. \\
-CCNet huấn luyện với tốc độ học $0{,}01$, batch 512 &
-Đây là số trong mục~IV-A của bài báo; mã mặc định dùng $10^{-3}$ và 1024.
-Nhóm theo mã và ghi đây là một khác biệt. \\
 Hạn chế ``đánh giá trên tập đóng'' &
 Xác nhận trong mã: gallery chính là các ảnh huấn luyện. Nhóm giữ giao thức
 gốc chỉ để so với bài báo và thêm giao thức chia tập không trùng người. \\
@@ -121,12 +113,11 @@ Các khác biệt được tổng hợp ở mục~\ref{sec:mapping}.
 \label{sec:data}
 \Writer{M1 Hùng (dữ liệu, giấy phép, chia tập); M2 Khoa (số cặp)}{M2 Khoa}
 
-Bảng~\ref{tab:datasets} tóm tắt hai bộ dữ liệu nhóm sử dụng. Với cả hai bộ,
-mỗi thành viên tự tải từ trang chính thức; ảnh không được đưa lên GitHub, ổ
-đĩa chung hay Kaggle ở chế độ công khai. Thư mục \code{data/} bị git bỏ qua,
-chỉ các danh sách đường dẫn được commit. Ảnh 11K Hands chụp cả bàn tay, đôi
-khi có nhẫn hoặc sơn móng, nên không được dùng trong video demo; ảnh Tongji
-đưa vào báo cáo hay video đều được làm mờ.
+Bảng~\ref{tab:datasets} tóm tắt hai bộ dữ liệu. Mỗi thành viên tự tải từ
+trang chính thức; ảnh không được đưa lên GitHub hay Kaggle công khai
+(\code{data/} bị git bỏ qua, chỉ danh sách đường dẫn được commit). Ảnh 11K
+Hands không dùng trong video demo; ảnh Tongji trong báo cáo và video đều được
+làm mờ.
 
 \begin{table}[H]
 \centering
@@ -156,25 +147,21 @@ giấy phép chính thức; nhóm áp dụng cùng quy tắc như Tongji. \\
 \end{tabularx}
 \end{table}
 
-ROI của 11K Hands được cắt tự động (F-18): tách bóng bàn tay khỏi nền trắng,
-lấy tâm lòng bàn tay là tâm đường tròn nội tiếp lớn nhất của bóng, xác định
-trục bàn tay từ cổ tay qua tâm tới các ngón, rồi cắt vùng vuông xoay theo trục
-sao cho phía ngón tay ở trên như ROI của Tongji. Ảnh nào không xác định được
-trục thì bị loại và tính vào FTE. Vì cách cắt khác Tongji, một phần khác biệt
-giữa hai bộ trong thí nghiệm đánh giá chéo có thể đến từ bước tiền xử lý này.
+ROI của 11K Hands được cắt tự động (F-18): tách bóng bàn tay khỏi nền, lấy
+tâm lòng bàn tay là tâm đường tròn nội tiếp lớn nhất, xoay theo trục cổ
+tay--ngón tay rồi cắt vùng vuông như ROI Tongji; ảnh không xác định được trục
+bị tính vào FTE. Vì cách cắt khác Tongji, một phần khác biệt khi đánh giá chéo
+có thể đến từ bước này.
 
 \paragraph{Chia tập.} Hai bộ được chia thành train, val và test theo
 \emph{người} với tỉ lệ 60/20/20\% và seed 42; hai bàn tay của một người luôn
 nằm cùng một tập (Bảng~\ref{tab:splits}). Tongji không cho biết lòng bàn tay
 nào thuộc cùng một người, nên nhóm dùng quy ước người $=\lfloor
-\text{chỉ số lòng bàn tay}/2\rfloor$. Quy ước này dựa trên đoạn lọc theo tính
-chẵn lẻ của \code{userID} trong \code{data/genText.py} của mã gốc và được kiểm
-chứng bằng một kiểm định hoán vị trên độ sáng và độ tương phản của ảnh
-($p<0{,}0005$). Nếu quy ước sai, các tập vẫn không chung lòng bàn tay nào. Script
-chia tập kiểm tra rằng không có người hay lòng bàn tay nào thuộc hai tập và mỗi
-ảnh được dùng đúng một lần; chạy lại cùng lệnh cho ra tệp giống hệt. Nhãn huấn
-luyện là lòng bàn tay, nên theo giao thức của nhóm, mạng được huấn luyện trên
-360 lớp của Tongji, thay vì 600 lớp như giao thức gốc.
+\text{chỉ số lòng bàn tay}/2\rfloor$, dựa trên \code{data/genText.py} của mã
+gốc và kiểm chứng bằng kiểm định hoán vị trên độ sáng, độ tương phản
+($p<0{,}0005$); nếu quy ước sai, các tập vẫn không chung lòng bàn tay nào.
+Script chia tập kiểm tra điều này và cho kết quả giống hệt khi chạy lại. Theo
+giao thức này, mạng được huấn luyện trên 360 lớp của Tongji thay vì 600.
 
 \begin{table}[H]
 \centering
@@ -199,11 +186,9 @@ luyện là lòng bàn tay, nên theo giao thức của nhóm, mạng được h
 \paragraph{Ghép cặp.} Mỗi phép so sánh là một ảnh với một ảnh. Cặp genuine
 gồm hai ảnh của cùng một lòng bàn tay; mọi cặp khác là impostor, kể cả hai bàn
 tay của cùng một người. Với Tongji, ảnh phiên~1 được đăng ký, ảnh phiên~2 là
-probe, và mỗi probe được so với mọi ảnh đăng ký trong cùng tập, nên cặp genuine
-nào cũng gồm hai phiên khác nhau. 11K Hands chỉ có một phiên, nên nhóm lấy mọi
-cặp ảnh khác nhau, với tối đa 10 ảnh cho mỗi lòng bàn tay (chọn cách đều theo
-tên tệp). Nếu không giới hạn, 5 trong 73 lòng bàn tay của tập val sẽ chiếm 46\%
-số cặp genuine. Bảng~\ref{tab:pairs} cho số cặp, đếm từ các danh sách đã commit.
+probe so với mọi ảnh đăng ký trong cùng tập. 11K Hands chỉ có một phiên, nên
+nhóm lấy mọi cặp, với tối đa 10 ảnh mỗi lòng bàn tay; nếu không, 5 trong 73
+lòng bàn tay của tập val sẽ chiếm 46\% số cặp genuine (Bảng~\ref{tab:pairs}).
 
 \begin{table}[H]
 \centering
@@ -229,9 +214,8 @@ Khi đánh giá chéo, ngưỡng lấy từ val của bộ dùng để huấn lu
 mức $10^{-4}$ chỉ dựa vào khoảng 20 cặp nên chỉ để tham khảo.
 
 \paragraph{Giao thức gốc.} Mã của tác giả huấn luyện trên phiên~1 của cả 600
-lòng bàn tay Tongji và dùng chính các ảnh đó làm gallery, nên đây là giao thức
-closed-set và không có tập val. Nhóm chỉ chạy giao thức này để đối chiếu với EER
-đã công bố, và luôn để trong bảng riêng.
+lòng bàn tay Tongji và dùng chính các ảnh đó làm gallery (closed-set, không có
+val). Nhóm chỉ dùng giao thức này để đối chiếu với EER đã công bố.
 
 % ----------------------------------------------------------
 \subsection{Độ đo đánh giá}
@@ -255,7 +239,9 @@ $\text{TAR}=1-\text{FRR}$. Nhóm báo cáo các độ đo sau, tính bằng
   \item \textbf{$d'=|\mu_g-\mu_i|\big/\sqrt{(\sigma_g^2+\sigma_i^2)/2}$} đo độ tách của hai phân
   bố điểm genuine và impostor, vẫn có ích khi EER bằng 0.
 \end{itemize}
-Trên tập test Tongji, một lỗi genuine đã ứng với FRR $=1/12\,000\approx0{,}0083\%$,
+Thuật ngữ theo ISO/IEC 19795-1: ở mức thuật toán so khớp, FAR và FRR ở đây chính
+là FMR và FNMR; tỉ lệ không đăng ký được mẫu (FTE) được báo cáo cho 11K Hands
+(0,85\%, do bước cắt ROI). Trên tập test Tongji, một lỗi genuine đã ứng với FRR $=1/12\,000\approx0{,}0083\%$,
 lớn hơn EER $0{,}005\%$ mà CO3Net công bố. Vì vậy, mỗi EER, FRR và TAR đi kèm
 khoảng tin cậy bootstrap 95\% lấy mẫu lại theo \emph{người} (F-13), vì các cặp của
 cùng một người không độc lập; kết quả cuối là trung bình $\pm$ độ lệch chuẩn trên
@@ -266,39 +252,23 @@ ba seed. Nhóm không xếp hạng hai phương pháp chỉ dựa vào chênh l�
 \label{sec:baseline}
 \Writer{M6 Phúc}{M5 Đạt}
 
-Baseline thủ công của nhóm là Fusion Code, phương pháp mã hoá của hệ thống
-nhận dạng vân lòng bàn tay PolyU được trình bày trong chương sách đã phân
-tích ở Seminar~1~\cite[tr.~177--178]{lu2008handbook}. Chương sách nêu các bước
-nhưng không cho giá trị $u$ và $\sigma$, nên nhóm lấy công thức và tham số từ
-bài gốc Fusion Code bản 2004~\cite{kong2004fusion} và PalmCode
-\cite{zhang2003online}. Mỗi ảnh ROI $128\times128$ được lọc bằng bốn bộ lọc
-Gabor tròn với $\theta\in\{0,\pi/4,\pi/2,3\pi/4\}$, $u=0.0916$ và
-$\sigma=5.6179$. Mỗi bộ lọc được trừ đi giá trị trung bình (zero-DC) để mã
-không phụ thuộc độ sáng của ảnh. Đáp ứng được lấy mẫu trên lưới
-$32\times32$. Tại mỗi điểm, bộ lọc có biên độ lớn nhất được chọn, và pha của
-đáp ứng đó được lượng tử hoá thành 2 bit. Như vậy mỗi mẫu gồm
-$3\times32\times32$ bit (phần thực, phần ảo và mask), tức 384 byte. Hai mẫu
-được so khớp bằng khoảng cách Hamming chuẩn hoá có mask, lấy giá trị nhỏ
-nhất qua các phép dịch $\pm2$ ô theo hai trục.
-
-Fusion Code không cần huấn luyện và có chung các thành phần cơ bản với
-CO3Net và CCNet: bộ lọc Gabor zero-DC và cơ chế chọn hướng thắng. Vì vậy,
-so sánh với baseline này cho thấy phần cải thiện đến từ bộ lọc học được và
-cơ chế cạnh tranh của hai mạng. Baseline được đánh giá trên cùng tập test
-không trùng đối tượng, cùng cách ghép enrol/probe và cùng ngưỡng chọn trên
-val như hai mạng. Hai chi tiết không có trong bài gốc là lựa chọn của nhóm.
-Thứ nhất, kích thước bộ lọc là $35\times35$ (tương ứng $\pm3\sigma$, bằng
-kernel Gabor lớn nhất của hai mạng). Thứ hai, mask được đặt toàn 1 vì ảnh ROI
-Tongji không có nền; kiểm tra toàn bộ 12\,000 ảnh không thấy ảnh nào có viền
-tối. Tham số Gabor
-được giữ nguyên giá trị đã tinh chỉnh trên ảnh tiếp xúc PolyU. Đây là một
-bất lợi đã biết của baseline khi áp dụng cho dữ liệu không tiếp xúc.
-
-Bảng~I của CO3Net và CCNet~\cite{yang2023co3net,yang2023ccnet} cùng báo cáo EER
-của Fusion Code trên Tongji là 0,0731\%. Hai bài trích dẫn bản
-2006~\cite{kong2006fusion}, còn nhóm cài đặt bản 2004, và giao thức chia tập
-cũng khác. Vì vậy con số này chỉ dùng để tham khảo, không phải mục tiêu mà
-baseline của nhóm phải đạt.
+Baseline thủ công là Fusion Code, phương pháp mã hoá của hệ thống PolyU trong
+chương sách~\cite[tr.~177--178]{lu2008handbook}. Chương sách không cho $u$ và
+$\sigma$, nên nhóm lấy công thức và tham số từ bản 2004~\cite{kong2004fusion}
+và PalmCode~\cite{zhang2003online}: bốn bộ lọc Gabor tròn zero-DC
+($\theta\in\{0,\pi/4,\pi/2,3\pi/4\}$, $u=0.0916$, $\sigma=5.6179$), lấy mẫu
+trên lưới $32\times32$; tại mỗi điểm, pha của bộ lọc có biên độ lớn nhất được
+lượng tử thành 2 bit (384 byte mỗi mẫu, kể cả mask). Hai mẫu được so bằng
+khoảng cách Hamming chuẩn hoá có mask, lấy giá trị nhỏ nhất qua các phép dịch
+$\pm2$ ô. Fusion Code không cần huấn luyện nhưng có chung bộ lọc Gabor zero-DC
+và cơ chế chọn hướng thắng với hai mạng, nên cho thấy phần cải thiện đến từ bộ
+lọc học được và cạnh tranh mềm. Baseline dùng cùng tập test, cùng cách ghép cặp
+và cùng ngưỡng chọn trên val như hai mạng. Hai lựa chọn của nhóm là bộ lọc
+$35\times35$ ($\pm3\sigma$) và mask toàn 1 (không ảnh ROI Tongji nào có viền
+tối); tham số Gabor giữ nguyên giá trị tinh chỉnh cho ảnh tiếp xúc PolyU, một
+bất lợi đã biết. EER $0{,}0731\%$ của Fusion Code trên Tongji trong Bảng~I của
+hai bài~\cite{yang2023co3net,yang2023ccnet} ứng với bản
+2006~\cite{kong2006fusion} và giao thức khác, nên chỉ để tham khảo.
 
 % ----------------------------------------------------------
 \subsection{Môi trường chạy và random seed}
@@ -311,8 +281,8 @@ Nhóm dùng Python~3.10 (\code{3.10.22}), \code{PyTorch 2.6.0+cu124},
 Về phần cứng, 5 thành viên có GPU laptop 4--8~GB VRAM để phát triển và chạy
 thử (M4: RTX~4060 8~GB; M3: RTX~3060 6~GB; M1: RTX~3050~Ti 4~GB; M5 và M6:
 RTX~3050 4~GB), còn M2 sử dụng trực tiếp Kaggle Tesla~T4 (16~GB). Do
-\code{batch_size=1024} cần khoảng 11,2~GB VRAM, toàn bộ các lần huấn luyện
-chính chạy trên Kaggle \textbf{RTX~PRO~6000 Blackwell (96~GB)} của M1, với
+\code{batch_size=1024} cần khoảng 11,2~GB VRAM, các lần huấn luyện chính của
+đồ án sẽ chạy trên Kaggle \textbf{RTX~PRO~6000 Blackwell (96~GB)} của M1, với
 Kaggle Tesla~T4 (16~GB) và Colab (T4 15~GB) làm phương án dự phòng.
 
 Để bảo đảm tái lập (mã gốc không đặt seed), mọi lần chạy gọi
@@ -346,9 +316,15 @@ Cần tự trích xuất ROI $128\times128$ (F-18); làm thêm phân tích F-19.
 Chọn ngưỡng và checkpoint trên \textbf{val} &
 Mã gốc chọn \code{best_net} theo train accuracy và tối ưu EER trên test. &
 Tránh rò rỉ dữ liệu test; kết quả khách quan hơn. \\
-\textbf{PyTorch 2.6 + CUDA 12.4}, cố định seed, chỉnh \code{batch_size} theo VRAM &
-PyTorch~1.10 không hỗ trợ RTX~40-series/Colab; mã gốc không đặt seed và \code{batch_size=1024} vượt 8~GB VRAM. &
-Sai khác số học rất nhỏ; giảm batch size có thể đổi nhẹ số cặp âm SupCon. \\
+\textbf{PyTorch 2.6 + CUDA 12.4}, cố định seed &
+PyTorch~1.10 không hỗ trợ RTX~40-series/Colab; mã gốc không đặt seed. &
+Sai khác số học rất nhỏ; kết quả lặp lại được. \\
+\textbf{Số epoch} khi chạy mã gốc CO3Net: 300 thay vì 3000 (S2-02) &
+Một phiên Kaggle tối đa 12 giờ, trong khi 3000 epoch cần khoảng 70 giờ (83~s/epoch). &
+EER $0{,}0307\%$, chưa hội tụ; F-09 huấn luyện đủ epoch trên RTX~PRO~6000 hoặc so ở cùng số epoch. \\
+Giữ \code{batch_size=1024}; chỉ giảm trên GPU nhỏ &
+Cần khoảng 11,2~GB VRAM, vượt GPU laptop 4--8~GB. &
+Giảm batch làm thay đổi số cặp âm của SupCon; ghi rõ nếu xảy ra. \\
 \bottomrule
 \end{tabularx}
 \end{table}

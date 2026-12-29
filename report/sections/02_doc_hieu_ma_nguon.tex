@@ -37,48 +37,40 @@ mạng.
 \textbf{\#} & \textbf{Thành phần} & \textbf{Bài báo (CO3Net / CCNet)} & \textbf{Mã gốc} & \textbf{Kết luận} \\
 \midrule
 1 & Đọc dữ liệu, ROI & IV-A / IV-A & \code{dataset.py::}\allowbreak\code{MyDataset} &
-K: phiên 1 để huấn luyện và làm gallery, phiên 2 làm probe, nhãn là lòng bàn
-tay. BN: kích thước ROI $128\times128$ và chuẩn hoá z-score trên các điểm ảnh
-khác 0. \\
-2 & Tăng cường dữ liệu, hai ảnh thật & I, III-C / -- & \code{dataset.py} &
-Kh: mỗi ảnh huấn luyện qua đúng một trong bốn phép ngẫu nhiên, trong đó có cắt
-và xoay $\pm10^\circ$, dù CO3Net cho rằng cắt và xoay làm hỏng kết cấu. Ảnh thứ
-hai là một ảnh khác cùng nhãn. BN: CCNet không mô tả. \\
-3 & Gabor học được & (1) / (1) & \code{GaborConv2d} &
-Kh: $\theta,\psi$ cố định, chỉ học $\sigma,\gamma,f$; kernel được trừ trung bình
-(BN); CCNet dùng stride 2 cố định (mục~\ref{sec:ccnet-code}). \\
-4 & Khối cạnh tranh & (8) / (2)--(3) & \code{CompetitiveBlock}; \code{CompetitiveBlock_}\allowbreak\code{Mul_Ord_Comp} &
-K: đúng công thức. CO3Net: $\beta$ trong (8) không có tác dụng. CCNet:
-$w_c=0{,}8$, $w_s=(1-w_c)/2=0{,}1$. \\
-5 & Coordinate attention (CO3Net) & (2)--(7) & \code{CoordAtt} &
-Kh: dùng h-swish thay ReLU; không nén kênh (\code{reduction=1}). \\
-6 & SE (CCNet) & -- / III-C & \code{SELayer} &
-Đặt sau phép cạnh tranh, trước conv--pool, ở cả hai bậc; không nén kênh
-(\code{reduction=1}). \\
-7 & Ghép đặc trưng, FC & III-A / III-A & lớp \code{fc}, \code{fc1} &
-BN: kích thước ghép 17\,328 (CO3Net) và 13\,152 (CCNet), sau đó
-$\rightarrow4096\rightarrow2048$; Dropout $0{,}5$ trước lớp phân loại. \\
-8 & Hàm mất mát phân loại & III-C / III-D & \code{ArcMarginProduct} &
+K: phiên 1 huấn luyện và làm gallery, phiên 2 làm probe; nhãn là lòng bàn tay.
+BN: ROI $128\times128$, z-score trên điểm ảnh khác 0. \\
+2 & Tăng cường dữ liệu, hai ảnh thật & I, III-C / -- & \code{dataset.py::}\allowbreak\code{MyDataset} &
+Kh: có cắt và xoay $\pm10^\circ$ dù CO3Net cho rằng chúng làm hỏng kết cấu;
+ảnh thứ hai là ảnh khác cùng nhãn. BN với CCNet. \\
+3 & Gabor học được & (1) / (1) & \code{compnet.py}, \code{ccnet.py::}\allowbreak\code{GaborConv2d} &
+Kh: $\theta,\psi$ cố định, chỉ học $\sigma,\gamma,f$. BN: kernel zero-DC;
+CCNet dùng stride cố định 2. \\
+4 & Khối cạnh tranh & (8) / (2)--(3) & \code{compnet.py::}\allowbreak\code{CompetitiveBlock}; \code{ccnet.py::}\allowbreak\code{CompetitiveBlock_}\allowbreak\code{Mul_Ord_Comp} &
+K. CO3Net: $\beta$ không có tác dụng. CCNet: $w_c=0{,}8$, $w_s=0{,}1$. \\
+5 & Coordinate attention (CO3Net) & (2)--(7) & \code{compnet.py::}\allowbreak\code{CoordAtt} &
+Kh: h-swish thay ReLU. BN: \code{reduction=1}. \\
+6 & SE (CCNet) & -- / III-C & \code{ccnet.py::}\allowbreak\code{SELayer} &
+K: sau cạnh tranh, trước conv--pool, ở cả hai bậc. BN: \code{reduction=1}. \\
+7 & Ghép đặc trưng, FC & III-A / III-A & \code{compnet.py::co3net}, \code{ccnet.py::ccnet} (\code{fc}, \code{fc1}) &
+BN: 17\,328 (CO3Net) / 13\,152 (CCNet) $\rightarrow4096\rightarrow2048$;
+Dropout $0{,}5$ trước lớp phân loại. \\
+8 & Hàm mất mát phân loại & III-C / III-D & \code{compnet.py}, \code{ccnet.py::}\allowbreak\code{ArcMarginProduct} &
 Kh: biên ArcFace $s=30$, $m=0{,}5$ thay cho cross-entropy thường. \\
 9 & Hàm mất mát tương phản & (11) / III-D & \code{loss.py::}\allowbreak\code{SupConLoss} &
-BN: $\tau=0{,}07$; tính trên đầu ra của cả hai lớp FC ghép lại (6\,144 chiều),
-không phải embedding dùng để so khớp. \\
-10 & Trọng số hàm mất mát & III-C, IV-D / III-D & \code{train.py} &
-Kh: $0{,}8:0{,}2$, trái với mục III-C của CO3Net, khớp mục IV-D. \\
+BN: $\tau=0{,}07$; tính trên hai lớp FC ghép (6\,144 chiều), không phải
+embedding dùng để so khớp. \\
+10 & Trọng số hàm mất mát & III-C, IV-D / III-D & \code{train.py::fit} &
+Kh: $0{,}8:0{,}2$, trái mục III-C, khớp mục IV-D của CO3Net. \\
 11 & Vòng huấn luyện & IV-B / IV-A & \code{train.py::fit} &
 Kh: Adam $10^{-3}$, StepLR(500; 0,8), batch 1024, 3000 epoch (CCNet ghi
-$0{,}01$ và 512). BN: không đặt seed; checkpoint ``tốt nhất'' chọn theo độ
-chính xác trên tập train. \\
+$0{,}01$ và 512). BN: không seed; checkpoint chọn theo train accuracy. \\
 12 & Khoảng cách so khớp & (12) / -- & \code{train.py::test} &
-K với CO3Net: $\arccos(\cos)/\pi$ trên embedding 2048 chiều. BN: CCNet không
-ghi công thức. \\
+K (CO3Net): $\arccos(\cos)/\pi$ trên embedding 2048 chiều. BN với CCNet. \\
 13 & Tính EER & IV-C / IV-B & \code{getEER.py} &
-BN: hai bài chỉ định nghĩa EER; cách nội suy của mã cho cùng kết quả với hàm
-\code{metrics.eer} của nhóm. \\
+BN: cách nội suy; cho cùng kết quả với \code{metrics.eer} của nhóm. \\
 14 & Cặp genuine / impostor & IV-A / IV-A & \code{train.py::test} &
-K: số cặp khớp bài báo (Tongji: 60\,000 genuine, 35\,940\,000 impostor).
-\code{test()} in hai EER; giá trị để so với bài báo là của khối thứ nhất (ảnh
-test $\times$ ảnh train), không phải ``Real EER'' (mục~\ref{sec:matching-code}). \\
+K: 60\,000 genuine, 35\,940\,000 impostor trên Tongji. Dùng EER của khối thứ
+nhất, không phải ``Real EER'' (mục~\ref{sec:matching-code}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -90,89 +82,36 @@ test $\times$ ảnh train), không phải ``Real EER'' (mục~\ref{sec:matching-
 \subsubsection{Mô hình: khối cạnh tranh, coordinate attention, FC}
 \Writer{M3 Gia Bảo}{M5 Đạt}
 
-\cothree{}~\cite{yang2023co3net} gồm ba nhánh song song có cùng cấu trúc, chỉ khác
-kích thước kernel Gabor (35, 17, 7) và số hướng $N$ (9, 36, 9). Toàn bộ mô hình nằm
-trong \code{models/compnet.py}; tên file, và cả phần mô tả lớp, còn giữ từ CompNet
-(ghi chú~(g)). Mỗi nhánh (\code{CompetitiveBlock}, dòng 150--208) xử lý theo đúng
-thứ tự của Fig.~1 trong bài báo: Gabor~1 $\rightarrow$ coordinate attention
-$\rightarrow$ Gabor~2 $\rightarrow$ coordinate attention $\rightarrow$ cạnh tranh
-$\rightarrow$ tích chập và pooling.
-
+\cothree{}~\cite{yang2023co3net} gồm ba nhánh giống nhau, chỉ khác kernel Gabor (35,
+17, 7) và số hướng $N$ (9, 36, 9), cài đặt trong \code{models/compnet.py} (tên file và
+mô tả lớp còn giữ từ CompNet, ghi chú~(g)). Mỗi nhánh (\code{CompetitiveBlock}, dòng
+150--208) theo đúng Fig.~1: Gabor~1 $\rightarrow$ coordinate attention $\rightarrow$
+Gabor~2 $\rightarrow$ coordinate attention $\rightarrow$ cạnh tranh $\rightarrow$ tích
+chập và pooling.
 \begin{itemize}
-  \item \textbf{Khối cạnh tranh (dòng 199--201).} Mỗi kênh của lớp Gabor ứng với một
-  hướng, nên softmax theo chiều kênh so sánh các hướng với nhau tại từng vị trí:
-  \[
-    y_k = \frac{e^{\alpha(x_k-\beta)}}{\sum_{j=1}^{N} e^{\alpha(x_j-\beta)}} .
-  \]
-  Đây là bản ``mềm'' của phép chọn hướng thắng trong CompCode: đầu ra giữ trọng số
-  của mọi hướng và lấy được đạo hàm. Mã khớp với Eq.~(8) của bài báo. Phép cạnh tranh
-  chỉ áp dụng \emph{một lần}, sau lớp Gabor thứ hai, còn CCNet áp dụng cho cả hai bậc.
-  \item \textbf{Hệ số $\beta$ không có tác dụng (ghi chú~(k)).} Bài báo coi $\alpha$ và
-  $\beta$ là hai hệ số học được, nhưng $\beta$ trừ cùng một giá trị ở mọi kênh nên thừa
-  số $e^{-\alpha\beta}$ bị triệt tiêu giữa tử và mẫu. Kiểm tra bằng số: đổi $\beta$ từ 0
-  sang 5 làm đầu ra thay đổi dưới $10^{-6}$. Đây là tính chất của chính Eq.~(8), không
-  phải lỗi lập trình. Chỉ $\alpha$ có ý nghĩa: $\alpha$ càng lớn, phép cạnh tranh càng
-  gần với việc chọn đúng một hướng.
-  \item \textbf{Coordinate attention (\code{CoordAtt}, dòng 113--148).} Đặc trưng được
-  lấy trung bình riêng theo chiều ngang và chiều dọc, qua một lớp tích chập
-  $1\times1$ dùng chung, rồi tách thành hai bản đồ trọng số nhân trở lại vào đầu vào
-  (Eq.~(2)--(7)). Nhờ đó mạng biết \emph{vị trí} nào quan trọng, điều mà chú ý theo
-  kênh thông thường bỏ qua. Mã khác bài báo ở hàm kích hoạt: bài báo ghi ReLU, mã dùng
-  h-swish (ghi chú~(l)), giống mã gốc của khối này~\cite{hou2021coordinate}. Mã cũng đặt
-  \code{reduction=1}, tức không nén kênh, trong khi mã gốc của khối đặt mặc định là 32;
-  bài báo không nhắc tới điểm này.
-  \item \textbf{Ghép nhánh và hai lớp FC (dòng 289--302).} Ba nhánh được duỗi phẳng và
-  ghép thành $4\,332+8\,664+4\,332=17\,328$ giá trị, rồi qua \code{fc} (4\,096) và
-  \code{fc1} (2\,048). Bài báo không nêu các kích thước này.
-  \item \textbf{Vector dùng để huấn luyện khác vector dùng để so khớp (ghi chú~(f)).}
-  Hàm mất mát tương phản nhận đầu ra của \emph{cả hai} lớp FC ghép lại (6\,144 chiều,
-  chuẩn hoá $L_2$ chung một lần), còn khi so khớp \code{getFeatureCode} chỉ trả về 2\,048
-  chiều của \code{fc1}. Vì vậy hàm mất mát không tối ưu trực tiếp khoảng cách dùng lúc
-  kiểm tra. Bài báo không nói đặc trưng được lấy từ lớp nào.
+  \item \textbf{Khối cạnh tranh (dòng 199--201)} khớp Eq.~(8): softmax theo kênh hướng,
+  bản ``mềm'' và khả vi của phép chọn hướng thắng trong CompCode, áp dụng một lần sau
+  Gabor~2 (CCNet áp dụng cho cả hai bậc). Hệ số $\beta$ không có tác dụng (ghi
+  chú~(k)): nó trừ cùng một giá trị ở mọi kênh nên triệt tiêu trong softmax; đổi $\beta$
+  từ 0 sang 5 làm đầu ra thay đổi dưới $10^{-6}$. Chỉ $\alpha$ điều khiển độ ``cứng''
+  của phép cạnh tranh.
+  \item \textbf{Coordinate attention (\code{CoordAtt}, dòng 113--148)} lấy trung bình
+  riêng theo hàng và theo cột để mạng biết \emph{vị trí} nào quan trọng
+  (Eq.~(2)--(7)). Mã dùng h-swish thay cho ReLU của bài báo (ghi chú~(l)), giống mã
+  gốc của khối này~\cite{hou2021coordinate}, và đặt \code{reduction=1} (không nén
+  kênh; mặc định của khối gốc là 32).
+  \item \textbf{FC và vector đặc trưng (dòng 289--302, ghi chú~(f)).} Ba nhánh ghép
+  thành $17\,328$ giá trị rồi qua \code{fc} (4\,096) và \code{fc1} (2\,048). Hàm mất mát
+  tương phản dùng đầu ra của cả hai lớp FC ghép lại (6\,144 chiều), còn
+  \code{getFeatureCode} chỉ trả 2\,048 chiều của \code{fc1}, nên hàm mất mát không tối
+  ưu trực tiếp khoảng cách dùng khi so khớp. Mô hình có 80,65 triệu tham số học được
+  (79,42 triệu nếu bỏ lớp phân loại 600 lớp); riêng \code{fc} chiếm 88\%, ba nhánh chỉ
+  có 54\,192. Bảng tham số chi tiết ở \code{docs/code_paper_mapping.md}.
+  \item \textbf{Tăng cường dữ liệu (ghi chú~(e)).} Bài báo cho rằng cắt và xoay ảnh làm
+  hỏng kết cấu và thông tin hướng (mục~I, III-C), nhưng mã dùng cả hai ở mức nhẹ (giữ
+  80--100\% diện tích, xoay $\pm10^\circ$). Nhóm theo mã để F-09 cùng điều kiện với mã
+  gốc; bỏ hai phép này là một ablation tuỳ chọn.
 \end{itemize}
-
-\begin{table}[H]
-\centering
-\caption[Tensor và số tham số của CO3Net]{Kích thước tensor (đầu vào $1\times128\times128$, $N\in\{9,36,9\}$ và $M\in\{12,24,12\}$ cho \code{cb1}/\code{cb2}/\code{cb3}) và số tham số học được của \cothree{} trên Tongji (600 lớp). Số tham số là tổng của ba nhánh.}
-\label{tab:co3net-arch}
-\footnotesize
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.44\linewidth}
-                             >{\raggedright\arraybackslash}p{0.25\linewidth}
-                             >{\raggedleft\arraybackslash}X}
-\toprule
-\textbf{Khối / Lớp} & \textbf{Kích thước đầu ra} & \textbf{Tham số học được} \\
-\midrule
-Gabor 1 (stride 3) $\rightarrow$ \code{CoordAtt} & $(B, N, 43, 43)$ & 4\,653 (9 Gabor + 4\,644) \\
-Gabor 2 (stride 1) $\rightarrow$ \code{CoordAtt} & $(B, N, 43, 43)$ & 4\,653 (9 Gabor + 4\,644) \\
-Cạnh tranh ($\alpha$, $\beta$) & $(B, N, 43, 43)$ & 6 \\
-Conv $5\times5$ $\rightarrow$ MaxPool $2\times2$ & $(B, 32, 19, 19)$ & 43\,296 \\
-Conv $1\times1$ & $(B, M, 19, 19)$ & 1\,584 \\
-\midrule
-Ghép 3 nhánh & $(B, 17\,328)$ & --- \\
-Lớp FC 1 (\code{fc}) & $(B, 4\,096)$ & 70\,979\,584 \\
-Lớp FC 2 (\code{fc1}, \code{getFeatureCode}) & $(B, 2\,048)$ & 8\,390\,656 \\
-Đầu phân loại (\code{drop} $\rightarrow$ \code{arclayer}) & $(B, 600)$ & 1\,228\,800 \\
-\midrule
-\textbf{Tổng (không có / có \code{arclayer})} & & \textbf{79\,424\,432 / 80\,653\,232} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Bảng~\ref{tab:co3net-arch} cho thấy riêng lớp FC đầu tiên chiếm khoảng 88\% số tham số,
-còn ba nhánh trích đặc trưng chỉ có 54\,192 tham số. Bài báo không công bố số tham số,
-nên F-03 sẽ đối chiếu với số đếm từ mã gốc này.
-
-\textbf{Mâu thuẫn về tăng cường dữ liệu (ghi chú~(e)).} Bài báo cho rằng cắt ảnh làm
-hỏng kết cấu và xoay ảnh làm sai thông tin hướng (mục~I, III-C), nhưng mã công bố dùng cả
-hai ở mức nhẹ: cắt giữ lại 80--100\% diện tích và xoay tối đa $\pm10^\circ$. Bài báo không
-nhắc tới điều này, nên không rõ EER đã công bố ứng với cấu hình nào. Nhóm quyết định
-\emph{theo mã} để F-09 được huấn luyện trong cùng điều kiện với mã gốc; chạy không cắt,
-không xoay là một ablation tuỳ chọn sau F-09.
-
-\textbf{Chạy mã gốc (S2-02).} Trên Tongji với giao thức gốc, batch 1024 và 300~epoch (mặc
-định của mã là 3\,000), \cothree{} đạt EER $0{,}0307\%$ và rank-1 $99{,}967\%$, so với
-EER $0{,}0050\%$ trong bài báo. Lý do dễ thấy nhất là số epoch ít hơn 10 lần, nhưng nhóm
-chưa kiểm chứng điều này. Chi tiết nằm ở \code{docs/run_reports/original_co3net.md}.
 
 \subsubsection{Hàm mất mát và vòng huấn luyện}
 \Writer{M4 Duy Bảo}{M5 Đạt}
@@ -207,105 +146,59 @@ huấn luyện (số dòng chi tiết ghi trong bảng đối chiếu, mục~8--
 \subsubsection{Mô hình: cạnh tranh toàn diện, SE, đặc trưng bậc 2}
 \Writer{M5 Đạt}{M3 Gia Bảo}
 
-Mô hình CCNet gồm ba nhánh song song (\code{CompetitiveBlock_Mul_Ord_Comp}) để trích xuất đặc trưng kết cấu đa tỉ lệ bằng các lớp \code{GaborConv2d} học được~\cite{fei2019featureem,yang2023ccnet}. Khác với \cothree{} chỉ đưa đáp ứng bậc~2 vào khối cạnh tranh, mỗi nhánh của CCNet áp dụng cơ chế cạnh tranh toàn diện và khối chú ý kênh độc lập cho cả hai bậc đặc trưng:
-
+CCNet~\cite{yang2023ccnet} cũng gồm ba nhánh (\code{CompetitiveBlock_Mul_Ord_Comp} trong
+\code{models/ccnet.py}) với lớp \code{GaborConv2d} học được~\cite{fei2019featureem},
+nhưng khác \cothree{} ở ba điểm:
 \begin{itemize}
-  \item \textbf{Đặc trưng bậc~1 và bậc~2:} Trên đầu vào ROI $128\times128$, lớp \code{gabor_conv2d} (bậc~1) tạo bản đồ $N\times64\times64$. Lớp \code{gabor_conv2d2} (bậc~2) nhận đầu của \code{gabor_conv2d} và giảm kích thước còn $N\times32\times32$ (mục~\ref{sec:ccnet-code}, phần lớp Gabor). Đặc trưng bậc~1 và bậc~2 đi qua các khối cạnh tranh toàn diện riêng.
-  \item \textbf{Cạnh tranh toàn diện:} Các phương pháp trước chỉ chọn kênh thắng cuộc nên bỏ qua tương quan giữa các kênh còn lại và thông tin vị trí không gian~\cite{yang2023ccnet}. Khối cạnh tranh của CCNet giữ lại cả hai thông tin qua ba phép Softmax theo chiều kênh ($c$, hướng) và hai chiều không gian ($x, y$):
-  \begin{align*}
-    \mathbf{F_c} &= \text{Softmax}_c(\mathbf{F_{in}}), &
-    \mathbf{F_x} &= \text{Softmax}_x(\mathbf{F_{in}}), &
-    \mathbf{F_y} &= \text{Softmax}_y(\mathbf{F_{in}}),
-  \end{align*}
-  \[
-    \mathbf{F_{out}} = \omega_c \mathbf{F_c} + \omega_s (\mathbf{F_x} + \mathbf{F_y}),
-  \]
-  với $\mathbf{F_{in}}, \mathbf{F_c}, \mathbf{F_x}, \mathbf{F_y}, \mathbf{F_{out}} \in \mathbb{R}^{b \times c \times w \times h}$, $b, c, w, h$ lần lượt là kích thước batch, số kênh, chiều rộng và chiều cao. Trong mã nguồn, \code{weight_chan} $\omega_c = 0{,}8$ và \code{weight_spa} $\omega_s = (1 - \omega_c)/2 = 0{,}1$.
-  \item \textbf{Khối Squeeze-and-Excitation và rút gọn không gian:} Sau cạnh tranh, mỗi bậc đi qua một lớp \code{SELayer} riêng trước khi qua tích chập và \code{MaxPool2d}. Khác với thiết kế SE chuẩn, mã nguồn đặt \code{reduction=1} để không nén kênh. \code{SELayer} nén không gian bằng \code{AdaptiveAvgPool2d(1)} thành vector $\mathbf{F_{squeeze}} \in \mathbb{R}^{b \times c}$, đưa qua hai lớp tuyến tính kẹp giữa bởi ReLU và Sigmoid để sinh trọng số $\mathbf{F_{excitation}} \in \mathbb{R}^{b \times c}$, rồi nhân trực tiếp vào đầu ra cạnh tranh $\mathbf{F_{out}}$ nhằm nhấn mạnh các kênh có ích. Sau \code{maxpool}, đặc trưng bậc~1 và bậc~2 được duỗi phẳng và nối lại thành $4\,384$ chiều cho mỗi nhánh.
+  \item \textbf{Đặc trưng bậc 1 và bậc 2.} \code{gabor_conv2d} tạo bản đồ
+  $N\times64\times64$; \code{gabor_conv2d2} nhận đầu ra đó và tạo $N\times32\times32$
+  (mục~\ref{sec:gabor-code}). Mỗi bậc có khối cạnh tranh và khối SE riêng.
+  \item \textbf{Cạnh tranh toàn diện} (Eq.~(2)--(3)):
+  $F_{out}=\omega_c F_c+\omega_s(F_x+F_y)$, với $F_c$, $F_x$, $F_y$ là softmax theo kênh
+  và theo hai trục không gian, để giữ cả thứ hạng các hướng lẫn thông tin vị trí. Trong
+  mã, \code{weight_chan} $\omega_c=0{,}8$ và \code{weight_spa}
+  $\omega_s=(1-\omega_c)/2=0{,}1$ (\code{ccnet.py} dòng 161--162).
+  \item \textbf{Squeeze-and-Excitation} (\code{SELayer}, dòng 96--111) đặt sau phép cạnh
+  tranh, trước tích chập và \code{MaxPool2d}: trung bình toàn cục rồi hai lớp tuyến
+  tính (ReLU, Sigmoid) sinh trọng số cho từng kênh. Mã đặt \code{reduction=1}, tức
+  không nén kênh như SE chuẩn.
 \end{itemize}
-
-Ba nhánh được ghép thành vector $13\,152$ chiều và đi qua hai lớp kết nối đầy đủ: \code{fc} và \code{fc1}. Tương tự \cothree{} (mục~\ref{sec:co3net-code}), vector đặc trưng tương phản \code{fe} được tạo bằng cách ghép đầu ra của cả \code{fc} và \code{fc1} rồi chuẩn hóa $L_2$ cho \code{SupConLoss}, trong khi nhánh phân loại áp dụng \code{Dropout(0.5)} lên \code{fc1} trước \code{arclayer_} (\code{ArcMarginProduct}, chi tiết hàm mất mát xem mục~2.2.2). Khi suy luận để so khớp (\code{getFeatureCode}), mô hình bỏ qua \code{fe}, \code{Dropout} và \code{arclayer_}, chỉ trả về \code{fc1} chuẩn hóa $L_2$. Bảng~\ref{tab:ccnet-arch} tóm tắt kích thước tensor và số tham số khi áp dụng trên dữ liệu Tongji, 600 lớp.
-
-\begin{table}[H]
-\centering
-\caption[Tensor và số tham số của CCNet]{Kích thước tensor (đầu vào $1\times128\times128$, $N\in\{9,36,9\}$ cho \code{cb1}/\code{cb2}/\code{cb3}) và số tham số học được của CCNet trên Tongji (600 lớp). Số tham số là tổng của ba nhánh.}
-\label{tab:ccnet-arch}
-\footnotesize
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.44\linewidth}
-                             >{\raggedright\arraybackslash}p{0.25\linewidth}
-                             >{\raggedleft\arraybackslash}X}
-\toprule
-\textbf{Khối / Lớp} & \textbf{Kích thước đầu ra} & \textbf{Tham số học được} \\
-\midrule
-Bậc 1: Gabor 1 $\rightarrow$ Cạnh tranh $\rightarrow$ \code{se1} & $(B, N, 64, 64)$ & 2\,925 (9 Gabor + 2\,916 \code{se1}) \\
-Bậc 1: Conv $5\times5$ $\rightarrow$ MaxPool $2\times2$ & $(B, 16, 15, 15)$ $\rightarrow$ $3\,600$ & 21\,648 \\
-\midrule
-Bậc 2: Gabor 2 $\rightarrow$ Cạnh tranh $\rightarrow$ \code{se2} & $(B, N, 32, 32)$ & 2\,925 (9 Gabor + 2\,916 \code{se2}) \\
-Bậc 2: Conv $5\times5$ $\rightarrow$ MaxPool $2\times2$ & $(B, 16, 7, 7)$ $\rightarrow$ $784$ & 21\,648 \\
-\midrule
-Ghép 2 bậc (mỗi nhánh) $\rightarrow$ Ghép 3 nhánh & $(B, 4\,384) \rightarrow (B, 13\,152)$ & --- \\
-Lớp FC 1 (\code{fc}) & $(B, 4\,096)$ & 53\,874\,688 \\
-Lớp FC 2 (\code{fc1}, \code{getFeatureCode}) & $(B, 2\,048)$ & 8\,390\,656 \\
-Đầu tương phản (\code{fe = cat(fc, fc1)}) & $(B, 6\,144)$ & --- \\
-Đầu phân loại (\code{drop} $\rightarrow$ \code{arclayer_}) & $(B, 600)$ & 1\,228\,800 \\
-\midrule
-\textbf{Tổng (không có / có \code{arclayer_})} & & \textbf{62\,314\,490 / 63\,543\,290} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Mỗi nhánh cho $3\,600+784=4\,384$ giá trị; ba nhánh ghép thành $13\,152$ rồi qua
+\code{fc} và \code{fc1}. Như \cothree{}, \code{SupConLoss} dùng vector ghép \code{fe}
+(6\,144 chiều), còn \code{getFeatureCode} chỉ trả \code{fc1} chuẩn hoá $L_2$. Mô hình có
+63,54 triệu tham số học được (62,31 triệu nếu bỏ lớp phân loại); chi tiết ở mục ``Row 7
+in detail'' của \code{docs/code_paper_mapping.md}.
 
 \subsubsection{Lớp Gabor học được}
 \label{sec:gabor-code}
 \Writer{M6 Phúc}{M3 Gia Bảo}
 
-Hai kho mã gốc dùng chung một lớp \code{GaborConv2d} giống hệt nhau
-(CO3Net: \code{models/compnet.py}, dòng 10--95; CCNet:
-\code{models/ccnet.py}, dòng 9--94). Lớp này cài đặt Eq.~(1) của
-\cite{yang2023co3net,yang2023ccnet}: đối chiếu với bản PDF, công thức trong mã
-trùng với Eq.~(1) của cả hai bài. Bộ kernel được sinh lại từ các tham số ở
-mỗi lần forward để gradient truyền được tới các tham số đó. Đọc mã và kiểm
-tra bằng số cho thấy hai điểm khác hoặc không được nêu trong bài báo (hai mục
-đầu) và hai đặc điểm cần lưu ý khi cài đặt lại (hai mục sau):
+Hai kho mã dùng chung một lớp \code{GaborConv2d} (CO3Net: \code{models/compnet.py},
+dòng 10--95; CCNet: \code{models/ccnet.py}, dòng 9--94), cài đặt đúng Eq.~(1) của hai
+bài~\cite{yang2023co3net,yang2023ccnet}; kernel được sinh lại ở mỗi lần forward để
+gradient truyền tới các tham số. Bốn điểm bài báo không nêu hoặc nêu khác:
 \begin{itemize}
-  \item \textbf{Mỗi lớp chỉ học ba số vô hướng.} Trong mã,
-  \code{requires_grad=False} được đặt cho hướng $\theta_k = k\pi/N$ và
-  pha $\psi=0$ (CCNet dòng 47 và 51), nên hai tham số này không bao giờ thay
-  đổi. Trong khi đó, CO3Net liệt kê cả $\psi,\gamma,\sigma,u,\theta$ là tham số
-  được học, còn CCNet chỉ nói chung là tối ưu các siêu tham số của bộ lọc. Chỉ có
-  $\sigma$, $\gamma$ và tần số $f$ được học, và cả ba dùng chung cho mọi
-  hướng của lớp. Khi chạy \code{backward()}, gradient của $\theta,\psi$ là
-  \code{None}. Nhóm cho rằng đây là chủ ý: các hướng cố định và cách đều giữ
-  cho mỗi kênh gắn với một hướng, nhờ đó softmax theo kênh vẫn là phép cạnh
-  tranh giữa các hướng.
-  \item \textbf{Kernel zero-DC.} Mỗi bộ lọc bị trừ đi giá trị trung bình của
-  nó (dòng 83), bước mà bài báo không nhắc tới. Đây chính là phép hiệu chỉnh
-  zero-DC của PalmCode và Fusion Code~\cite{zhang2003online}. Nhờ đó đáp ứng
-  không phụ thuộc độ sáng cục bộ, điều quan trọng với ảnh chụp không tiếp
-  xúc.
-  \item \textbf{Dạng công thức của kernel.} Mã tính
-  $-\exp\!\big(-\tfrac{(\gamma x_\theta)^2+y_\theta^2}{16\sigma^2}\big)
-  \cos(2\pi f x_\theta+\psi)$. Đây đúng là Eq.~(1) của hai bài, vì
-  $2(2\sqrt{2}\sigma)^2=16\sigma^2$, nhưng khác dạng Gabor thông thường:
-  $\gamma$ nhân vào $x_\theta$ thay vì $y_\theta$, phương sai mang thêm hệ
-  số 8, và có dấu trừ phía trước. Dấu trừ khiến đường chỉ tay tối cho đáp ứng dương, nên phép cạnh
-  tranh chọn ra hướng của đường tối nhất. Lúc khởi tạo ($\sigma=9.2r$,
-  $f=0.057/r$, $\gamma=2$, $r\in\{1;0.5;0.25\}$), độ lệch chuẩn của đường bao theo
-  $y_\theta$ là $2\sqrt{2}\sigma\approx 26/13/6.5$ pixel, lớn hơn nửa cửa sổ kernel
-  ($17/8/3$ pixel). Vì vậy, dọc theo đường chỉ tay, bộ lọc ban đầu gần như bị cắt
-  bởi cửa sổ chứ không tắt dần.
-  \item \textbf{Đặc trưng bậc 2 trong CCNet.} Lớp Gabor thứ hai nhận $N$
-  kênh vào nhưng dùng cùng một bộ lọc 2-D cho mọi kênh (dòng 65--66). Vì
-  vậy nó tương đương với việc lọc Gabor trên tổng các kênh của đáp ứng
-  bậc 1. Cả hai lớp Gabor của CCNet dùng stride cố định bằng 2 (dòng 141--144),
-  đúng với Fig.~1 của bài báo; đối số \code{stride=3} truyền vào mỗi khối
-  không có tác dụng. Chính
-  stride 2 tạo ra các bản đồ $64\times64$ và $32\times32$, ghép lại thành
-  13\,152 giá trị, đúng bằng kích thước đầu vào của lớp FC. Nếu dùng
-  stride 3 thì chỉ còn 5\,232 giá trị và lớp FC sẽ lỗi.
+  \item \textbf{Mỗi lớp chỉ học ba số vô hướng.} $\theta_k=k\pi/N$ và $\psi=0$ đặt
+  \code{requires_grad=False} (CCNet dòng 47 và 51), dù CO3Net liệt kê cả $\psi,\theta$
+  là tham số học. Chỉ $\sigma$, $\gamma$, $f$ được học và dùng chung cho mọi hướng.
+  Nhóm cho rằng đây là chủ ý: hướng cố định giữ cho mỗi kênh gắn với một hướng, nên
+  softmax theo kênh vẫn là cạnh tranh giữa các hướng.
+  \item \textbf{Kernel zero-DC.} Mỗi bộ lọc bị trừ giá trị trung bình (dòng 83), như
+  PalmCode và Fusion Code~\cite{zhang2003online}, để đáp ứng không phụ thuộc độ sáng
+  cục bộ.
+  \item \textbf{Dạng kernel.} Mã tính
+  $-\exp\!\big(-\tfrac{(\gamma x_\theta)^2+y_\theta^2}{16\sigma^2}\big)\cos(2\pi f x_\theta+\psi)$:
+  $\gamma$ nhân vào $x_\theta$, phương sai có hệ số 8 và có dấu trừ, nên đường chỉ tay
+  tối cho đáp ứng dương. Lúc khởi tạo, đường bao theo $y_\theta$ ($\approx26/13/6{,}5$
+  pixel) rộng hơn nửa cửa sổ kernel ($17/8/3$ pixel), nên bộ lọc bị cửa sổ cắt chứ
+  không tắt dần.
+  \item \textbf{Stride của CCNet.} Lớp Gabor thứ hai dùng cùng một bộ lọc cho mọi kênh
+  (dòng 65--66); cả hai lớp dùng stride cố định bằng 2 (dòng 141--144), nên đối số
+  \code{stride=3} không có tác dụng. Với stride 3, đầu vào lớp FC chỉ còn 5\,232 thay vì
+  13\,152 giá trị và mạng sẽ lỗi.
 \end{itemize}
-Lớp \code{gabor.py} của nhóm sẽ mặc định tái hiện đúng hành vi của mã gốc,
-đồng thời cho phép bật chế độ học $\theta,\psi$ như một tuỳ chọn để đo khoảng
-cách giữa bài báo và mã trong thí nghiệm ablation.
+Lớp \code{gabor.py} của nhóm mặc định theo mã gốc, với tuỳ chọn học $\theta,\psi$ để
+làm ablation.
 
 % ----------------------------------------------------------
 \subsection{So khớp và tính EER}
@@ -358,13 +251,15 @@ CO3Net không chạy được ở commit đã ghim do gọi nhầm module thay c
 CCNet nạp trọng số với \code{strict=False} nên bỏ qua lỗi lệch tên lớp; (3)~ảnh
 lòng bàn tay của các ca nhận sai được ghi ra \code{rank1_hard/} mà không làm mờ.
 
-Với kiến trúc CCNet: (1)~lớp \code{SELayer} đặt \code{reduction=1} để giữ nguyên
-chiều kênh thay vì nén kênh; (2)~không có hàm kích hoạt sau các lớp tích chập
-$5\times5$ và giữa hai lớp \code{fc}, \code{fc1}; (3)~tham số \code{o2=24}
-truyền vào \code{cb2} và \code{stride=3} truyền vào cả ba nhánh đều không được
-sử dụng trong hàm tạo; (4)~\code{SupConLoss} tính trên vector ghép
-\code{fe} ($6\,144$ chiều), khác với vector \code{getFeatureCode} ($2\,048$
-chiều) dùng khi so khớp.
+Với kiến trúc CCNet: (1)~\code{SELayer} đặt \code{reduction=1}, không nén kênh,
+có lẽ vì mỗi nhánh chỉ có 9 hoặc 36 kênh nên nén thêm không giảm đáng kể chi
+phí; (2)~không có hàm kích hoạt sau các tích chập $5\times5$ và giữa \code{fc},
+\code{fc1}, giống \cothree{} và Fig.~1 của bài báo; (3)~\code{o2=24} của
+\code{cb2} và \code{stride=3} của cả ba nhánh không được dùng trong hàm tạo, có
+lẽ là phần còn lại của mã \cothree{}, không ảnh hưởng kết quả; (4)~\code{SupConLoss}
+tính trên vector ghép \code{fe} ($6\,144$ chiều), khác vector \code{getFeatureCode}
+($2\,048$ chiều) dùng khi so khớp; lớp \code{fc} vì vậy được tối ưu trực tiếp bởi
+hàm mất mát tương phản.
 
 Với phần dữ liệu (dòng 1--2 của bảng đối chiếu): (1)~ROI được cố định là ảnh
 xám $128\times128$ trong bộ nạp (\code{imside=128}), kích thước mà cả hai bài
@@ -383,7 +278,11 @@ zero-DC, dạng công thức và stride cố định bằng 2) đã trình bày 
 mục~\ref{sec:gabor-code}.
 
 Với kiến trúc \cothree{}: (1)~không có hàm kích hoạt giữa \code{fc} và \code{fc1},
-cũng như sau các lớp tích chập $5\times5$ và $1\times1$; (2)~với giá trị khởi tạo, phép
-cạnh tranh ``mềm'' đã gần như chọn đúng một hướng ở hai nhánh lớn: trọng số lớn nhất
-trung bình là 0,85 (\code{cb1}) và 0,98 (\code{cb2}), so với 0,40 ở \code{cb3} (đo trên
-bốn ảnh ROI Tongji, mạng chưa huấn luyện).
+cũng như sau các tích chập $5\times5$ và $1\times1$, đúng như Fig.~1; sau softmax,
+max pooling là bước phi tuyến duy nhất, và embedding 2048 chiều là hàm tuyến tính
+của đặc trưng các nhánh, còn lớp \code{fc} chủ yếu cung cấp 4\,096 giá trị cho hàm
+mất mát tương phản; (2)~với giá trị khởi tạo, phép cạnh tranh ``mềm'' đã gần như
+chọn đúng một hướng ở hai nhánh lớn: trọng số lớn nhất trung bình là 0,85
+(\code{cb1}) và 0,98 (\code{cb2}), so với 0,40 ở \code{cb3} (đo trên bốn ảnh ROI
+Tongji, mạng chưa huấn luyện), nên lúc đầu mạng hoạt động gần như mã cạnh tranh
+cứng của CompCode.
