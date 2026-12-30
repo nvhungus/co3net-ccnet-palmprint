@@ -5,7 +5,7 @@
 
 \section{Đọc hiểu mã nguồn gốc}
 
-Nhóm đọc mã gốc ở đúng commit đã ghim trong \code{third_party/} (CO3Net
+Nhóm đọc mã gốc ở đúng commit đã ghim trong \code{third_party/} (\cothree{}
 \code{7ba6494}, CCNet \code{9f1d83d})~\cite{co3netcode,ccnetcode} và đối chiếu
 từng thành phần với bài báo, kiểm tra bằng các đoạn mã nhỏ khi cần (hình dạng
 tensor, gradient, số tham số). Bảng chi tiết, kèm vị trí \code{file:dòng} và
@@ -34,25 +34,25 @@ mạng.
                              >{\raggedright\arraybackslash}p{0.21\linewidth}
                              >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{\#} & \textbf{Thành phần} & \textbf{Bài báo (CO3Net / CCNet)} & \textbf{Mã gốc} & \textbf{Kết luận} \\
+\textbf{\#} & \textbf{Thành phần} & \textbf{Bài báo (\cothree{} / CCNet)} & \textbf{Mã gốc} & \textbf{Kết luận} \\
 \midrule
 1 & Đọc dữ liệu, ROI & IV-A / IV-A & \code{dataset.py::}\allowbreak\code{MyDataset} &
 K: phiên 1 huấn luyện và làm gallery, phiên 2 làm probe; nhãn là lòng bàn tay.
 BN: ROI $128\times128$, z-score trên điểm ảnh khác 0. \\
 2 & Tăng cường dữ liệu, hai ảnh thật & I, III-C / -- & \code{dataset.py::}\allowbreak\code{MyDataset} &
-Kh: có cắt và xoay $\pm10^\circ$ dù CO3Net cho rằng chúng làm hỏng kết cấu;
+Kh: có cắt và xoay $\pm10^\circ$ dù \cothree{} cho rằng chúng làm hỏng kết cấu;
 ảnh thứ hai là ảnh khác cùng nhãn. BN với CCNet. \\
 3 & Gabor học được & (1) / (1) & \code{compnet.py}, \code{ccnet.py::}\allowbreak\code{GaborConv2d} &
 Kh: $\theta,\psi$ cố định, chỉ học $\sigma,\gamma,f$. BN: kernel zero-DC;
 CCNet dùng stride cố định 2. \\
 4 & Khối cạnh tranh & (8) / (2)--(3) & \code{compnet.py::}\allowbreak\code{CompetitiveBlock}; \code{ccnet.py::}\allowbreak\code{CompetitiveBlock_}\allowbreak\code{Mul_Ord_Comp} &
-K. CO3Net: $\beta$ không có tác dụng. CCNet: $w_c=0{,}8$, $w_s=0{,}1$. \\
-5 & Coordinate attention (CO3Net) & (2)--(7) & \code{compnet.py::}\allowbreak\code{CoordAtt} &
+K. \cothree{}: $\beta$ không có tác dụng. CCNet: $w_c=0{,}8$, $w_s=0{,}1$. \\
+5 & Coordinate attention (\cothree{}) & (2)--(7) & \code{compnet.py::}\allowbreak\code{CoordAtt} &
 Kh: h-swish thay ReLU. BN: \code{reduction=1}. \\
 6 & SE (CCNet) & -- / III-C & \code{ccnet.py::}\allowbreak\code{SELayer} &
 K: sau cạnh tranh, trước conv--pool, ở cả hai bậc. BN: \code{reduction=1}. \\
 7 & Ghép đặc trưng, FC & III-A / III-A & \code{compnet.py::co3net}, \code{ccnet.py::ccnet} (\code{fc}, \code{fc1}) &
-BN: 17\,328 (CO3Net) / 13\,152 (CCNet) $\rightarrow4096\rightarrow2048$;
+BN: 17\,328 (\cothree{}) / 13\,152 (CCNet) $\rightarrow4096\rightarrow2048$;
 Dropout $0{,}5$ trước lớp phân loại. \\
 8 & Hàm mất mát phân loại & III-C / III-D & \code{compnet.py}, \code{ccnet.py::}\allowbreak\code{ArcMarginProduct} &
 Kh: biên ArcFace $s=30$, $m=0{,}5$ thay cho cross-entropy thường. \\
@@ -60,12 +60,12 @@ Kh: biên ArcFace $s=30$, $m=0{,}5$ thay cho cross-entropy thường. \\
 BN: $\tau=0{,}07$; tính trên hai lớp FC ghép (6\,144 chiều), không phải
 embedding dùng để so khớp. \\
 10 & Trọng số hàm mất mát & III-C, IV-D / III-D & \code{train.py::fit} &
-Kh: $0{,}8:0{,}2$, trái mục III-C, khớp mục IV-D của CO3Net. \\
+Kh: $0{,}8:0{,}2$, trái mục III-C, khớp mục IV-D của \cothree{}. \\
 11 & Vòng huấn luyện & IV-B / IV-A & \code{train.py::fit} &
 Kh: Adam $10^{-3}$, StepLR(500; 0,8), batch 1024, 3000 epoch (CCNet ghi
 $0{,}01$ và 512). BN: không seed; checkpoint chọn theo train accuracy. \\
 12 & Khoảng cách so khớp & (12) / -- & \code{train.py::test} &
-K (CO3Net): $\arccos(\cos)/\pi$ trên embedding 2048 chiều. BN với CCNet. \\
+K (\cothree{}): $\arccos(\cos)/\pi$ trên embedding 2048 chiều. BN với CCNet. \\
 13 & Tính EER & IV-C / IV-B & \code{getEER.py} &
 BN: cách nội suy; cho cùng kết quả với \code{metrics.eer} của nhóm. \\
 14 & Cặp genuine / impostor & IV-A / IV-A & \code{train.py::test} &
@@ -76,7 +76,7 @@ nhất, không phải ``Real EER'' (mục~\ref{sec:matching-code}). \\
 \end{table}
 
 % ----------------------------------------------------------
-\subsection{CO3Net}
+\subsection{\cothreepdf{}}
 \label{sec:co3net-code}
 
 \subsubsection{Mô hình: khối cạnh tranh, coordinate attention, FC}
@@ -127,7 +127,7 @@ huấn luyện (số dòng chi tiết ghi trong bảng đối chiếu, mục~8--
   \item \textbf{\code{SupConLoss} và trọng số (ghi chú~(d), (f)):} dùng
   \code{SupConLoss} ($\tau=0{,}07$, \code{contrast_mode=}\allowbreak\code{'all'}) trên đặc trưng
   ghép 6144 chiều chuẩn hóa $L_2$ (khác với vector 2048 chiều khi so khớp);
-  trọng số mặc định là $0{,}8 : 0{,}2$, ngược với mục~III-C của CO3Net
+  trọng số mặc định là $0{,}8 : 0{,}2$, ngược với mục~III-C của \cothree{}
   ($0{,}2 : 0{,}8$).
   \item \textbf{Tối ưu hóa và lấy mẫu cặp (ghi chú~(m)):} dùng
   \code{Adam(lr=1e-3)}, \code{StepLR(500, 0.8)}, \code{batch_size=1024},
@@ -173,13 +173,13 @@ in detail'' của \code{docs/code_paper_mapping.md}.
 \label{sec:gabor-code}
 \Writer{M6 Phúc}{M3 Gia Bảo}
 
-Hai kho mã dùng chung một lớp \code{GaborConv2d} (CO3Net: \code{models/compnet.py},
+Hai kho mã dùng chung một lớp \code{GaborConv2d} (\cothree{}: \code{models/compnet.py},
 dòng 10--95; CCNet: \code{models/ccnet.py}, dòng 9--94), cài đặt đúng Eq.~(1) của hai
 bài~\cite{yang2023co3net,yang2023ccnet}; kernel được sinh lại ở mỗi lần forward để
 gradient truyền tới các tham số. Bốn điểm bài báo không nêu hoặc nêu khác:
 \begin{itemize}
   \item \textbf{Mỗi lớp chỉ học ba số vô hướng.} $\theta_k=k\pi/N$ và $\psi=0$ đặt
-  \code{requires_grad=False} (CCNet dòng 47 và 51), dù CO3Net liệt kê cả $\psi,\theta$
+  \code{requires_grad=False} (CCNet dòng 47 và 51), dù \cothree{} liệt kê cả $\psi,\theta$
   là tham số học. Chỉ $\sigma$, $\gamma$, $f$ được học và dùng chung cho mọi hướng.
   Nhóm cho rằng đây là chủ ý: hướng cố định giữ cho mỗi kênh gắn với một hướng, nên
   softmax theo kênh vẫn là cạnh tranh giữa các hướng.
@@ -212,7 +212,7 @@ hai mạng.
   \item \textbf{So khớp (dòng 140--141).} \code{getFeatureCode} trả về vector 2048
   chiều đã chuẩn hoá $L_2$, và khoảng cách là
   $d=\arccos(z_1\cdot z_2)/\pi\in[0,1]$: 0 là cùng hướng, $0{,}5$ là vuông góc.
-  Đây là Eq.~(12) của CO3Net~\cite{yang2023co3net}; bài CCNet không ghi công thức so khớp. Mỗi lần chỉ
+  Đây là Eq.~(12) của \cothree{}~\cite{yang2023co3net}; bài CCNet không ghi công thức so khớp. Mỗi lần chỉ
   so một ảnh với một ảnh, không gộp nhiều ảnh đăng ký và không chuẩn hoá điểm.
   \item \textbf{Ghép cặp: hai tập cặp, hai EER.} Khối thứ nhất (dòng 134--163) so
   mọi ảnh test với mọi ảnh \emph{train}, cho 60\,000 cặp genuine và 35\,940\,000
@@ -225,7 +225,7 @@ hai mạng.
   điểm FAR $=$ FRR. Trên năm bộ điểm giả lập, mã này và hàm \code{metrics.eer}
   của nhóm cho cùng EER và cùng ngưỡng, nên hai bên so sánh được với nhau.
   \item \textbf{Ý nghĩa của các EER đã công bố.} Một lỗi genuine trong 60\,000 cặp
-  là $0{,}00167\%$, nên $0{,}005\%$ của CO3Net tương ứng khoảng 3 cặp. EER
+  là $0{,}00167\%$, nên $0{,}005\%$ của \cothree{} tương ứng khoảng 3 cặp. EER
   $0{,}00004\%$ của CCNet còn nhỏ hơn một lỗi genuine; nhóm suy ra nó ứng với khoảng
   14 cặp impostor trong 35\,940\,000. Chênh lệch vài phần nghìn của một phần trăm
   khi tái lập vì thế không có nghĩa là cài đặt sai.
@@ -247,7 +247,7 @@ chia loss theo \code{len(dataset)} thay vì số batch. Mã nhóm sẽ khắc ph
 
 Với phần so khớp: (1)~tích vô hướng được cắt về $[-1,1]$ trước $\arccos$, vì sai
 số làm tròn có thể cho giá trị lớn hơn 1 và sinh NaN; (2)~\code{inference.py} của
-CO3Net không chạy được ở commit đã ghim do gọi nhầm module thay cho lớp, còn của
+\cothree{} không chạy được ở commit đã ghim do gọi nhầm module thay cho lớp, còn của
 CCNet nạp trọng số với \code{strict=False} nên bỏ qua lỗi lệch tên lớp; (3)~ảnh
 lòng bàn tay của các ca nhận sai được ghi ra \code{rank1_hard/} mà không làm mờ.
 

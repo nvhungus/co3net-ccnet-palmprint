@@ -10,7 +10,7 @@
 \label{sec:method}
 \Writer{M1 Hùng}{M2 Khoa}
 
-CO3Net~\cite{yang2023co3net} và CCNet~\cite{yang2023ccnet} có cùng nhóm
+\cothree{}~\cite{yang2023co3net} và CCNet~\cite{yang2023ccnet} có cùng nhóm
 tác giả và cùng giải bài toán xác thực vân lòng bàn tay không tiếp xúc theo
 một khung chung (đã phân tích ở Seminar~1). Ảnh ROI xám $128\times128$ đi vào
 ba nhánh song song, mỗi nhánh có bộ lọc Gabor học được với kernel
@@ -25,7 +25,7 @@ $\ell_{con}$ là hàm mất mát tương phản có giám sát với cặp dươ
 ảnh được so bằng khoảng cách góc $\arccos(z_1\cdot z_2)/\pi$ giữa hai
 embedding 2048 chiều đã chuẩn hoá $L_2$.
 
-Hai mạng khác nhau ở phần nằm giữa bộ lọc và FC. CO3Net xếp mỗi nhánh theo
+Hai mạng khác nhau ở phần nằm giữa bộ lọc và FC. \cothree{} xếp mỗi nhánh theo
 thứ tự Gabor $\rightarrow$ coordinate attention $\rightarrow$ Gabor
 $\rightarrow$ coordinate attention $\rightarrow$ cạnh tranh, để đánh lại
 trọng số theo hàng, theo cột và theo hướng trước khi cạnh tranh. CCNet dùng
@@ -33,7 +33,7 @@ hai tầng Gabor nối tiếp để lấy thêm đặc trưng bậc hai, và ở
 cạnh tranh \emph{toàn diện}: cạnh tranh theo kênh cộng với cạnh tranh theo
 hai trục không gian ($0{,}8F_c+0{,}1(F_x+F_y)$), sau đó là một khối
 Squeeze-and-Excitation. Trên Tongji, hai bài báo báo cáo EER lần lượt là
-$0{,}005\%$ (CO3Net) và $0{,}00004\%$ (CCNet).
+$0{,}005\%$ (\cothree{}) và $0{,}00004\%$ (CCNet).
 
 % ----------------------------------------------------------
 \subsection{Phản hồi góp ý của TA ở Seminar 1}
@@ -60,11 +60,11 @@ Kế hoạch đánh giá chéo tập dữ liệu với IITD &
 Đơn xin IITD không được duyệt, PolyU không còn trang tải chính thức; nhóm
 thay bằng 11K Hands~\cite{afifi2019hands} và tự cắt ROI
 (mục~\ref{sec:data}). \\
-CO3Net có ``khoảng 79,4 triệu tham số'' &
+\cothree{} có ``khoảng 79,4 triệu tham số'' &
 Con số này không tính lớp phân loại; tính cả margin head cho 600 lớp của
 Tongji là 80,65 triệu, riêng lớp FC đầu tiên chiếm 88\%
 (mục~\ref{sec:co3net-code}). \\
-Trọng số hàm mất mát của CO3Net &
+Trọng số hàm mất mát của \cothree{} &
 Mục~III-C ghi $(w_1,w_2)=(0{,}2;0{,}8)$, nhưng mục~IV-D và mã dùng
 $(0{,}8;0{,}2)$; nhóm theo mã và khảo sát $w_2$ ở thí nghiệm F-11. \\
 Hạn chế ``đánh giá trên tập đóng'' &
@@ -79,7 +79,7 @@ gốc chỉ để so với bài báo và thêm giao thức chia tập không tr�
 \label{sec:scope}
 \Writer{M1 Hùng}{M2 Khoa}
 
-\paragraph{Phạm vi.} Nhóm tái lập \emph{phần cốt lõi}: hai mạng CO3Net và
+\paragraph{Phạm vi.} Nhóm tái lập \emph{phần cốt lõi}: hai mạng \cothree{} và
 CCNet, huấn luyện và đánh giá trên Tongji~\cite{zhang2017tongji}, cùng
 baseline Fusion Code. Các kết quả trên PolyU, IITD và bộ đa phổ của hai bài
 báo không được tái lập, vì nhóm không có bản hợp lệ của các bộ này: đơn xin
@@ -89,14 +89,14 @@ với nhiều phương pháp khác cũng nằm ngoài phạm vi; chỉ Fusion Co
 đo thời gian chạy trên GPU của nhóm (mục~\ref{sec:env} và~\ref{sec:risks}).
 
 \paragraph{Cách làm.} Gồm hai bước. \emph{Bước~1: chạy mã gốc} ở đúng commit
-đã ghim (CO3Net \code{7ba6494}, CCNet
+đã ghim (\cothree{} \code{7ba6494}, CCNet
 \code{9f1d83d})~\cite{co3netcode,ccnetcode}. Mã gốc được giữ nguyên dưới dạng
 submodule; mọi chỉnh sửa cần thiết để chạy trên thư viện hiện tại (đường dẫn,
 tham số \code{resample} đã bị bỏ trong torchvision mới, \code{torch.no_grad()}
 khi suy luận) được lưu thành patch riêng trong \code{third_party/patches/}.
 Với CCNet, trọng số Tongji do tác giả công bố cho đúng EER $0{,}00004\%$ của
 bài báo; một lần huấn luyện thử 5 epoch trên GPU 4~GB chỉ dùng để kiểm tra
-môi trường, không phải kết quả. Với CO3Net, mã gốc (thêm một patch hai dòng
+môi trường, không phải kết quả. Với \cothree{}, mã gốc (thêm một patch hai dòng
 cho torchvision) được huấn luyện lại 300 epoch thay vì 3000 trên Kaggle T4
 trong 7,5 giờ và cho EER $0{,}0307\%$ so với $0{,}005\%$ của bài báo, tức
 khoảng 18 so với 3 cặp genuine bị từ chối trong 60\,000. Độ chính xác huấn
@@ -242,7 +242,7 @@ $\text{TAR}=1-\text{FRR}$. Nhóm báo cáo các độ đo sau, tính bằng
 Thuật ngữ theo ISO/IEC 19795-1: ở mức thuật toán so khớp, FAR và FRR ở đây chính
 là FMR và FNMR; tỉ lệ không đăng ký được mẫu (FTE) được báo cáo cho 11K Hands
 (0,85\%, do bước cắt ROI). Trên tập test Tongji, một lỗi genuine đã ứng với FRR $=1/12\,000\approx0{,}0083\%$,
-lớn hơn EER $0{,}005\%$ mà CO3Net công bố. Vì vậy, mỗi EER, FRR và TAR đi kèm
+lớn hơn EER $0{,}005\%$ mà \cothree{} công bố. Vì vậy, mỗi EER, FRR và TAR đi kèm
 khoảng tin cậy bootstrap 95\% lấy mẫu lại theo \emph{người} (F-13), vì các cặp của
 cùng một người không độc lập; kết quả cuối là trung bình $\pm$ độ lệch chuẩn trên
 ba seed. Nhóm không xếp hạng hai phương pháp chỉ dựa vào chênh lệch vài cặp genuine.
@@ -292,7 +292,7 @@ hàm \code{set_seed} cố định \code{random}, \code{numpy},
 \code{torch} với \code{cudnn.deterministic=True}: dùng \code{seed=42} khi
 phát triển và \code{seed} $\in \{0, 1, 2\}$ (trung bình $\pm$ độ lệch chuẩn)
 cho kết quả cuối. Riêng các lần chạy mã gốc ở Seminar~2 dùng môi trường khác và không
-đặt seed: CO3Net (S2-02) chạy trên môi trường có sẵn của Kaggle (Python~3.13.16,
+đặt seed: \cothree{} (S2-02) chạy trên môi trường có sẵn của Kaggle (Python~3.13.16,
 PyTorch~2.11.0+cu130), CCNet (S2-03) dùng PyTorch~2.14+cu130.
 
 % ----------------------------------------------------------
@@ -323,7 +323,7 @@ Tránh rò rỉ dữ liệu test; kết quả khách quan hơn. \\
 \textbf{PyTorch 2.6 + CUDA 12.4}, cố định seed &
 PyTorch~1.10 không hỗ trợ RTX~40-series/Colab; mã gốc không đặt seed. &
 Sai khác số học rất nhỏ; kết quả lặp lại được. \\
-\textbf{Số epoch} khi chạy mã gốc CO3Net: 300 thay vì 3000 (S2-02) &
+\textbf{Số epoch} khi chạy mã gốc \cothree{}: 300 thay vì 3000 (S2-02) &
 Một phiên Kaggle tối đa 12 giờ, trong khi 3000 epoch cần khoảng 70 giờ (83~s/epoch). &
 EER $0{,}0307\%$, chưa hội tụ; F-09 huấn luyện đủ epoch trên RTX~PRO~6000 hoặc so ở cùng số epoch. \\
 Giữ \code{batch_size=1024}; chỉ giảm trên GPU nhỏ &

@@ -7,12 +7,12 @@
 % ----------------------------------------------------------
 \subsection{Hạn chế sẽ kiểm chứng và hướng cải tiến}
 \label{sec:limitations}
-\Writer{M4 Duy Bảo (CO3Net), M5 Đạt (CCNet)}{M3 Gia Bảo}
+\Writer{M4 Duy Bảo (\cothree{}), M5 Đạt (CCNet)}{M3 Gia Bảo}
 
-Từ Seminar~1 và mã gốc CO3Net~\cite{yang2023co3net,co3netcode}, nhóm kiểm
+Từ Seminar~1 và mã gốc \cothree{}~\cite{yang2023co3net,co3netcode}, nhóm kiểm
 chứng các hạn chế sau và triển khai một hướng cải tiến (Đ2 của Seminar~1):
 \begin{enumerate}
-  \item \textbf{Đánh giá closed-set (F-11, F-14):} CO3Net dùng chính 600 lòng
+  \item \textbf{Đánh giá closed-set (F-11, F-14):} \cothree{} dùng chính 600 lòng
   bàn tay tập train làm gallery khiến EER lạc quan ($\approx 0{,}005\%$). Nhóm
   kiểm chứng bằng giao thức \textbf{open-set không trùng người} (ngưỡng trên
   \code{val}) và đánh giá chéo tập Tongji $\leftrightarrow$ 11K Hands.
@@ -35,7 +35,7 @@ chứng các hạn chế sau và triển khai một hướng cải tiến (Đ2 c
 % ----------------------------------------------------------
 \subsection{Các thí nghiệm dự kiến}
 \label{sec:experiments}
-\Writer{M4 Duy Bảo (CO3Net), M5 Đạt (CCNet)}{M3 Gia Bảo}
+\Writer{M4 Duy Bảo (\cothree{}), M5 Đạt (CCNet)}{M3 Gia Bảo}
 
 \begin{table}[H]
 \centering
@@ -50,8 +50,8 @@ chứng các hạn chế sau và triển khai một hướng cải tiến (Đ2 c
 \textbf{Mã} & \textbf{Thí nghiệm} & \textbf{Mục tiêu và cấu hình chính} & \textbf{Phụ trách} \\
 \midrule
 F-08 & Baseline Fusion Code & Mốc thủ công trên tập test open-set Tongji. & M6 Phúc \\
-F-09, F-10 & Tái lập CO3Net \& CCNet & Giao thức gốc Tongji (600 lớp, $0{,}8{:}0{,}2$) đối chiếu S2-02/03. & M3, M5 \\
-F-11 & Open-set \& quét $w_2$ (CO3Net) & Chia tập theo người, $w_2 \in \{0; 0{,}2; 0{,}5; 0{,}8\}$, 3 seeds. & M4 Duy Bảo \\
+F-09, F-10 & Tái lập \cothree{} \& CCNet & Giao thức gốc Tongji (600 lớp, $0{,}8{:}0{,}2$) đối chiếu S2-02/03. & M3, M5 \\
+F-11 & Open-set \& quét $w_2$ (\cothree{}) & Chia tập theo người, $w_2 \in \{0; 0{,}2; 0{,}5; 0{,}8\}$, 3 seeds. & M4 Duy Bảo \\
 F-12 & Open-set \& ablation (CCNet) & Giao thức open-set và tách khối cạnh tranh, 3 seeds. & M5 Đạt \\
 F-13 & Bootstrap CI 95\% & Khoảng tin cậy theo đối tượng cho mọi bảng EER. & M2 Khoa \\
 F-14, F-19 & Cross-dataset \& nhân khẩu học & Tongji $\leftrightarrow$ 11K Hands; EER theo giới tính, tuổi, màu da. & M1 Hùng \\
@@ -73,12 +73,12 @@ README; (3)~lệnh huấn luyện và log; (4)~bảng số liệu và ROC/DET, �
 và bài báo; (5)~đăng ký một ảnh rồi xác thực ba cặp, mỗi cặp hiện khoảng cách,
 ngưỡng, quyết định và nhãn đúng; (6)~phân bố điểm, phần mở rộng và hạn chế.
 
-\paragraph{Mẫu sử dụng.} Chỉ lấy từ tập test Tongji, với mô hình CO3Net seed~0 và
+\paragraph{Mẫu sử dụng.} Chỉ lấy từ tập test Tongji, với mô hình \cothree{} seed~0 và
 ngưỡng tại FAR $=10^{-4}$ chọn trên val. Cặp genuine và impostor được bốc ngẫu nhiên,
 không xem điểm: lòng bàn tay 348 (phiên~1) được so với ảnh phiên~2 của chính nó và của
 lòng bàn tay 022 (một người khác). Trường hợp sai là cặp impostor bị nhận nhầm có
 khoảng cách nhỏ nhất, nếu không có thì là cặp genuine bị từ chối có khoảng cách lớn
-nhất; nếu CO3Net không sai cặp nào thì dùng một lỗi của Fusion Code và nói rõ.
+nhất; nếu \cothree{} không sai cặp nào thì dùng một lỗi của Fusion Code và nói rõ.
 
 \paragraph{Làm mờ.} ROI được pixel hoá theo khối $16\times16$ trong bộ nhớ trước khi
 hiển thị, nên không có khung hình rõ nào bị ghi lại; mạng vẫn nhận ảnh gốc. Trước khi
@@ -120,7 +120,7 @@ Nộp Seminar~2, gắn tag \code{seminar2} \\
 1 & 01--03/01/2027 & F-01 đọc dữ liệu (M1), F-02 lớp Gabor (M6), F-05 hàm mất
 mát (M4), F-07 so khớp và đánh giá (M2), F-08 baseline Fusion Code (M6) &
 Mỗi module có unit test; EER của Fusion Code \\
-2 & 04--05/01 & F-03 CO3Net (M3), F-04 CCNet (M5), F-06 vòng huấn luyện (M4);
+2 & 04--05/01 & F-03 \cothree{} (M3), F-04 CCNet (M5), F-06 vòng huấn luyện (M4);
 bắt đầu F-09, F-10 trên RTX~PRO~6000 & Chạy thử 1 epoch; số tham số khớp mã gốc \\
 3 & 06--09/01 & F-09, F-10 (M3, M5); F-11 (M4), F-12 (M5), F-13 (M2); F-14,
 F-15, F-19, F-20 (M1) & EER so với bài báo và mã gốc; bảng 3 seed \\
