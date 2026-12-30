@@ -30,7 +30,7 @@ $\rightarrow$ coordinate attention $\rightarrow$ cạnh tranh, để đánh lạ
 trọng số theo hàng, theo cột và theo hướng trước khi cạnh tranh. CCNet dùng
 hai tầng Gabor nối tiếp để lấy thêm đặc trưng bậc hai, và ở mỗi bậc áp dụng
 cạnh tranh \emph{toàn diện}: cạnh tranh theo kênh cộng với cạnh tranh theo
-hai trục không gian ($0{,}8F_c+0{,}1(F_x+F_y)$), sau đó là một khối
+hai trục không gian, sau đó là một khối
 Squeeze-and-Excitation. Trên Tongji, hai bài báo báo cáo EER lần lượt là
 $0{,}005\%$ (\cothree{}) và $0{,}00004\%$ (CCNet).
 
@@ -91,8 +91,7 @@ với nhiều phương pháp khác cũng nằm ngoài phạm vi; chỉ Fusion Co
 đã ghim~\cite{co3netcode,ccnetcode}. Mã gốc được giữ nguyên dưới dạng
 submodule; mọi chỉnh sửa cần thiết để chạy trên thư viện hiện tại được lưu thành patch riêng trong \code{third_party/patches/}.
 Với CCNet, trọng số Tongji do tác giả công bố cho đúng EER $0{,}00004\%$ của
-bài báo; một lần huấn luyện thử 5 epoch trên GPU 4~GB được dùng để kiểm tra
-môi trường. Với \cothree{}, mã gốc được huấn luyện lại 300 epoch thay vì 3000 trên Kaggle T4
+bài báo. Với \cothree{}, mã gốc được huấn luyện lại 300 epoch thay vì 3000 trên Kaggle T4
 trong 7,5 giờ và cho EER $0{,}0307\%$ so với $0{,}005\%$ của bài báo, tức
 khoảng 18 so với 3 cặp genuine bị từ chối trong 60\,000. Độ chính xác huấn
 luyện vẫn đang tăng ở epoch cuối, nên đây chưa phải kết quả hội tụ (S2-02,
