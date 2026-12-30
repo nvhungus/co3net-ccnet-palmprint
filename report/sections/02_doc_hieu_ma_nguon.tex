@@ -109,7 +109,7 @@ chập và pooling.
   có 54\,192. Bảng tham số chi tiết ở \code{docs/code_paper_mapping.md}.
   \item \textbf{Tăng cường dữ liệu (ghi chú~(e)).} Bài báo cho rằng cắt và xoay ảnh làm
   hỏng kết cấu và thông tin hướng (mục~I, III-C), nhưng mã dùng cả hai ở mức nhẹ (giữ
-  80--100\% diện tích, xoay $\pm10^\circ$). Nhóm theo mã để F-09 cùng điều kiện với mã
+  80--100\% diện tích, xoay $\pm10^\circ$). Nhóm theo mã để lần tái lập cùng điều kiện với mã
   gốc; bỏ hai phép này là một ablation tuỳ chọn.
 \end{itemize}
 
@@ -197,7 +197,7 @@ gradient truyền tới các tham số. Bốn điểm bài báo không nêu ho�
   \code{stride=3} không có tác dụng. Với stride 3, đầu vào lớp FC chỉ còn 5\,232 thay vì
   13\,152 giá trị và mạng sẽ lỗi.
 \end{itemize}
-Lớp \code{gabor.py} của nhóm (F-02) sẽ mặc định theo mã gốc, với tuỳ chọn học $\theta,\psi$ để
+Lớp \code{gabor.py} của nhóm sẽ mặc định theo mã gốc, với tuỳ chọn học $\theta,\psi$ để
 làm ablation.
 
 % ----------------------------------------------------------
@@ -243,7 +243,7 @@ của góc nhìn~2; (3)~không đặt random seed; (4)~chọn \code{best_net} th
 train accuracy (và CCNet gọi validation nhầm trên \code{data_loader_train});
 (5)~lỗi \code{type=str} ở \code{--test_interval} / \code{--save_interval} và
 chia loss theo \code{len(dataset)} thay vì số batch. Mã nhóm sẽ khắc phục
-(3)--(5) ở F-06.
+(3)--(5) trong vòng huấn luyện của nhóm.
 
 Với phần so khớp: (1)~tích vô hướng được cắt về $[-1,1]$ trước $\arccos$, vì sai
 số làm tròn có thể cho giá trị lớn hơn 1 và sinh NaN; (2)~\code{inference.py} của
@@ -270,8 +270,8 @@ một người là hai lớp, và \code{--id_num} mặc định là 378 chứ kh
 Tongji, nên phải truyền tham số này khi chạy; (4)~\code{genText.py} không tạo
 lại đúng các danh sách đi kèm (khác tên tệp và đường dẫn), nên nhóm lấy danh
 sách đã commit làm chuẩn; (5)~ảnh thứ hai của mỗi cặp được chọn bằng cách quét
-toàn bộ nhãn ở mỗi lần gọi, khiến khâu nạp dữ liệu chậm khoảng 1,4 lần (đo ở
-S2-02). Bộ nạp của nhóm (F-01) sẽ lập chỉ mục ảnh theo lòng bàn tay một lần.
+toàn bộ nhãn ở mỗi lần gọi, khiến khâu nạp dữ liệu chậm khoảng 1,4 lần (đo khi
+chạy mã gốc \cothree{}). Bộ nạp của nhóm sẽ lập chỉ mục ảnh theo lòng bàn tay một lần.
 
 Với lớp Gabor, các điểm không nêu trong bài báo ($\theta,\psi$ cố định, kernel
 zero-DC, dạng công thức và stride cố định bằng 2) đã trình bày ở
