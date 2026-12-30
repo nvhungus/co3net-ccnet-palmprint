@@ -13,17 +13,16 @@
 \cothree{}~\cite{yang2023co3net} và CCNet~\cite{yang2023ccnet} có cùng nhóm
 tác giả và cùng giải bài toán xác thực vân lòng bàn tay không tiếp xúc theo
 một khung chung (đã phân tích ở Seminar~1). Ảnh ROI xám $128\times128$ đi vào
-ba nhánh song song, mỗi nhánh có bộ lọc Gabor học được với kernel
-$35\times35$, $17\times17$ hoặc $7\times7$. Đáp ứng theo các hướng được đưa
+ba nhánh song song, mỗi nhánh có bộ lọc Gabor học được. Đáp ứng theo các hướng được đưa
 vào cơ chế \emph{cạnh tranh mềm}: softmax theo kênh hướng tại từng vị trí,
 thay cho phép $\arg\max$ của mã cạnh tranh cổ điển, nhờ đó mạng khả vi và giữ
 được thứ hạng của mọi hướng. Đặc trưng của ba nhánh được ghép lại rồi đi qua
-hai lớp FC ($4096\rightarrow2048$). Mạng được huấn luyện như một bài toán phân
+hai lớp FC. Mạng được huấn luyện như một bài toán phân
 lớp danh tính với hàm mất mát $\ell=w_1\ell_{ce}+w_2\ell_{con}$, trong đó
 $\ell_{con}$ là hàm mất mát tương phản có giám sát với cặp dương là \emph{hai
 ảnh thật} của cùng một lòng bàn tay. Khi kiểm tra, lớp phân loại bị bỏ; hai
 ảnh được so bằng khoảng cách góc $\arccos(z_1\cdot z_2)/\pi$ giữa hai
-embedding 2048 chiều đã chuẩn hoá $L_2$.
+embedding đã chuẩn hoá $L_2$.
 
 Hai mạng khác nhau ở phần nằm giữa bộ lọc và FC. \cothree{} xếp mỗi nhánh theo
 thứ tự Gabor $\rightarrow$ coordinate attention $\rightarrow$ Gabor
@@ -89,15 +88,11 @@ với nhiều phương pháp khác cũng nằm ngoài phạm vi; chỉ Fusion Co
 đo thời gian chạy trên GPU của nhóm (mục~\ref{sec:env} và~\ref{sec:risks}).
 
 \paragraph{Cách làm.} Gồm hai bước. \emph{Bước~1: chạy mã gốc} ở đúng commit
-đã ghim (\cothree{} \code{7ba6494}, CCNet
-\code{9f1d83d})~\cite{co3netcode,ccnetcode}. Mã gốc được giữ nguyên dưới dạng
-submodule; mọi chỉnh sửa cần thiết để chạy trên thư viện hiện tại (đường dẫn,
-tham số \code{resample} đã bị bỏ trong torchvision mới, \code{torch.no_grad()}
-khi suy luận) được lưu thành patch riêng trong \code{third_party/patches/}.
+đã ghim~\cite{co3netcode,ccnetcode}. Mã gốc được giữ nguyên dưới dạng
+submodule; mọi chỉnh sửa cần thiết để chạy trên thư viện hiện tại được lưu thành patch riêng trong \code{third_party/patches/}.
 Với CCNet, trọng số Tongji do tác giả công bố cho đúng EER $0{,}00004\%$ của
-bài báo; một lần huấn luyện thử 5 epoch trên GPU 4~GB chỉ dùng để kiểm tra
-môi trường, không phải kết quả. Với \cothree{}, mã gốc (thêm một patch hai dòng
-cho torchvision) được huấn luyện lại 300 epoch thay vì 3000 trên Kaggle T4
+bài báo; một lần huấn luyện thử 5 epoch trên GPU 4~GB được dùng để kiểm tra
+môi trường. Với \cothree{}, mã gốc được huấn luyện lại 300 epoch thay vì 3000 trên Kaggle T4
 trong 7,5 giờ và cho EER $0{,}0307\%$ so với $0{,}005\%$ của bài báo, tức
 khoảng 18 so với 3 cặp genuine bị từ chối trong 60\,000. Độ chính xác huấn
 luyện vẫn đang tăng ở epoch cuối, nên đây chưa phải kết quả hội tụ (S2-02,
@@ -113,11 +108,7 @@ Các khác biệt được tổng hợp ở mục~\ref{sec:mapping}.
 \label{sec:data}
 \Writer{M1 Hùng (dữ liệu, giấy phép, chia tập); M2 Khoa (số cặp)}{M2 Khoa}
 
-Bảng~\ref{tab:datasets} tóm tắt hai bộ dữ liệu. Mỗi thành viên tự tải từ
-trang chính thức; ảnh không được đưa lên GitHub hay Kaggle công khai
-(\code{data/} bị git bỏ qua, chỉ danh sách đường dẫn được commit). Ảnh 11K
-Hands không dùng trong video demo; ảnh Tongji trong báo cáo và video đều được
-làm mờ.
+Bảng~\ref{tab:datasets} tóm tắt hai bộ dữ liệu.
 
 \begin{table}[H]
 \centering
@@ -185,7 +176,7 @@ giao thức này, mạng được huấn luyện trên 360 lớp của Tongji th
 
 \paragraph{Ghép cặp.} Mỗi phép so sánh là một ảnh với một ảnh. Cặp genuine
 gồm hai ảnh của cùng một lòng bàn tay; mọi cặp khác là impostor, kể cả hai bàn
-tay của cùng một người. Với Tongji, ảnh phiên~1 được đăng ký, ảnh phiên~2 là
+tay của cùng một người. Với Tongji, ảnh phiên~1 được dùng để đăng ký, ảnh phiên~2 là
 probe so với mọi ảnh đăng ký trong cùng tập. 11K Hands chỉ có một phiên, nên
 nhóm lấy mọi cặp, với tối đa 10 ảnh mỗi lòng bàn tay; nếu không, 5 trong 73
 lòng bàn tay của tập val sẽ chiếm 46\% số cặp genuine (Bảng~\ref{tab:pairs}).
@@ -209,7 +200,7 @@ Tongji & val, test (mỗi tập) & 12\,000 & 1\,428\,000 & 1\,428 / 142 \\
 
 \paragraph{Chọn ngưỡng.} Với mỗi mô hình và mỗi seed, ba ngưỡng (tại EER, tại
 FAR $=10^{-3}$ và $10^{-4}$) được tính trên điểm số của \emph{val} rồi giữ
-nguyên khi áp dụng cho \emph{test}; tập test không dùng để chọn bất cứ thứ gì.
+nguyên khi áp dụng cho \emph{test}.
 Khi đánh giá chéo, ngưỡng lấy từ val của bộ dùng để huấn luyện. Trên 11K Hands,
 mức $10^{-4}$ chỉ dựa vào khoảng 20 cặp nên chỉ để tham khảo.
 
@@ -268,7 +259,7 @@ $35\times35$ ($\pm3\sigma$) và mask toàn 1 (không ảnh ROI Tongji nào có v
 tối); tham số Gabor giữ nguyên giá trị tinh chỉnh cho ảnh tiếp xúc PolyU, một
 bất lợi đã biết. EER $0{,}0731\%$ của Fusion Code trên Tongji trong Bảng~I của
 hai bài~\cite{yang2023co3net,yang2023ccnet} ứng với bản
-2006~\cite{kong2006fusion} và giao thức khác, nên chỉ để tham khảo.
+2006~\cite{kong2006fusion} và giao thức khác.
 
 % ----------------------------------------------------------
 \subsection{Môi trường chạy và random seed}
@@ -278,18 +269,17 @@ hai bài~\cite{yang2023co3net,yang2023ccnet} ứng với bản
 Nhóm dùng Python~3.10 (\code{3.10.22}), \code{PyTorch 2.6.0+cu124},
 \code{torchvision 0.21.0+cu124} và CUDA~12.4, khóa cố định trong
 \code{requirements-lock.txt} (S2-13; chi tiết tại \code{docs/}\allowbreak\code{environment.md}).
-Về phần cứng, 5 thành viên có GPU laptop 4--8~GB VRAM để phát triển và chạy
-thử (M4: RTX~4060 8~GB; M3: RTX~3060 6~GB; M1: RTX~3050~Ti 4~GB; M5 và M6:
-RTX~3050 4~GB), còn M2 sử dụng trực tiếp Kaggle Tesla~T4 (16~GB). Do
+% Về phần cứng, 5 thành viên có GPU laptop 4--8~GB VRAM để phát triển và chạy
+% thử (M4: RTX~4060 8~GB; M3: RTX~3060 6~GB; M1: RTX~3050~Ti 4~GB; M5 và M6:
+% RTX~3050 4~GB), còn M2 sử dụng trực tiếp Kaggle Tesla~T4 (16~GB).
+Do
 \code{batch_size=1024} cần khoảng 11,2~GB VRAM, các lần huấn luyện chính của
 đồ án sẽ chạy trên Kaggle \textbf{RTX~PRO~6000 Blackwell (96~GB)} của M1, với
 Kaggle Tesla~T4 (16~GB) và Colab (T4 15~GB) làm phương án dự phòng. GPU Blackwell
 cần PyTorch từ 2.7 với CUDA~12.8 trở lên, nên các lần chạy trên RTX~PRO~6000 sẽ dùng
 một môi trường riêng, ghi phiên bản kèm từng kết quả.
 
-Để bảo đảm tái lập (mã gốc không đặt seed), khi chạy mã của nhóm,
-hàm \code{set_seed} cố định \code{random}, \code{numpy},
-\code{torch} với \code{cudnn.deterministic=True}: dùng \code{seed=42} khi
+Để bảo đảm tái lập, khi chạy mã của nhóm, dùng \code{seed=42} khi
 phát triển và \code{seed} $\in \{0, 1, 2\}$ (trung bình $\pm$ độ lệch chuẩn)
 cho kết quả cuối. Riêng các lần chạy mã gốc ở Seminar~2 dùng môi trường khác và không
 đặt seed: \cothree{} (S2-02) chạy trên môi trường có sẵn của Kaggle (Python~3.13.16,
