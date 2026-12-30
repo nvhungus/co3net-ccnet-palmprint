@@ -66,7 +66,7 @@ Tongji là 80,65 triệu, riêng lớp FC đầu tiên chiếm 88\%
 (mục~\ref{sec:co3net-code}). \\
 Trọng số hàm mất mát của \cothree{} &
 Mục~III-C ghi $(w_1,w_2)=(0{,}2;0{,}8)$, nhưng mục~IV-D và mã dùng
-$(0{,}8;0{,}2)$; nhóm theo mã và khảo sát $w_2$ ở thí nghiệm F-11. \\
+$(0{,}8;0{,}2)$; nhóm theo mã và khảo sát $w_2$ trong đồ án (mục~\ref{sec:experiments}). \\
 Hạn chế ``đánh giá trên tập đóng'' &
 Xác nhận trong mã: gallery chính là các ảnh huấn luyện. Nhóm giữ giao thức
 gốc chỉ để so với bài báo và thêm giao thức chia tập không trùng người. \\
@@ -100,10 +100,10 @@ môi trường, không phải kết quả. Với \cothree{}, mã gốc (thêm m�
 cho torchvision) được huấn luyện lại 300 epoch thay vì 3000 trên Kaggle T4
 trong 7,5 giờ và cho EER $0{,}0307\%$ so với $0{,}005\%$ của bài báo, tức
 khoảng 18 so với 3 cặp genuine bị từ chối trong 60\,000. Độ chính xác huấn
-luyện vẫn đang tăng ở epoch cuối, nên đây chưa phải kết quả hội tụ (S2-02,
+luyện vẫn đang tăng ở epoch cuối, nên đây chưa phải kết quả hội tụ (chi tiết ở
 \code{docs/run_reports/original_co3net.md}). \emph{Bước~2: tự cài đặt lại} phần cốt lõi trong
 \code{src/palmrec/}: đọc dữ liệu và chia tập, lớp Gabor, hai mô hình, hàm mất
-mát, vòng huấn luyện và đánh giá, theo một interface chung đã chốt (S2-10).
+mát, vòng huấn luyện và đánh giá, theo một interface chung đã chốt.
 Khi bài báo và mã khác nhau, bản cài đặt mặc định theo mã để so được với kết
 quả công bố, đồng thời có tuỳ chọn bật hành vi theo bài báo để làm ablation.
 Các khác biệt được tổng hợp ở mục~\ref{sec:mapping}.
@@ -137,7 +137,7 @@ Bộ chính: tái lập, giao thức của nhóm, ablation &
 ROI xám $128\times128$ có sẵn. Trang chính thức không ghi giấy phép; nhóm
 chỉ dùng cho học tập và trích dẫn bài báo gốc. \\
 11K Hands~\cite{afifi2019hands} &
-Bộ thứ hai: đánh giá chéo (F-14), nhân khẩu học (F-19) &
+Bộ thứ hai: đánh giá chéo, nhân khẩu học &
 11\,076 ảnh cả bàn tay; dùng 5\,396 ảnh mặt lòng bàn tay của 375 bàn tay,
 189 người, 1 phiên &
 Nhóm tự cắt ROI $128\times128$; 46 ảnh (0,85\%) không cắt được (FTE), nên còn 373 bàn tay của 188 người.
@@ -147,7 +147,7 @@ giấy phép chính thức; nhóm áp dụng cùng quy tắc như Tongji. \\
 \end{tabularx}
 \end{table}
 
-ROI của 11K Hands được cắt tự động (F-18): tách bóng bàn tay khỏi nền, lấy
+ROI của 11K Hands được cắt tự động: tách bóng bàn tay khỏi nền, lấy
 tâm lòng bàn tay là tâm đường tròn nội tiếp lớn nhất, xoay theo trục cổ
 tay--ngón tay rồi cắt vùng vuông như ROI Tongji; ảnh không xác định được trục
 bị tính vào FTE. Vì cách cắt khác Tongji, một phần khác biệt khi đánh giá chéo
@@ -243,7 +243,7 @@ Thuật ngữ theo ISO/IEC 19795-1: ở mức thuật toán so khớp, FAR và F
 là FMR và FNMR; tỉ lệ không đăng ký được mẫu (FTE) được báo cáo cho 11K Hands
 (0,85\%, do bước cắt ROI). Trên tập test Tongji, một lỗi genuine đã ứng với FRR $=1/12\,000\approx0{,}0083\%$,
 lớn hơn EER $0{,}005\%$ mà \cothree{} công bố. Vì vậy, mỗi EER, FRR và TAR đi kèm
-khoảng tin cậy bootstrap 95\% lấy mẫu lại theo \emph{người} (F-13), vì các cặp của
+khoảng tin cậy bootstrap 95\% lấy mẫu lại theo \emph{người}, vì các cặp của
 cùng một người không độc lập; kết quả cuối là trung bình $\pm$ độ lệch chuẩn trên
 ba seed. Nhóm không xếp hạng hai phương pháp chỉ dựa vào chênh lệch vài cặp genuine.
 
@@ -277,7 +277,7 @@ hai bài~\cite{yang2023co3net,yang2023ccnet} ứng với bản
 
 Nhóm dùng Python~3.10 (\code{3.10.22}), \code{PyTorch 2.6.0+cu124},
 \code{torchvision 0.21.0+cu124} và CUDA~12.4, khóa cố định trong
-\code{requirements-lock.txt} (S2-13; chi tiết tại \code{docs/}\allowbreak\code{environment.md}).
+\code{requirements-lock.txt} (chi tiết tại \code{docs/}\allowbreak\code{environment.md}).
 Về phần cứng, 5 thành viên có GPU laptop 4--8~GB VRAM để phát triển và chạy
 thử (M4: RTX~4060 8~GB; M3: RTX~3060 6~GB; M1: RTX~3050~Ti 4~GB; M5 và M6:
 RTX~3050 4~GB), còn M2 sử dụng trực tiếp Kaggle Tesla~T4 (16~GB). Do
@@ -292,8 +292,8 @@ hàm \code{set_seed} cố định \code{random}, \code{numpy},
 \code{torch} với \code{cudnn.deterministic=True}: dùng \code{seed=42} khi
 phát triển và \code{seed} $\in \{0, 1, 2\}$ (trung bình $\pm$ độ lệch chuẩn)
 cho kết quả cuối. Riêng các lần chạy mã gốc ở Seminar~2 dùng môi trường khác và không
-đặt seed: \cothree{} (S2-02) chạy trên môi trường có sẵn của Kaggle (Python~3.13.16,
-PyTorch~2.11.0+cu130), CCNet (S2-03) dùng PyTorch~2.14+cu130.
+đặt seed: \cothree{} chạy trên môi trường có sẵn của Kaggle (Python~3.13.16,
+PyTorch~2.11.0+cu130), CCNet dùng PyTorch~2.14+cu130.
 
 % ----------------------------------------------------------
 \subsection{Thay đổi so với bài báo}
@@ -311,21 +311,21 @@ PyTorch~2.11.0+cu130), CCNet (S2-03) dùng PyTorch~2.14+cu130.
 \toprule
 \textbf{Thay đổi} & \textbf{Lý do} & \textbf{Ảnh hưởng dự kiến} \\
 \midrule
-Bổ sung giao thức \textbf{open-set không trùng người} bên cạnh giao thức gốc (F-11, F-12) &
+Bổ sung giao thức \textbf{open-set không trùng người} bên cạnh giao thức gốc &
 Giao thức gốc dùng cùng 600 lòng bàn tay cho train và test; cần đánh giá người dùng mới. &
 EER open-set cao hơn giao thức gốc, phản ánh năng lực tổng quát hóa. \\
 Dùng \textbf{11K Hands} thay IITD (cross-dataset) &
 IITD không được cấp quyền; 11K Hands công khai và có nhãn nhân khẩu học. &
-Cần tự trích xuất ROI $128\times128$ (F-18); làm thêm phân tích F-19. \\
+Cần tự trích xuất ROI $128\times128$; làm thêm phân tích theo nhóm nhân khẩu học. \\
 Chọn ngưỡng và checkpoint trên \textbf{val} &
 Mã gốc chọn \code{best_net} theo train accuracy; ngưỡng tại EER tính ngay trên điểm số của test. &
 Tránh rò rỉ dữ liệu test; kết quả khách quan hơn. \\
 \textbf{PyTorch 2.6 + CUDA 12.4}, cố định seed &
 PyTorch~1.10 không hỗ trợ RTX~40-series/Colab; mã gốc không đặt seed. &
 Sai khác số học rất nhỏ; kết quả lặp lại được. \\
-\textbf{Số epoch} khi chạy mã gốc \cothree{}: 300 thay vì 3000 (S2-02) &
+\textbf{Số epoch} khi chạy mã gốc \cothree{}: 300 thay vì 3000 &
 Một phiên Kaggle tối đa 12 giờ, trong khi 3000 epoch cần khoảng 70 giờ (83~s/epoch). &
-EER $0{,}0307\%$, chưa hội tụ; F-09 huấn luyện đủ epoch trên RTX~PRO~6000 hoặc so ở cùng số epoch. \\
+EER $0{,}0307\%$, chưa hội tụ; đồ án sẽ huấn luyện đủ epoch trên RTX~PRO~6000 hoặc so ở cùng số epoch. \\
 Giữ \code{batch_size=1024}; chỉ giảm trên GPU nhỏ &
 Cần khoảng 11,2~GB VRAM, vượt GPU laptop 4--8~GB. &
 Giảm batch làm thay đổi số cặp âm của SupCon; ghi rõ nếu xảy ra. \\

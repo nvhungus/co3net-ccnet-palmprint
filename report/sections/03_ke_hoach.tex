@@ -12,23 +12,23 @@
 Từ Seminar~1 và mã gốc \cothree{}~\cite{yang2023co3net,co3netcode}, nhóm kiểm
 chứng các hạn chế sau và triển khai một hướng cải tiến (Đ2 của Seminar~1):
 \begin{enumerate}
-  \item \textbf{Đánh giá closed-set (F-11, F-14):} \cothree{} dùng chính 600 lòng
+  \item \textbf{Đánh giá closed-set:} \cothree{} dùng chính 600 lòng
   bàn tay tập train làm gallery khiến EER lạc quan ($\approx 0{,}005\%$). Nhóm
   kiểm chứng bằng giao thức \textbf{open-set không trùng người} (ngưỡng trên
   \code{val}) và đánh giá chéo tập Tongji $\leftrightarrow$ 11K Hands.
-  \item \textbf{Mâu thuẫn trọng số $w_2$ và thiếu seed (F-11):} bài báo ghi
+  \item \textbf{Mâu thuẫn trọng số $w_2$ và thiếu seed:} bài báo ghi
   ngược $w_2$ giữa mục~III-C ($0{,}8$) và IV-D ($0{,}2$). Nhóm cố định seed và
   quét $w_2 \in \{0{,}0;\, 0{,}2;\, 0{,}5;\, 0{,}8\}$ qua 3~seeds ($0, 1, 2$).
-  \item \textbf{Cải tiến Đ2 --- mã nhị phân dấu (F-15, F-20):} embedding thực
+  \item \textbf{Cải tiến Đ2 --- mã nhị phân dấu:} embedding thực
   2048 chiều tốn 8~KB/mẫu; nhị phân hóa theo dấu và so khớp Hamming giảm kích
   thước còn 256~byte ($32\times$), đánh giá đánh đổi EER và tốc độ $1:N$.
-  \item \textbf{Hạn chế riêng của CCNet (\code{com_weight}, sai lệch siêu tham số --- F-10, F-12):}
+  \item \textbf{Hạn chế riêng của CCNet (\code{com_weight}, sai lệch siêu tham số):}
   bài báo CCNet~\cite{yang2023ccnet,ccnetcode} chỉ khảo sát trọng số cạnh tranh
   \code{com_weight} ($\omega_c = 0{,}8$, $\omega_s = 0{,}1$) và ablation khối
   cạnh tranh trên giao thức closed-set; đồng thời mã gốc có sai lệch siêu tham
   số so với bài báo mục~IV-A (\code{lr=0.001}, \code{batch_size=1024} thay vì
   $0{,}01$ và $512$) và truyền nhầm \code{data_loader_train} vào vòng validation.
-  Nhóm kiểm chứng lại trên giao thức open-set qua 3~seeds (F-12) để đo đóng
+  Nhóm kiểm chứng lại trên giao thức open-set qua 3~seeds để đo đóng
   góp thực tế của \code{com_weight} và từng thành phần trong khối cạnh tranh.
 \end{enumerate}
 
@@ -42,20 +42,19 @@ chứng các hạn chế sau và triển khai một hướng cải tiến (Đ2 c
 \caption{Danh mục các thí nghiệm dự kiến cho đồ án cuối kỳ.}
 \label{tab:planned-experiments}
 \small
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.11\linewidth}
-                             >{\raggedright\arraybackslash}p{0.27\linewidth}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.30\linewidth}
                              >{\raggedright\arraybackslash}X
-                             >{\raggedright\arraybackslash}p{0.13\linewidth}}
+                             >{\raggedright\arraybackslash}p{0.15\linewidth}}
 \toprule
-\textbf{Mã} & \textbf{Thí nghiệm} & \textbf{Mục tiêu và cấu hình chính} & \textbf{Phụ trách} \\
+\textbf{Thí nghiệm} & \textbf{Mục tiêu và cấu hình chính} & \textbf{Phụ trách} \\
 \midrule
-F-08 & Baseline Fusion Code & Mốc thủ công trên tập test open-set Tongji. & M6 Phúc \\
-F-09, F-10 & Tái lập \cothree{} \& CCNet & Giao thức gốc Tongji (600 lớp, $0{,}8{:}0{,}2$) đối chiếu S2-02/03. & M3, M5 \\
-F-11 & Open-set \& quét $w_2$ (\cothree{}) & Chia tập theo người, $w_2 \in \{0; 0{,}2; 0{,}5; 0{,}8\}$, 3 seeds. & M4 Duy Bảo \\
-F-12 & Open-set \& ablation (CCNet) & Giao thức open-set và tách khối cạnh tranh, 3 seeds. & M5 Đạt \\
-F-13 & Bootstrap CI 95\% & Khoảng tin cậy theo đối tượng cho mọi bảng EER. & M2 Khoa \\
-F-14, F-19 & Cross-dataset \& nhân khẩu học & Tongji $\leftrightarrow$ 11K Hands; EER theo giới tính, tuổi, màu da. & M1 Hùng \\
-F-15, F-20 & Cải tiến Đ2 \& chi phí $1:N$ & So sánh thực vs. nhị phân (Hamming), bộ nhớ và tốc độ $1:N$. & M1 Hùng \\
+Baseline Fusion Code & Mốc thủ công trên tập test open-set Tongji. & M6 Phúc \\
+Tái lập \cothree{} \& CCNet & Giao thức gốc Tongji (600 lớp, $0{,}8{:}0{,}2$), đối chiếu kết quả chạy mã gốc. & M3, M5 \\
+Open-set \& quét $w_2$ (\cothree{}) & Chia tập theo người, $w_2 \in \{0; 0{,}2; 0{,}5; 0{,}8\}$, 3 seeds. & M4 Duy Bảo \\
+Open-set \& ablation (CCNet) & Giao thức open-set và tách khối cạnh tranh, 3 seeds. & M5 Đạt \\
+Bootstrap CI 95\% & Khoảng tin cậy theo đối tượng cho mọi bảng EER. & M2 Khoa \\
+Cross-dataset \& nhân khẩu học & Tongji $\leftrightarrow$ 11K Hands; EER theo giới tính, tuổi, màu da. & M1 Hùng \\
+Cải tiến Đ2 \& chi phí $1:N$ & So sánh thực vs. nhị phân (Hamming), bộ nhớ và tốc độ $1:N$. & M1 Hùng \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -95,8 +94,8 @@ trong \code{url.txt}), không đăng lên mạng xã hội.
 Hạn nộp đồ án là 15/01/2027; nhóm đặt mục tiêu hoàn tất và nộp trước ngày 12/01.
 Lịch được rút ngắn vì RTX~PRO~6000 (96~GB) chạy được cấu hình gốc batch 1024 mà không
 phải chia nhỏ batch, nên các lần huấn luyện dài cần ít phiên Kaggle hơn T4. Mỗi việc
-trong Bảng~\ref{tab:timeline} là một task trong \code{ASSIGNMENT.md} (mã F-xx) và
-có một Issue trên GitHub. Thứ tự đi theo quan hệ phụ thuộc: module dữ liệu, lớp
+trong Bảng~\ref{tab:timeline} ứng với một task trong \code{ASSIGNMENT.md} và
+một Issue trên GitHub. Thứ tự đi theo quan hệ phụ thuộc: module dữ liệu, lớp
 Gabor và hàm mất mát phải xong trước khi lắp hai mô hình; hai mô hình phải tái lập
 được kết quả theo giao thức gốc trước khi làm các thí nghiệm kiểm chứng hạn chế và
 cải tiến. Các lần huấn luyện dài được bắt đầu ngay khi vòng huấn luyện chạy được,
@@ -114,17 +113,18 @@ song song với việc viết báo cáo.
 \toprule
 \textbf{\#} & \textbf{Thời gian} & \textbf{Việc chính (người làm)} & \textbf{Mốc kiểm tra} \\
 \midrule
-0 & 16--31/12/2026 & S2-01 đến S2-16: dữ liệu, chia tập, chạy mã gốc, bảng đối
-chiếu, interface, giao thức, môi trường, báo cáo Seminar~2 (cả nhóm) &
+0 & 16--31/12/2026 & Seminar~2: dữ liệu, chia tập, chạy mã gốc, bảng đối
+chiếu, interface, giao thức, môi trường, báo cáo (cả nhóm) &
 Nộp Seminar~2, gắn tag \code{seminar2} \\
-1 & 01--03/01/2027 & F-01 đọc dữ liệu (M1), F-02 lớp Gabor (M6), F-05 hàm mất
-mát (M4), F-07 so khớp và đánh giá (M2), F-08 baseline Fusion Code (M6) &
+1 & 01--03/01/2027 & Đọc dữ liệu (M1), lớp Gabor (M6), hàm mất
+mát (M4), so khớp và đánh giá (M2), baseline Fusion Code (M6) &
 Mỗi module có unit test; EER của Fusion Code \\
-2 & 04--05/01 & F-03 \cothree{} (M3), F-04 CCNet (M5), F-06 vòng huấn luyện (M4);
-bắt đầu F-09, F-10 trên RTX~PRO~6000 & Chạy thử 1 epoch; số tham số khớp mã gốc \\
-3 & 06--09/01 & F-09, F-10 (M3, M5); F-11 (M4), F-12 (M5), F-13 (M2); F-14,
-F-15, F-19, F-20 (M1) & EER so với bài báo và mã gốc; bảng 3 seed \\
-4 & 10--12/01 & F-16 video demo (M2), F-17 báo cáo cuối kỳ và README (M1); cả
+2 & 04--05/01 & Mô hình \cothree{} (M3), CCNet (M5), vòng huấn luyện (M4);
+bắt đầu huấn luyện tái lập trên RTX~PRO~6000 & Chạy thử 1 epoch; số tham số khớp mã gốc \\
+3 & 06--09/01 & Tái lập hai mô hình (M3, M5); open-set và quét $w_2$ (M4),
+open-set và ablation CCNet (M5), bootstrap (M2); đánh giá chéo, nhân khẩu học, cải
+tiến Đ2 và chi phí $1:N$ (M1) & EER so với bài báo và mã gốc; bảng 3 seed \\
+4 & 10--12/01 & Video demo (M2), báo cáo cuối kỳ và README (M1); cả
 nhóm ký bảng phân công & Nộp đồ án 12/01, gắn tag \code{final} \\
 \bottomrule
 \end{tabularx}
@@ -151,7 +151,7 @@ thuộc giai đoạn đồ án (Bảng~\ref{tab:risks}).
 \midrule
 Thiếu bộ dữ liệu thứ hai (IITD bị từ chối, PolyU không còn trang tải) &
 Đã xảy ra & Dùng 11K Hands, tự cắt ROI (FTE 0,85\%); nêu rõ khác biệt tiền xử lý
-khi phân tích F-14. \\
+khi phân tích đánh giá chéo. \\
 Mã gốc lỗi với thư viện mới và có lỗi sẵn (\code{resample}, \code{type=str},
 checkpoint chọn theo train) & Đã xảy ra & Patch trong \code{third_party/patches/};
 ghi vào bảng đối chiếu; mã nhóm đặt seed, chọn checkpoint trên val. \\
@@ -160,7 +160,7 @@ mỗi tuần, 12 giờ mỗi phiên & Cao & Huấn luyện chính trên RTX~PRO~
 dự phòng; checkpoint lưu cả optimizer để chạy tiếp; nếu phải giảm epoch thì ghi là
 thay đổi so với bài báo. \\
 EER quá nhỏ: một lỗi genuine trên test Tongji đã bằng 0,0083\% & Cao &
-Bootstrap theo người (F-13), 3 seed; báo cáo FAR, FRR tại ngưỡng chọn trên val. \\
+Bootstrap theo người, 3 seed; báo cáo FAR, FRR tại ngưỡng chọn trên val. \\
 Lộ dữ liệu sinh trắc (mã gốc ghi ảnh các ca sai ra đĩa) & Trung bình & Ghi kết quả
 ra thư mục git bỏ qua; làm mờ ảnh trong báo cáo và video; không dùng 11K Hands
 trong video. \\
