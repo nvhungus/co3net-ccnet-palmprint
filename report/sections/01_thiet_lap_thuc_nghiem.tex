@@ -140,7 +140,7 @@ chỉ dùng cho học tập và trích dẫn bài báo gốc. \\
 Bộ thứ hai: đánh giá chéo (F-14), nhân khẩu học (F-19) &
 11\,076 ảnh cả bàn tay; dùng 5\,396 ảnh mặt lòng bàn tay của 375 bàn tay,
 189 người, 1 phiên &
-Nhóm tự cắt ROI $128\times128$; 46 ảnh (0,85\%) không cắt được (FTE).
+Nhóm tự cắt ROI $128\times128$; 46 ảnh (0,85\%) không cắt được (FTE), nên còn 373 bàn tay của 188 người.
 Trang chính thức ghi ``free for reasonable academic fair use'', không có
 giấy phép chính thức; nhóm áp dụng cùng quy tắc như Tongji. \\
 \bottomrule
@@ -283,13 +283,17 @@ thử (M4: RTX~4060 8~GB; M3: RTX~3060 6~GB; M1: RTX~3050~Ti 4~GB; M5 và M6:
 RTX~3050 4~GB), còn M2 sử dụng trực tiếp Kaggle Tesla~T4 (16~GB). Do
 \code{batch_size=1024} cần khoảng 11,2~GB VRAM, các lần huấn luyện chính của
 đồ án sẽ chạy trên Kaggle \textbf{RTX~PRO~6000 Blackwell (96~GB)} của M1, với
-Kaggle Tesla~T4 (16~GB) và Colab (T4 15~GB) làm phương án dự phòng.
+Kaggle Tesla~T4 (16~GB) và Colab (T4 15~GB) làm phương án dự phòng. GPU Blackwell
+cần PyTorch từ 2.7 với CUDA~12.8 trở lên, nên các lần chạy trên RTX~PRO~6000 sẽ dùng
+một môi trường riêng, ghi phiên bản kèm từng kết quả.
 
-Để bảo đảm tái lập (mã gốc không đặt seed), mọi lần chạy gọi
-\code{palmrec.utils.set_seed} cố định \code{random}, \code{numpy},
+Để bảo đảm tái lập (mã gốc không đặt seed), khi chạy mã của nhóm,
+hàm \code{set_seed} cố định \code{random}, \code{numpy},
 \code{torch} với \code{cudnn.deterministic=True}: dùng \code{seed=42} khi
 phát triển và \code{seed} $\in \{0, 1, 2\}$ (trung bình $\pm$ độ lệch chuẩn)
-cho kết quả cuối.
+cho kết quả cuối. Riêng các lần chạy mã gốc ở Seminar~2 dùng môi trường khác và không
+đặt seed: CO3Net (S2-02) chạy trên môi trường có sẵn của Kaggle (Python~3.13.16,
+PyTorch~2.11.0+cu130), CCNet (S2-03) dùng PyTorch~2.14+cu130.
 
 % ----------------------------------------------------------
 \subsection{Thay đổi so với bài báo}
@@ -307,14 +311,14 @@ cho kết quả cuối.
 \toprule
 \textbf{Thay đổi} & \textbf{Lý do} & \textbf{Ảnh hưởng dự kiến} \\
 \midrule
-Bổ sung giao thức \textbf{open-set không trùng người} bên cạnh giao thức gốc (F-09, F-10) &
+Bổ sung giao thức \textbf{open-set không trùng người} bên cạnh giao thức gốc (F-11, F-12) &
 Giao thức gốc dùng cùng 600 lòng bàn tay cho train và test; cần đánh giá người dùng mới. &
 EER open-set cao hơn giao thức gốc, phản ánh năng lực tổng quát hóa. \\
 Dùng \textbf{11K Hands} thay IITD (cross-dataset) &
 IITD không được cấp quyền; 11K Hands công khai và có nhãn nhân khẩu học. &
 Cần tự trích xuất ROI $128\times128$ (F-18); làm thêm phân tích F-19. \\
 Chọn ngưỡng và checkpoint trên \textbf{val} &
-Mã gốc chọn \code{best_net} theo train accuracy và tối ưu EER trên test. &
+Mã gốc chọn \code{best_net} theo train accuracy; ngưỡng tại EER tính ngay trên điểm số của test. &
 Tránh rò rỉ dữ liệu test; kết quả khách quan hơn. \\
 \textbf{PyTorch 2.6 + CUDA 12.4}, cố định seed &
 PyTorch~1.10 không hỗ trợ RTX~40-series/Colab; mã gốc không đặt seed. &

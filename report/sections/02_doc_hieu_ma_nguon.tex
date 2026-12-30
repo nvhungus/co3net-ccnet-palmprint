@@ -147,7 +147,7 @@ huấn luyện (số dòng chi tiết ghi trong bảng đối chiếu, mục~8--
 \Writer{M5 Đạt}{M3 Gia Bảo}
 
 CCNet~\cite{yang2023ccnet} cũng gồm ba nhánh (\code{CompetitiveBlock_Mul_Ord_Comp} trong
-\code{models/ccnet.py}) với lớp \code{GaborConv2d} học được~\cite{fei2019featureem},
+\code{models/ccnet.py}) với lớp \code{GaborConv2d} học được~\cite{liang2021compnet},
 nhưng khác \cothree{} ở ba điểm:
 \begin{itemize}
   \item \textbf{Đặc trưng bậc 1 và bậc 2.} \code{gabor_conv2d} tạo bản đồ
@@ -197,7 +197,7 @@ gradient truyền tới các tham số. Bốn điểm bài báo không nêu ho�
   \code{stride=3} không có tác dụng. Với stride 3, đầu vào lớp FC chỉ còn 5\,232 thay vì
   13\,152 giá trị và mạng sẽ lỗi.
 \end{itemize}
-Lớp \code{gabor.py} của nhóm mặc định theo mã gốc, với tuỳ chọn học $\theta,\psi$ để
+Lớp \code{gabor.py} của nhóm (F-02) sẽ mặc định theo mã gốc, với tuỳ chọn học $\theta,\psi$ để
 làm ablation.
 
 % ----------------------------------------------------------
