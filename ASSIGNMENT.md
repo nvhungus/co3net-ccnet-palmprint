@@ -103,7 +103,7 @@ F-15, F-19, F-20, owner M1**. They start only after the reproduction tasks
 | ID | Issue | Task | Owner | Reviewer | Depends on | Definition of Done | Due | Status |
 |---|---|---|---|---|---|---|---|---|
 | F-21 | #74 | Kaggle RTX PRO 6000 (Blackwell) environment: PyTorch ≥ 2.7 + CUDA 12.8, `requirements-lock-kaggle.txt` | M4 | M1 | S2-13 | Versions and `get_device_capability() == (12, 0)` recorded in `docs/environment.md`; forward + backward at batch 1024 on the GPU; laptops keep `requirements-lock.txt` | 2027-01-02 | todo |
-| F-01 | #75 | `PalmprintDataset` (ROI loading, transforms, two real views per identity) | M1 | M1 (self-review) | S2-12 | Unit test with a fake folder; matches mapping rows 1–2 | 2027-01-03 | todo |
+| F-01 | #75 | `PalmprintDataset` (ROI loading, transforms, two real views per identity) | M1 | M1 (self-review) | S2-12 | Unit test with a fake folder; matches mapping rows 1–2 | 2027-01-03 | review |
 | F-02 | #76 | Learnable Gabor layer `gabor.py` | M6 | M1 | S2-10 | Unit test: output shape, zero-mean kernel if adopted, gradients flow | 2027-01-02 | todo |
 | F-03 | #77 | CO3Net re-implementation `co3net.py` | M3 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-04 | todo |
 | F-04 | #78 | CCNet re-implementation `ccnet.py` | M5 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-04 | todo |
