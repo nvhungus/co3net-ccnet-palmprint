@@ -42,13 +42,14 @@ on every PR.
 | `data/`, `splits/`, `scripts/prepare_data.py`, `scripts/make_splits.py`, `src/palmrec/data/` | M1 Hùng | M2 Khoa |
 | `src/palmrec/matching.py`, `src/palmrec/metrics.py`, `scripts/evaluate.py`, `scripts/demo.py`, `results/` | M2 Khoa | M1 Hùng |
 | `src/palmrec/models/co3net.py`, `configs/co3net_*.yaml` | M3 Gia Bảo | M6 Phúc |
-| `src/palmrec/losses.py`, `scripts/train.py`, `src/palmrec/utils/`, `configs/default.yaml`, `requirements.txt`, `pyproject.toml` | M4 Duy Bảo | M5 Đạt |
+| `src/palmrec/losses.py`, `scripts/train.py`, `src/palmrec/utils/`, `configs/default.yaml`, `requirements.txt`, `requirements-lock*.txt`, `pyproject.toml` | M4 Duy Bảo | M5 Đạt |
 | `src/palmrec/models/ccnet.py`, `configs/ccnet_*.yaml` | M5 Đạt | M4 Duy Bảo |
 | `src/palmrec/models/gabor.py`, `baselines/` | M6 Phúc | M3 Gia Bảo |
 | `src/palmrec/models/__init__.py` (model interface) | M4 Duy Bảo | M3 Gia Bảo **and** M5 Đạt |
 | `third_party/` (submodule pointers, patches) | M1 Hùng | M3 Gia Bảo / M5 Đạt |
 | `docs/code_paper_mapping.md` | rows per §3 | M3 Gia Bảo / M5 Đạt |
 | `README.md`, `ASSIGNMENT.md`, `CONTRIBUTING.md`, `.github/` | M1 Hùng | M2 Khoa |
+| `report_final/` (integration; chapters per §4) | M1 Hùng | chapter writers |
 
 Tests live next to what they test: whoever owns a module owns its tests in
 `tests/`.
@@ -99,28 +100,51 @@ demographic evaluation, an improvement of the original method): **F-14,
 F-15, F-19, F-20, owner M1**. They start only after the reproduction tasks
 (F-09, F-10) are done; the bonus cannot raise the total above 100 %.
 
-| ID | Task | Owner | Reviewer | Depends on | Definition of Done |
-|---|---|---|---|---|---|
-| F-01 | `PalmprintDataset` (ROI loading, transforms, two real views per identity) | M1 | M1 (self-review) | S2-12 | Unit test with a fake folder; matches mapping rows 1–2 |
-| F-02 | Learnable Gabor layer `gabor.py` | M6 | M1 | S2-10 | Unit test: output shape, zero-mean kernel if adopted, gradients flow |
-| F-03 | CO3Net re-implementation `co3net.py` | M3 | M1 | F-02 | Forward pass test; parameter count compared with the paper |
-| F-04 | CCNet re-implementation `ccnet.py` | M5 | M1 | F-02 | Forward pass test; parameter count compared with the paper |
-| F-05 | Losses: margin head + SupCon `losses.py` | M4 | M1 | S2-10 | Unit tests on toy batches |
-| F-06 | Training loop `train.py` (seed, checkpoints, W&B, score dump) | M4 | M1 | F-01, F-05 | 1-epoch smoke run on a tiny subset |
-| F-07 | Matching + checkpoint evaluation mode | M2 | M1 | S2-11 | Produces `scores_val.npz`, `scores_test.npz` |
-| F-08 | Fusion Code baseline implementation + scores | M6 | M1 | S2-14, S2-12 | EER on the test split in `results/fusion_code/` |
-| F-09 | Reproduce CO3Net (original protocol) with our code | M3 | M1 | F-03, F-06 | EER vs. paper and vs. S2-02 in `results/` |
-| F-10 | Reproduce CCNet (original protocol) with our code | M5 | M1 | F-04, F-06 | EER vs. paper and vs. S2-03 in `results/` |
-| F-11 | Open-set protocol experiment + `w2` sweep (CO3Net) | M4 | M1 | F-09 | Results table, seeds 0–2 |
-| F-12 | Open-set protocol experiment (CCNet) + ablation of the competition block | M5 | M1 | F-10 | Results table, seeds 0–2 |
-| F-13 | Bootstrap confidence intervals by identity | M2 | M1 | F-07 | CI for every EER in the final tables |
-| F-14 | Cross-dataset test Tongji ↔ 11K Hands (train on one, test on the other, both directions) | M1 | M1 (self-review) | F-09, F-10, F-18 | Results table |
-| F-15 | Improvement from Seminar 1, **Đ2: binary codes** (sign-binarised embeddings matched with the Hamming distance; chosen over Đ3 phase because it needs no new architecture and addresses the template-size / 1:N-cost limitation) | M1 | M1 (self-review) | F-09, F-10 | EER and FNMR@FMR of real-valued vs. binary templates (seeds 0–2, bootstrap CI), template size in bytes; short analysis linked to the limitation it addresses |
-| F-16 | Demo video recording and editing | M2 | M1 | F-07 | Video with blurred biometric regions |
-| F-17 | Final report integration, README final state | M1 | M1 (self-review) | all | Submission package |
-| F-18 | 11K Hands palm ROI extraction (palmar images only) + rewrite of `splits/11khands` to the ROI paths (the list file `data/11khands_all.txt` was done in S2-12) | M1 | M1 (self-review) | S2-01, S2-12 | Script in `scripts/`; ROI 128 × 128 grayscale; failure rate and dropped images reported; blurred sample sheet checked by the reviewer (not committed) |
-| F-19 | Demographic analysis on 11K Hands: EER and FNMR@FMR per gender, age group and skin colour (`HandInfo.csv`), with bootstrap CI by identity. Models trained on Tongji (F-14, direction Tongji → 11K) and evaluated on **all 189** 11K Hands subjects, because the 11K test split alone is too small (38 subjects: 10 male, 3 dark skin, 1 over 35) | M1 | M1 (self-review) | F-13, F-14, F-18 | Table per group with number of subjects / genuine / impostor pairs and 95 % CI (subject-level counts on 2026-12-26: 128 female / 61 male; skin 110 medium, 60 fair, 14 dark, 5 very fair); groups too small for a conclusion are flagged; no image in the report |
-| F-20 | 1:N matching cost: identification time and template memory vs. number of enrolled identities (10² … 10⁴, replicated embeddings), real-valued vs. binary templates (F-15) | M1 | M1 (self-review) | F-07, F-15 | Script in `scripts/`, plot + table in `results/`, hardware and library versions noted (CPU) |
+| ID | Issue | Task | Owner | Reviewer | Depends on | Definition of Done | Due | Status |
+|---|---|---|---|---|---|---|---|---|
+| F-21 | #73 | Kaggle RTX PRO 6000 (Blackwell) environment: PyTorch ≥ 2.7 + CUDA 12.8, `requirements-lock-kaggle.txt` | M4 | M1 | S2-13 | Versions and `get_device_capability() == (12, 0)` recorded in `docs/environment.md`; forward + backward at batch 1024 on the GPU; laptops keep `requirements-lock.txt` | 2027-01-03 | todo |
+| F-01 | #74 | `PalmprintDataset` (ROI loading, transforms, two real views per identity) | M1 | M1 (self-review) | S2-12 | Unit test with a fake folder; matches mapping rows 1–2 | 2027-01-03 | todo |
+| F-02 | #75 | Learnable Gabor layer `gabor.py` | M6 | M1 | S2-10 | Unit test: output shape, zero-mean kernel if adopted, gradients flow | 2027-01-03 | todo |
+| F-03 | #76 | CO3Net re-implementation `co3net.py` | M3 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-05 | todo |
+| F-04 | #77 | CCNet re-implementation `ccnet.py` | M5 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-05 | todo |
+| F-05 | #78 | Losses: margin head + SupCon `losses.py` | M4 | M1 | S2-10 | Unit tests on toy batches | 2027-01-03 | todo |
+| F-06 | #79 | Training loop `train.py` (seed, checkpoints, W&B, score dump) | M4 | M1 | F-01, F-05, F-21 | 1-epoch smoke run on a tiny subset | 2027-01-05 | todo |
+| F-07 | #80 | Matching + checkpoint evaluation mode | M2 | M1 | S2-11 | Produces `scores_val.npz`, `scores_test.npz` | 2027-01-03 | todo |
+| F-08 | #81 | Fusion Code baseline implementation + scores | M6 | M1 | S2-14, S2-12 | EER on the test split in `results/fusion_code/` | 2027-01-03 | todo |
+| F-09 | #82 | Reproduce CO3Net (original protocol) with our code | M3 | M1 | F-03, F-06 | EER vs. paper and vs. S2-02 in `results/` | 2027-01-09 | todo |
+| F-10 | #83 | Reproduce CCNet (original protocol) with our code | M5 | M1 | F-04, F-06 | EER vs. paper and vs. S2-03 in `results/` | 2027-01-09 | todo |
+| F-11 | #84 | Open-set protocol experiment + `w2` sweep (CO3Net) | M4 | M1 | F-09 | Results table, seeds 0–2 | 2027-01-09 | todo |
+| F-12 | #85 | Open-set protocol experiment (CCNet) + ablation of the competition block | M5 | M1 | F-10 | Results table, seeds 0–2 | 2027-01-09 | todo |
+| F-13 | #86 | Bootstrap confidence intervals by identity | M2 | M1 | F-07 | CI for every EER in the final tables | 2027-01-09 | todo |
+| F-14 | #87 | Cross-dataset test Tongji ↔ 11K Hands (train on one, test on the other, both directions) | M1 | M1 (self-review) | F-09, F-10, F-18 | Results table | 2027-01-09 | todo |
+| F-15 | #88 | Improvement from Seminar 1, **Đ2: binary codes** (sign-binarised embeddings matched with the Hamming distance; chosen over Đ3 phase because it needs no new architecture and addresses the template-size / 1:N-cost limitation) | M1 | M1 (self-review) | F-09, F-10 | EER and FNMR@FMR of real-valued vs. binary templates (seeds 0–2, bootstrap CI), template size in bytes; short analysis linked to the limitation it addresses | 2027-01-09 | todo |
+| F-16 | #89 | Demo video recording and editing | M2 | M1 | F-07 | Video with blurred biometric regions | 2027-01-11 | todo |
+| F-17 | #90 | Final report integration, README final state | M1 | M1 (self-review) | all | Submission package | 2027-01-12 | todo |
+| F-18 | #26 | 11K Hands palm ROI extraction (palmar images only) + rewrite of `splits/11khands` to the ROI paths (the list file `data/11khands_all.txt` was done in S2-12) | M1 | M1 (self-review) | S2-01, S2-12 | Script in `scripts/`; ROI 128 × 128 grayscale; failure rate and dropped images reported; blurred sample sheet checked by the reviewer (not committed) | 2026-12-26 | done |
+| F-19 | #91 | Demographic analysis on 11K Hands: EER and FNMR@FMR per gender, age group and skin colour (`HandInfo.csv`), with bootstrap CI by identity. Models trained on Tongji (F-14, direction Tongji → 11K) and evaluated on **all 189** 11K Hands subjects, because the 11K test split alone is too small (38 subjects: 10 male, 3 dark skin, 1 over 35) | M1 | M1 (self-review) | F-13, F-14, F-18 | Table per group with number of subjects / genuine / impostor pairs and 95 % CI (subject-level counts on 2026-12-26: 128 female / 61 male; skin 110 medium, 60 fair, 14 dark, 5 very fair); groups too small for a conclusion are flagged; no image in the report | 2027-01-09 | todo |
+| F-20 | #92 | 1:N matching cost: identification time and template memory vs. number of enrolled identities (10² … 10⁴, replicated embeddings), real-valued vs. binary templates (F-15) | M1 | M1 (self-review) | F-07, F-15 | Script in `scripts/`, plot + table in `results/`, hardware and library versions noted (CPU) | 2027-01-09 | todo |
+
+### Final-project report (folder `report_final/`, Issue #72)
+
+The final report is written in `report_final/` (same template as the
+seminars); `report/` stays as the Seminar 2 version (tag `seminar2`). Every
+chapter is its own PR with `Refs #72` on a branch `docs/72-<chapter>`. The
+lead merges; the peer reader comments before the merge.
+
+| Chapter (final-project brief) | Writer(s) | Peer reader | Due |
+|---|---|---|---|
+| 1 Problem and motivation: 1:1 vs 1:N, closed vs open set, one real example of our own (§2.1) | M2 | M6 | 2027-01-05 |
+| 2 Prior approaches: ≥ 2 methods, idea, limitation, practical consequence (§2.1) | M6 | M2 | 2027-01-05 |
+| 3 Main contributions: theory / technique / experiment, what is new (§2.1) | M3 (CO3Net), M5 (CCNet) | M5 / M3 | 2027-01-05 |
+| 5 Experiments of the papers: data, protocol, metrics, reported results (§2.1) | M2 | M1 | 2027-01-05 |
+| 6 Link to the book chapter (§2.1) | M6 | M1 | 2027-01-05 |
+| 4 Method: notation and formal problem, **our own enrolment + recognition diagram**, every component and why, theory, time / memory / template size / 1:N cost (§2.1) | M3, M5 (models), M4 (losses), M1 (diagram, complexity) | M2 | 2027-01-09 |
+| 7 Assessment: ≥ 2 strengths with evidence, ≥ 2 testable limitations, ≥ 1 improvement, our view (§2.2) | M1, M4 | M5 | 2027-01-09 |
+| 8 Reproduction setup (§3.1) | M1, M4 | M2 | 2027-01-09 |
+| 9 Code analysis: code vs formulas, omitted details, design reasons, effect of removing a part (§3.2) | M3, M5 | M6 | 2027-01-09 |
+| 10 Results vs the papers: relative difference, ROC/DET, CMC / Rank-1, ISO/IEC 19795-1 terms, FTE, explanations (§3.3) | M2 + owner of each experiment | M1 | 2027-01-10 |
+| 11 Bonus: ablation, `w2` sweep, cross-dataset, demographics, binary codes, 1:N cost (§3.4) | M1, M4, M5 | M3 | 2027-01-10 |
+| Appendix: assignment with completion rate and signatures of all six members, AI declaration, response to feedback (§5) | M1 | everyone | 2027-01-12 |
 
 ## 5. Timeline
 
@@ -163,6 +187,7 @@ start as soon as F-06 works.
 | 2026-12-16 | Initial assignment | M1 (pending team sign-off) |
 | 2026-12-26 | Review rule: the lead (M1) reviews and merges every PR; the lead's own PRs are self-reviewed. Former review pairs become "asked for comments" (§2); task reviewers in §3–§4 updated | M1 |
 | 2026-12-26 | Extension tasks: added F-19 (demographic analysis on 11K Hands) and F-20 (1:N matching cost); F-15 fixed to Đ2 (binary codes) and moved from M6 to M1; all extension tasks (F-14, F-15, F-19, F-20) owned by M1 | M1 |
+| 2027-01-01 | Final project: Issue numbers, due dates and status added to §4; new task F-21 (Kaggle Blackwell environment, M4; F-06 now depends on it); final-report chapter allocation added (Issue #72) | M1 |
 
 ## 8. Sign-off (Issue #18)
 
