@@ -102,22 +102,22 @@ F-15, F-19, F-20, owner M1**. They start only after the reproduction tasks
 
 | ID | Issue | Task | Owner | Reviewer | Depends on | Definition of Done | Due | Status |
 |---|---|---|---|---|---|---|---|---|
-| F-21 | #74 | Kaggle RTX PRO 6000 (Blackwell) environment: PyTorch ≥ 2.7 + CUDA 12.8, `requirements-lock-kaggle.txt` | M4 | M1 | S2-13 | Versions and `get_device_capability() == (12, 0)` recorded in `docs/environment.md`; forward + backward at batch 1024 on the GPU; laptops keep `requirements-lock.txt` | 2027-01-03 | todo |
+| F-21 | #74 | Kaggle RTX PRO 6000 (Blackwell) environment: PyTorch ≥ 2.7 + CUDA 12.8, `requirements-lock-kaggle.txt` | M4 | M1 | S2-13 | Versions and `get_device_capability() == (12, 0)` recorded in `docs/environment.md`; forward + backward at batch 1024 on the GPU; laptops keep `requirements-lock.txt` | 2027-01-02 | todo |
 | F-01 | #75 | `PalmprintDataset` (ROI loading, transforms, two real views per identity) | M1 | M1 (self-review) | S2-12 | Unit test with a fake folder; matches mapping rows 1–2 | 2027-01-03 | todo |
-| F-02 | #76 | Learnable Gabor layer `gabor.py` | M6 | M1 | S2-10 | Unit test: output shape, zero-mean kernel if adopted, gradients flow | 2027-01-03 | todo |
-| F-03 | #77 | CO3Net re-implementation `co3net.py` | M3 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-05 | todo |
-| F-04 | #78 | CCNet re-implementation `ccnet.py` | M5 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-05 | todo |
+| F-02 | #76 | Learnable Gabor layer `gabor.py` | M6 | M1 | S2-10 | Unit test: output shape, zero-mean kernel if adopted, gradients flow | 2027-01-02 | todo |
+| F-03 | #77 | CO3Net re-implementation `co3net.py` | M3 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-04 | todo |
+| F-04 | #78 | CCNet re-implementation `ccnet.py` | M5 | M1 | F-02 | Forward pass test; parameter count compared with the paper | 2027-01-04 | todo |
 | F-05 | #79 | Losses: margin head + SupCon `losses.py` | M4 | M1 | S2-10 | Unit tests on toy batches | 2027-01-03 | todo |
 | F-06 | #80 | Training loop `train.py` (seed, checkpoints, W&B, score dump) | M4 | M1 | F-01, F-05, F-21 | 1-epoch smoke run on a tiny subset | 2027-01-05 | todo |
 | F-07 | #81 | Matching + checkpoint evaluation mode | M2 | M1 | S2-11 | Produces `scores_val.npz`, `scores_test.npz` | 2027-01-03 | todo |
-| F-08 | #82 | Fusion Code baseline implementation + scores | M6 | M1 | S2-14, S2-12 | EER on the test split in `results/fusion_code/` | 2027-01-03 | todo |
-| F-09 | #83 | Reproduce CO3Net (original protocol) with our code | M3 | M1 | F-03, F-06 | EER vs. paper and vs. S2-02 in `results/` | 2027-01-09 | todo |
-| F-10 | #84 | Reproduce CCNet (original protocol) with our code | M5 | M1 | F-04, F-06 | EER vs. paper and vs. S2-03 in `results/` | 2027-01-09 | todo |
+| F-08 | #82 | Fusion Code baseline implementation + scores | M6 | M1 | S2-14, S2-12 | EER on the test split in `results/fusion_code/` | 2027-01-04 | todo |
+| F-09 | #83 | Reproduce CO3Net (original protocol) with our code | M3 | M1 | F-03, F-06 | EER vs. paper and vs. S2-02 in `results/` | 2027-01-07 | todo |
+| F-10 | #84 | Reproduce CCNet (original protocol) with our code | M5 | M1 | F-04, F-06 | EER vs. paper and vs. S2-03 in `results/` | 2027-01-07 | todo |
 | F-11 | #85 | Open-set protocol experiment + `w2` sweep (CO3Net) | M4 | M1 | F-09 | Results table, seeds 0–2 | 2027-01-09 | todo |
 | F-12 | #86 | Open-set protocol experiment (CCNet) + ablation of the competition block | M5 | M1 | F-10 | Results table, seeds 0–2 | 2027-01-09 | todo |
-| F-13 | #87 | Bootstrap confidence intervals by identity | M2 | M1 | F-07 | CI for every EER in the final tables | 2027-01-09 | todo |
-| F-14 | #88 | Cross-dataset test Tongji ↔ 11K Hands (train on one, test on the other, both directions) | M1 | M1 (self-review) | F-09, F-10, F-18 | Results table | 2027-01-09 | todo |
-| F-15 | #89 | Improvement from Seminar 1, **Đ2: binary codes** (sign-binarised embeddings matched with the Hamming distance; chosen over Đ3 phase because it needs no new architecture and addresses the template-size / 1:N-cost limitation) | M1 | M1 (self-review) | F-09, F-10 | EER and FNMR@FMR of real-valued vs. binary templates (seeds 0–2, bootstrap CI), template size in bytes; short analysis linked to the limitation it addresses | 2027-01-09 | todo |
+| F-13 | #87 | Bootstrap confidence intervals by identity | M2 | M1 | F-07 | CI for every EER in the final tables | 2027-01-06 | todo |
+| F-14 | #88 | Cross-dataset test Tongji ↔ 11K Hands (train on one, test on the other, both directions) | M1 | M1 (self-review) | F-09, F-10, F-18 | Results table | 2027-01-08 | todo |
+| F-15 | #89 | Improvement from Seminar 1, **Đ2: binary codes** (sign-binarised embeddings matched with the Hamming distance; chosen over Đ3 phase because it needs no new architecture and addresses the template-size / 1:N-cost limitation) | M1 | M1 (self-review) | F-09, F-10 | EER and FNMR@FMR of real-valued vs. binary templates (seeds 0–2, bootstrap CI), template size in bytes; short analysis linked to the limitation it addresses | 2027-01-08 | todo |
 | F-16 | #90 | Demo video recording and editing | M2 | M1 | F-07 | Video with blurred biometric regions | 2027-01-11 | todo |
 | F-17 | #91 | Final report integration, README final state | M1 | M1 (self-review) | all | Submission package | 2027-01-12 | todo |
 | F-18 | #26 | 11K Hands palm ROI extraction (palmar images only) + rewrite of `splits/11khands` to the ROI paths (the list file `data/11khands_all.txt` was done in S2-12) | M1 | M1 (self-review) | S2-01, S2-12 | Script in `scripts/`; ROI 128 × 128 grayscale; failure rate and dropped images reported; blurred sample sheet checked by the reviewer (not committed) | 2026-12-26 | done |
@@ -156,10 +156,14 @@ start as soon as F-06 works.
 | Phase | Dates | Milestone |
 |---|---|---|
 | 0 | 2026-12-16 → 2026-12-31 | S2-01 … S2-16 done; **Seminar 2 submission** (tag `seminar2`) |
-| 1 | 2027-01-01 → 2027-01-03 | F-01, F-02, F-05, F-07, F-08 (unit tests; Fusion Code EER) |
-| 2 | 2027-01-04 → 2027-01-05 | F-03, F-04, F-06 (1-epoch smoke run); F-09, F-10 started on the RTX PRO 6000 |
-| 3 | 2027-01-06 → 2027-01-09 | F-09 … F-15, F-19, F-20 (3-seed tables) |
-| 4 | 2027-01-10 → 2027-01-12 | F-16, F-17; everyone signs the assignment table; **final submission** (tag `final`) |
+| 1 | 2027-01-01 → 2027-01-03 | F-21, F-02 by 01-02 (they block F-06, F-03, F-04); F-01, F-05, F-07 by 01-03 |
+| 2 | 2027-01-04 → 2027-01-05 | F-03, F-04, F-08 by 01-04; F-06 (1-epoch smoke run) by 01-05; first training run starts the evening of 01-05 |
+| 3 | 2027-01-06 → 2027-01-09 | F-13 by 01-06; F-09, F-10 (3 seeds) by 01-07; F-14, F-15 by 01-08; F-11, F-12, F-19, F-20 by 01-09 |
+| 4 | 2027-01-10 → 2027-01-12 | 01-10 final commit frozen; F-16 video by 01-11; F-17, everyone signs the assignment table, **final submission** 01-12 (tag `final`) |
+
+Progress check: every member posts one line in the group chat around 21:00
+each day (done / blocked). A task more than one day late is helped or
+reassigned by the lead.
 
 ## 6. Contribution tracking
 
@@ -188,6 +192,7 @@ start as soon as F-06 works.
 | 2026-12-26 | Review rule: the lead (M1) reviews and merges every PR; the lead's own PRs are self-reviewed. Former review pairs become "asked for comments" (§2); task reviewers in §3–§4 updated | M1 |
 | 2026-12-26 | Extension tasks: added F-19 (demographic analysis on 11K Hands) and F-20 (1:N matching cost); F-15 fixed to Đ2 (binary codes) and moved from M6 to M1; all extension tasks (F-14, F-15, F-19, F-20) owned by M1 | M1 |
 | 2027-01-01 | Final project: Issue numbers, due dates and status added to §4; new task F-21 (Kaggle Blackwell environment, M4; F-06 now depends on it); final-report chapter allocation added (Issue #73) | M1 |
+| 2027-01-01 | Due dates staggered by dependency: F-21, F-02 → 01-02; F-03, F-04, F-08 → 01-04; F-13 → 01-06; F-09, F-10 → 01-07; F-14, F-15 → 01-08; timeline §5 and daily progress check updated | M1 Hùng |
 
 ## 8. Sign-off (Issue #18)
 
