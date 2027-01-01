@@ -107,3 +107,27 @@ laptop GPUs (e.g. RTX 4060 8 GB).
 | **Cloud fallback 1** | **Kaggle Notebooks** (2× T4 16 GB or P100 16 GB, 30 h/week GPU quota) | 16 GB | Supports `batch_size: 512–1024`; mount Tongji ROI (98 MB) privately per user (never public Kaggle dataset); download `metrics.json` & plots, save weights to team Drive |
 | **Cloud fallback 2** | **Google Colab** (T4 15 GB) | 15 GB | Use for shorter runs / ablations with checkpoints synced to personal Google Drive to survive session disconnects |
 | **CPU-only members** | Any laptop (no GPU) | — | Run development, `python -m ruff check .`, and `python -m pytest` (all unit tests use tiny synthetic tensors and require no GPU) |
+
+---
+
+## 6. Kaggle RTX PRO 6000 (Blackwell) and T4 ×2 environment (F-21)
+
+For full Final Project training on Kaggle, the RTX PRO 6000 Blackwell GPU
+(`sm_120`, 96 GB VRAM) requires **PyTorch ≥ 2.7 + CUDA 12.8** (`cu128`);
+`requirements-lock.txt` (`torch==2.6.0+cu124`) cannot execute on `sm_120`.
+Because `cu128` wheels also support Tesla T4 (`sm_75`), both Kaggle
+accelerators share one Kaggle-only lock file:
+
+* **Kaggle lock file:** [`requirements-lock-kaggle.txt`](../requirements-lock-kaggle.txt)
+  (`torch==2.7.1+cu128`, `torchvision==0.22.1+cu128`, Linux-compatible deps;
+  installable offline with Internet OFF via a private Kaggle wheelhouse).
+* **Local laptops (4–8 GB VRAM):** continue using [`requirements-lock.txt`](../requirements-lock.txt)
+  (`torch==2.6.0+cu124`) **unchanged**.
+* **Runbook & verification script:** [`docs/kaggle.md`](kaggle.md) and
+  [`scripts/kaggle_pack.py`](../scripts/kaggle_pack.py) (`--out`, `--verify`,
+  `--bench --batch-size 1024`).
+
+| Accelerator | Runner | PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`1024`, `1×128×128`) | Peak VRAM | Status |
+|---|---|---|---|---|---|---|
+| **Tesla T4 ×2** (2 × 16 GB) | M4 `@zeepaulus` | _pending Kaggle run_ | _pending_ | _pending_ | _pending_ | Pending |
+| **RTX PRO 6000** (96 GB) | M1 `@nvhungus` | _pending Kaggle run_ | _pending_ | _pending_ | _pending_ | Pending |
