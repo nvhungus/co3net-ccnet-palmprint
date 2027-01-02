@@ -125,10 +125,13 @@ Blackwell (`sm_120`) and Tesla T4 (`sm_75`) with **Internet OFF**:
 * **Local laptops (4–8 GB VRAM):** continue using [`requirements-lock.txt`](../requirements-lock.txt)
   (`torch==2.6.0+cu124`) **unchanged**.
 * **Runbook & verification script:** [`docs/kaggle.md`](kaggle.md) and
-  [`scripts/kaggle_pack.py`](../scripts/kaggle_pack.py) (`--out`, `--verify`,
-  `--bench --batch-size 1024`).
+  [`scripts/kaggle_pack.py`](../scripts/kaggle_pack.py) (`--ref HEAD --out`,
+  `--include-third-party`, `--verify`, `--bench --gpu 0 --batch-size 1024`).
+  Note: the dummy-CNN benchmark runs one GPU per process (no `DataParallel`; we
+  run one seed per T4) and its peak VRAM is **not** the memory footprint of
+  CO3Net or CCNet.
 
-| Accelerator | Runner | PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`1024`, `1×128×128`) | Peak VRAM (alloc / res) | Status |
+| Accelerator | Runner | PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`1024`, `1×128×128`, 1 GPU) | Dummy peak VRAM (not CO3Net/CCNet) | Status |
 |---|---|---|---|---|---|---|
-| **Tesla T4 ×2** (2 × 14.6 GiB) | M4 `@zeepaulus` | `2.11.0+cu130` / `13.0` | `gpu 0, 1: Tesla T4 cc=7.5 ok` | `54.94 ms/step` (`18,640 img/s`) | `1.09 / 1.53 GiB` (gpu 0); `1.06 / 1.49 GiB` (gpu 1) | Verified (2027-01-02) |
+| **Tesla T4 ×2** (2 × 14.6 GiB) | M4 `@zeepaulus` | `2.11.0+cu130` / `13.0` | `gpu 0, 1: Tesla T4 cc=7.5 ok` | _pending 1-GPU re-run_ *(prev 2-GPU: `54.94 ms/step`)* | _pending 1-GPU re-run_ | `--verify` OK (2027-01-02) |
 | **RTX PRO 6000** (96 GB) | M1 `@nvhungus` | _pending Kaggle run_ | _pending_ | _pending_ | _pending_ | Pending |

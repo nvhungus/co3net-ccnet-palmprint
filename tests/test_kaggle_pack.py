@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -19,13 +20,32 @@ def _load_kaggle_pack():
     return mod
 
 
-def test_pack_repo_includes_code_and_excludes_sensitive_files(tmp_path: Path) -> None:
+def _git(cwd: Path, *args: str) -> str:
+    res = subprocess.run(
+        ["git", "-C", str(cwd), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return res.stdout.strip()
+
+
+def _init_git_repo(repo: Path) -> None:
+    repo.mkdir(parents=True, exist_ok=True)
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test User")
+
+
+def test_pack_repo_archives_commit_only_and_writes_commit_txt(tmp_path: Path) -> None:
     kp = _load_kaggle_pack()
 
     repo = tmp_path / "repo"
-    # Expected inclusions
+    _init_git_repo(repo)
+
+    # Committed files
     (repo / "src" / "palmrec").mkdir(parents=True)
-    (repo / "src" / "palmrec" / "__init__.py").write_text("", encoding="utf-8")
+    (repo / "src" / "palmrec" / "__init__.py").write_text("V = 1\n", encoding="utf-8")
     (repo / "configs").mkdir()
     (repo / "configs" / "co3net_tongji.yaml").write_text("seed: 42\n", encoding="utf-8")
     (repo / "splits" / "tongji").mkdir(parents=True)
@@ -33,31 +53,35 @@ def test_pack_repo_includes_code_and_excludes_sensitive_files(tmp_path: Path) ->
     (repo / "scripts").mkdir()
     (repo / "scripts" / "train.py").write_text("pass\n", encoding="utf-8")
     (repo / "pyproject.toml").write_text("[project]\nname='palmrec'\n", encoding="utf-8")
-    (repo / "requirements-lock-kaggle.txt").write_text("torch==2.7.1+cu128\n", encoding="utf-8")
+    (repo / "requirements-lock-kaggle.txt").write_text("torch==2.11.0+cu130\n", encoding="utf-8")
+    (repo / "third_party" / "patches").mkdir(parents=True)
+    (repo / "third_party" / "patches" / "demo.patch").write_text("diff\n", encoding="utf-8")
 
-    # Forbidden files that must never enter the archive
+    # Committed forbidden files (must still be filtered out)
     (repo / "data" / "tongji").mkdir(parents=True)
     (repo / "data" / "tongji" / "0001.bmp").write_bytes(b"BM")
+
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "initial commit")
+    head_sha = _git(repo, "rev-parse", "HEAD")
+
+    # Dirty working-tree edits & untracked files (must NEVER be packed)
+    (repo / "src" / "palmrec" / "__init__.py").write_text("V = 999\n", encoding="utf-8")
+    (repo / "src" / "palmrec" / "untracked.py").write_text("secret\n", encoding="utf-8")
+    (repo / "scripts" / ".env").write_text("TOKEN=123\n", encoding="utf-8")
     (repo / "checkpoints").mkdir()
     (repo / "checkpoints" / "best.pt").write_bytes(b"weights")
-    (repo / "results").mkdir()
-    (repo / "results" / "metrics.json").write_text("{}", encoding="utf-8")
-    (repo / "third_party" / "CO3Net").mkdir(parents=True)
-    (repo / "third_party" / "CO3Net" / "train.py").write_text("pass\n", encoding="utf-8")
-    (repo / "src" / "palmrec" / "__pycache__").mkdir()
-    (repo / "src" / "palmrec" / "__pycache__" / "x.cpython-310.pyc").write_bytes(b"\x00")
-    (repo / "scripts" / ".env").write_text("SECRET=1\n", encoding="utf-8")
-    (repo / "scripts" / "leak.bmp").write_bytes(b"BM")
-    (repo / "scripts" / "leak.pth").write_bytes(b"weights")
 
     archive = tmp_path / "out" / "palmrec-code.tar.gz"
-    count, size = kp.pack_repo(repo, archive)
+    count, size = kp.pack_repo(repo, archive, ref="HEAD", include_third_party=False)
 
     assert archive.is_file()
     assert size > 0
 
     with tarfile.open(archive, "r:gz") as tar:
         names = set(tar.getnames())
+        init_src = tar.extractfile("src/palmrec/__init__.py").read().decode("utf-8")
+        commit_txt = tar.extractfile("COMMIT.txt").read().decode("ascii")
 
     expected = {
         "src/palmrec/__init__.py",
@@ -66,9 +90,36 @@ def test_pack_repo_includes_code_and_excludes_sensitive_files(tmp_path: Path) ->
         "scripts/train.py",
         "pyproject.toml",
         "requirements-lock-kaggle.txt",
+        "COMMIT.txt",
     }
     assert count == len(expected)
     assert names == expected
+    assert init_src.strip() == "V = 1"  # committed version, not dirty working tree
+    assert f"commit: {head_sha}" in commit_txt
+    assert "date: " in commit_txt
+    assert "in_origin_main: no" in commit_txt
+
+
+def test_pack_repo_include_third_party_patches(tmp_path: Path) -> None:
+    kp = _load_kaggle_pack()
+
+    repo = tmp_path / "repo"
+    _init_git_repo(repo)
+    (repo / "pyproject.toml").write_text("[project]\nname='palmrec'\n", encoding="utf-8")
+    (repo / "third_party" / "patches").mkdir(parents=True)
+    (repo / "third_party" / "patches" / "ccnet.patch").write_text("diff\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "add patch")
+
+    archive = tmp_path / "out" / "with_tp.tar.gz"
+    kp.pack_repo(repo, archive, ref="HEAD", include_third_party=True)
+
+    with tarfile.open(archive, "r:gz") as tar:
+        names = set(tar.getnames())
+        commit_txt = tar.extractfile("COMMIT.txt").read().decode("ascii")
+
+    assert "third_party/patches/ccnet.patch" in names
+    assert "include_third_party: yes" in commit_txt
 
 
 def test_dummy_model_forward_backward_cpu() -> None:
