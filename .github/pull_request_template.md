@@ -32,7 +32,7 @@ Closes #
 ## AI tools
 
 - [ ] No AI tool was used
-- [ ] AI was used (debugging / auxiliary code only) and it is logged in `docs/AI_USAGE.md` in this PR
+- [ ] AI was used and it is logged in `docs/AI_USAGE.md` in this PR (what it wrote, how I checked it; `CONTRIBUTING.md` §10)
 
 ## Notes for the reviewer
 

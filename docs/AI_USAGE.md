@@ -1,9 +1,11 @@
 # AI usage log
 
-Course rule: AI tools may be used for **debugging and auxiliary code**; the
-lecturer also allows AI to **help with writing and checking results**. Every
-use must be declared in the report appendix, and members must understand
-everything they submit. Add one row per use **in the same PR**
+Course rule: Seminar 2 allowed AI tools for **debugging and auxiliary code**
+and to **help with writing and checking results**. The final-project brief
+(§7) allows AI tools **without restriction** if every use is declared and the
+group is responsible for the result (`CONTRIBUTING.md` §10). Every use must be
+declared in the report appendix, and members must understand everything they
+submit. Add one row per use **in the same PR**
 as the affected change. This table is copied into the report appendix.
 
 | Date | Member | Tool | Purpose | Files / PR | Verified by |
@@ -54,3 +56,4 @@ as the affected change. This table is copied into the report appendix.
 | 2027-01-01 | M1 Hùng | Claude (Anthropic) | F-01: wrote `PalmprintDataset` (foreground z-score, one-of-four augmentation with a torch-seeded choice, palm index built once, second real view, single-image fallback) and 14 unit tests on a fake folder; added CPU PyTorch 2.6 to CI so the tests run there | `src/palmrec/data/dataset.py`, `tests/test_dataset.py`, `.github/workflows/ci.yml` | M1 Hùng (read every line against mapping rows 1–2; compared with the official `models/dataset.py` on 200 real Tongji images: eval transform identical, max difference 0; second-view draw 5.5 vs 8.7 ms per item; 400 draws, all same palm and a different image, 2027-01-01) |
 | 2027-01-01 → 2027-01-02 | M4 Duy Bảo | Antigravity (Google) | F-21: drafted `scripts/kaggle_pack.py` (`git archive` commit packer with `COMMIT.txt` and `--include-third-party`, GPU verifier, single-GPU dummy `1×128×128` benchmark), CPU unit tests `tests/test_kaggle_pack.py`, `requirements-lock-kaggle.txt` (`opencv-python==4.14.0.94`), `docs/kaggle.md` (`/tmp` code, glob input lookup, shared M1 datasets, `results/` & `checkpoints/` links), `docs/environment.md` §6, and `README.md` §3 update | `scripts/kaggle_pack.py`, `tests/test_kaggle_pack.py`, `requirements-lock-kaggle.txt`, `docs/kaggle.md`, `docs/environment.md`, `README.md` (PR #97 / #74) | M4 Duy Bảo (verified ASCII lock file, `ruff check`, `pytest`, local `git archive` + `--include-third-party`, and Kaggle T4 ×2 Internet OFF run: Python 3.13.16, `torch 2.11.0+cu130`, CUDA 13.0, both GPUs `ok`, single-GPU dummy `91.05 ms/step`, peak `2.08 GiB` alloc, 2027-01-02); RTX PRO 6000 Blackwell verified by M1 (`16.19 ms/step`, peak `2.08 GiB` alloc, 2027-01-02) |
 | 2027-01-02 | M6 Phúc | Claude (Anthropic) | F-02: drafted `src/palmrec/models/gabor.py` (`LearnableGabor`: Eq. (1) of both papers, learnable σ, γ, f, optional θ / ψ, zero-DC kernels, explicit stride / padding), unit tests `tests/test_gabor.py`, a local script comparing it with the official `GaborConv2d` (not committed), and the update of row 3 and notes (b), (c) in `docs/code_paper_mapping.md` | `src/palmrec/models/gabor.py`, `tests/test_gabor.py`, `docs/code_paper_mapping.md` (PR for #76) | M6 Phúc (reviewed the code, 2027-01-02); run with the AI tool on M6's machine: `ruff` clean, `pytest` 87 passed (23 new), output identical to the official layer of both repositories in 12 configurations, gradients within 4.0e-07 (relative), CPU and RTX 3050 GPU agree within 7.0e-07 with TF32 off; reviewer M1 |
+| 2027-01-03 | M1 Hùng | Claude (Anthropic) | AI rule for the final project: compared `CONTRIBUTING.md` §10 with §7 of the final-project brief and §5 of the Seminar 2 brief; drafted the new §10, golden rule 10, the AI checkbox of the PR template and the header of this log | `CONTRIBUTING.md`, `.github/pull_request_template.md`, `docs/AI_USAGE.md` (PR for #99) | M1 Hùng (read the new rule against the brief §7, 2027-01-03) |
