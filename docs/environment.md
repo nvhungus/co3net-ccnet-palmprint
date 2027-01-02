@@ -107,3 +107,31 @@ laptop GPUs (e.g. RTX 4060 8 GB).
 | **Cloud fallback 1** | **Kaggle Notebooks** (2× T4 16 GB or P100 16 GB, 30 h/week GPU quota) | 16 GB | Supports `batch_size: 512–1024`; mount Tongji ROI (98 MB) privately per user (never public Kaggle dataset); download `metrics.json` & plots, save weights to team Drive |
 | **Cloud fallback 2** | **Google Colab** (T4 15 GB) | 15 GB | Use for shorter runs / ablations with checkpoints synced to personal Google Drive to survive session disconnects |
 | **CPU-only members** | Any laptop (no GPU) | — | Run development, `python -m ruff check .`, and `python -m pytest` (all unit tests use tiny synthetic tensors and require no GPU) |
+
+---
+
+## 6. Kaggle RTX PRO 6000 (Blackwell) and T4 ×2 environment (F-21)
+
+For full Final Project training on Kaggle, the RTX PRO 6000 Blackwell GPU
+(`sm_120`, 96 GB VRAM) requires **PyTorch ≥ 2.7 + CUDA ≥ 12.8**;
+`requirements-lock.txt` (`torch==2.6.0+cu124`) cannot execute on `sm_120`.
+The current Kaggle GPU image (Python 3.13.16) preinstalls **PyTorch
+2.11.0+cu130 (CUDA 13.0)** and all required runtime libraries, supporting both
+Blackwell (`sm_120`) and Tesla T4 (`sm_75`) with **Internet OFF**:
+
+* **Kaggle lock file:** [`requirements-lock-kaggle.txt`](../requirements-lock-kaggle.txt)
+  (`torch==2.11.0+cu130`, `torchvision==0.26.0+cu130`, and the exact runtime
+  package versions verified on Kaggle with Internet OFF).
+* **Local laptops (4–8 GB VRAM):** continue using [`requirements-lock.txt`](../requirements-lock.txt)
+  (`torch==2.6.0+cu124`) **unchanged**.
+* **Runbook & verification script:** [`docs/kaggle.md`](kaggle.md) and
+  [`scripts/kaggle_pack.py`](../scripts/kaggle_pack.py) (`--ref HEAD --out`,
+  `--include-third-party`, `--verify`, `--bench --gpu 0 --batch-size 1024`).
+  Note: the dummy-CNN benchmark runs one GPU per process (no `DataParallel`; we
+  run one seed per T4) and its peak VRAM is **not** the memory footprint of
+  CO3Net or CCNet.
+
+| Accelerator | Runner | PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`1024`, `1×128×128`, 1 GPU) | Dummy peak VRAM (not CO3Net/CCNet) | Status |
+|---|---|---|---|---|---|---|
+| **Tesla T4 ×2** (2 × 14.6 GiB, `sm_75`) | M4 `@zeepaulus` | `2.11.0+cu130` / `13.0` | `gpu 0, 1: Tesla T4 cc=7.5 ok` | `91.05 ms/step` (`11,247 img/s`) | `2.08 GiB` alloc / `2.98 GiB` res | Verified (2027-01-02) |
+| **RTX PRO 6000 Blackwell** (95.0 GiB, `sm_120`) | M1 `@nvhungus` | `2.11.0+cu130` / `13.0` | `gpu 0: RTX PRO 6000 Blackwell cc=12.0 ok` | `16.19 ms/step` (`63,262 img/s`) | `2.08 GiB` alloc / `3.20 GiB` res | Verified (2027-01-02) |

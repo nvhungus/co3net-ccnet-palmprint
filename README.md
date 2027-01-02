@@ -125,6 +125,14 @@ The official code was written for PyTorch 1.10 + CUDA 11.3. We use **PyTorch
 this deviation and the `third_party/` compatibility notes are documented in
 [`docs/environment.md`](docs/environment.md) and in §2 of the Seminar 2 report.
 
+For Kaggle training on **RTX PRO 6000 (Blackwell, `sm_120`)** and **Tesla T4 ×2**
+with Internet off, use the separate Kaggle-only lock file
+[`requirements-lock-kaggle.txt`](requirements-lock-kaggle.txt) (**PyTorch ≥ 2.7 +
+CUDA ≥ 12.8**, verified on Kaggle with `torch 2.11.0+cu130`) and follow the
+offline setup and verification guide in [`docs/kaggle.md`](docs/kaggle.md);
+local 4–8 GB laptops continue using [`requirements-lock.txt`](requirements-lock.txt)
+unchanged.
+
 ## 4. Data download and preparation
 
 Biometric data is **never** committed. Tongji (the main dataset) and 11K Hands
