@@ -23,7 +23,7 @@ their own code in an oral check can lose up to 50 % of the group grade.
 7. **MUST** follow the branch-name and commit-message formats below (CI rejects anything else).
 8. **MUST** run `ruff check .` and `pytest` locally before every push; CI must be green before merging.
 9. **MUST** be reviewed and merged by the **lead (M1)**: the lead approves every PR of the other members and merges it. The lead's own PRs need no second approval (GitHub does not let authors approve): the lead merges them after a self-review (see §7). Nobody else approves or merges.
-10. **MUST** log every AI-tool use in `docs/AI_USAGE.md`, and be able to explain every line you commit.
+10. **MUST** log every AI-tool use in `docs/AI_USAGE.md` (allowed for any code, see §10), and be able to explain every line you commit.
 
 ---
 
@@ -236,12 +236,23 @@ If you push something forbidden **by mistake**:
 
 ## 10. AI tools
 
-* Allowed only for debugging and auxiliary code (course rule). Core method
-  code (Gabor layer, CO3Net, CCNet, losses, Fusion Code) is written by its
-  owner.
+* Course rule for the final project (brief §7): AI tools may be used
+  **without restriction**, also for core method code (Gabor layer, CO3Net,
+  CCNet, losses, Fusion Code), **if every use is declared** and the group takes
+  responsibility for the result. The stricter Seminar 2 rule (debugging and
+  auxiliary code only) applied to the Seminar 2 work, which is submitted.
 * Every use is logged in `docs/AI_USAGE.md` **in the same PR** (date, member,
-  tool, purpose, files) and declared in the PR template.
-* You **MUST** understand and be able to explain every line you commit.
+  tool, what the AI wrote and what you changed, files) and ticked in the PR
+  template. "Verified by" says how **you** checked it: tests run, comparison
+  with the original code or the paper, numbers re-computed.
+* The owner of the task is its author: you **MUST** read, run and understand
+  every line you commit and be able to explain it in the oral check. A member
+  who cannot explain their part loses completion rate (brief §7).
+* **MUST NOT** commit code copied from the original CO3Net / CCNet
+  repositories (they have no license). AI output that reproduces them is
+  rewritten from the paper and `docs/code_paper_mapping.md`.
+* **MUST NOT** give an AI tool biometric data (palm images, scores of real
+  subjects) or the group's keys and tokens.
 
 ## 11. Releases
 
