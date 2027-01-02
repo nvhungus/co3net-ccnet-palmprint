@@ -12,22 +12,25 @@ Kaggle accelerators (**RTX PRO 6000 Blackwell** and **Tesla T4 ×2**) with
 
 ## 1. Why a separate Kaggle lock file is needed
 
-| Accelerator | Architecture / CC | VRAM | PyTorch + CUDA wheel |
+| Accelerator | Architecture / CC | VRAM | PyTorch + CUDA stack |
 |---|---|---|---|
-| **NVIDIA RTX PRO 6000** (Kaggle) | Blackwell (`sm_120`) | 96 GB | `torch>=2.7` + `cu128` (`requirements-lock-kaggle.txt`) |
-| **NVIDIA Tesla T4 ×2** (Kaggle) | Turing (`sm_75`) | 2 × 16 GB | `torch>=2.7` + `cu128` (`requirements-lock-kaggle.txt`) |
+| **NVIDIA RTX PRO 6000** (Kaggle) | Blackwell (`sm_120`) | 96 GB | `torch==2.11.0+cu130` / CUDA 13.0 (`requirements-lock-kaggle.txt`) |
+| **NVIDIA Tesla T4 ×2** (Kaggle) | Turing (`sm_75`) | 2 × 16 GB | `torch==2.11.0+cu130` / CUDA 13.0 (`requirements-lock-kaggle.txt`) |
 | Local laptops (RTX 4060 / 3050 / 1650) | Ada / Ampere / Turing | 4–8 GB | `torch==2.6.0+cu124` (`requirements-lock.txt`, unchanged) |
 
-PyTorch 2.6 (`cu124`) does not ship `sm_120` kernels for Blackwell GPUs.
-PyTorch 2.7.1 built with CUDA 12.8 (`cu128`) supports both `sm_120` (RTX PRO
-6000) and `sm_75` (Tesla T4), allowing the team to share one Kaggle wheelhouse.
+PyTorch 2.6 (`cu124`) does not ship `sm_120` kernels for Blackwell GPUs; Blackwell
+requires PyTorch ≥ 2.7 with CUDA ≥ 12.8. The current Kaggle GPU image (Python
+3.13.16) preinstalls **PyTorch 2.11.0+cu130 (CUDA 13.0)** along with all
+required runtime libraries (`torchvision`, `numpy`, `PyYAML`, `matplotlib`,
+`opencv`, `pillow`, `scipy`, `scikit-image`, `scikit-learn`, `tqdm`, `h5py`,
+`pytest`), which supports both `sm_120` and `sm_75` out of the box with
+**Internet OFF** — no large offline wheelhouse dataset is needed.
 
 ---
 
 ## 2. Prepare Private Kaggle Datasets (one-time)
 
-Because training notebooks run with **Internet OFF**, mount three **Private**
-Kaggle Datasets:
+Attach two **Private** Kaggle Datasets to your notebook:
 
 1. **Code archive (`palmrec-code`)** — generated locally with
    `scripts/kaggle_pack.py` (excludes `data/`, `checkpoints/`, `results/`,
@@ -37,54 +40,50 @@ Kaggle Datasets:
    python scripts/kaggle_pack.py --out palmrec-code.tar.gz
    ```
 
-2. **Offline wheelhouse (`palmrec-wheels-cu128`)** — built once on a Linux x86_64
-   machine (or a temporary Kaggle notebook with Internet ON matching the Kaggle
-   Python version, typically 3.10 or 3.11):
+   Upload `palmrec-code.tar.gz` as a **Private** Kaggle Dataset (`palmrec-code`).
+   Note that Kaggle automatically extracts `.tar.gz` uploads into a directory
+   under `/kaggle/input/...`; the setup cell below handles both extracted
+   directories and raw `.tar.gz` archives.
 
-   ```bash
-   mkdir -p wheelhouse
-   pip download \
-     --extra-index-url https://download.pytorch.org/whl/cu128 \
-     -r requirements-lock-kaggle.txt \
-     -d wheelhouse/
-   ```
-
-   Upload `wheelhouse/` as a Private Kaggle Dataset (e.g., `palmrec-wheels-cu128`).
-
-3. **Biometric dataset (`tongji-roi-private`)** — each member uploads their own
+2. **Biometric dataset (`tongji-roi-private`)** — each member uploads their own
    **Private** copy of the Tongji ROI archive (never public; never shared on
    public links).
+
+*(Optional fallback: if a future Kaggle image ever downgrades PyTorch below 2.7
+or omits a dependency, download Linux wheels once with Internet ON via
+`pip download -r requirements-lock-kaggle.txt -d /kaggle/working/wheelhouse`,
+save as a Private Dataset, and install with `--no-index --find-links`.)*
 
 ---
 
 ## 3. Kaggle setup & verification cell (Internet OFF)
 
-Attach the three Private datasets above, set **Accelerator** to either
-**GPU T4 x2** or **RTX PRO 6000**, turn **Internet OFF**, and run this cell:
+Attach `palmrec-code` (and your private biometric dataset when training), set
+**Accelerator** to **GPU T4 x2** or **RTX PRO 6000**, turn **Internet OFF**,
+update `CODE_SRC` to match your Kaggle Input path, and run this cell:
 
 ```python
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
+# Update this path to match your Kaggle Input sidebar
+CODE_SRC = Path("/kaggle/input/palmrec-code")
 WORK = Path("/kaggle/working/repo")
-WORK.mkdir(parents=True, exist_ok=True)
 
-# 1) Unpack repository code
-CODE_TAR = "/kaggle/input/palmrec-code/palmrec-code.tar.gz"
-subprocess.run(["tar", "-xzf", CODE_TAR, "-C", str(WORK)], check=True)
+# 1) Copy or unpack repository code into /kaggle/working/repo
+if WORK.exists():
+    shutil.rmtree(WORK)
+tar_files = list(CODE_SRC.glob("*.tar.gz"))
+if tar_files:
+    WORK.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["tar", "-xzf", str(tar_files[0]), "-C", str(WORK)], check=True)
+else:
+    shutil.copytree(CODE_SRC, WORK)
 os.chdir(WORK)
 
-# 2) Install PyTorch >= 2.7 + CUDA 12.8 and pinned deps offline (Internet OFF)
-WHEELHOUSE = "/kaggle/input/palmrec-wheels-cu128"
-subprocess.run(
-    [
-        "pip", "install", "--quiet", "--no-index",
-        "--find-links", WHEELHOUSE,
-        "-r", "requirements-lock-kaggle.txt",
-    ],
-    check=True,
-)
+# 2) Install palmrec in editable mode completely offline (uses preinstalled cu130 stack)
 subprocess.run(
     ["pip", "install", "--quiet", "--no-deps", "--no-build-isolation", "-e", "."],
     check=True,
@@ -103,20 +102,16 @@ subprocess.run(
 )
 ```
 
-> **Quick check with Internet ON (only when testing before creating the
-> wheelhouse):** replace step 2 with
-> `pip install --quiet -r requirements-lock-kaggle.txt`.
-
 ---
 
 ## 4. Verification results (Issue #74)
 
-Paste the exact output of the setup cell above into Issue #74 and record the
-summary row here and in [`docs/environment.md`](environment.md) §6.
+Exact output of the setup cell above (Internet OFF), mirrored in
+[`docs/environment.md`](environment.md) §6:
 
-| Accelerator | Runner | PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`batch=1024`, `1×128×128`) | Peak GPU memory | Status |
+| Accelerator | Runner | Python / PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`batch=1024`, `1×128×128`) | Peak GPU memory (allocated / reserved) | Status |
 |---|---|---|---|---|---|---|
-| **Tesla T4 ×2** (2 × 16 GB) | M4 `@zeepaulus` | _pending Kaggle run_ | _pending_ | _pending_ | _pending_ | Pending |
+| **Tesla T4 ×2** (2 × 14.6 GiB, `sm_75`) | M4 `@zeepaulus` | `3.13.16` / `2.11.0+cu130` / `13.0` | `gpu 0: Tesla T4 cc=7.5 ok`; `gpu 1: Tesla T4 cc=7.5 ok` | `54.94 ms/step` (`18,640 img/s`, 2 GPUs, fp32) | `gpu 0`: `1.09 GiB` / `1.53 GiB`; `gpu 1`: `1.06 GiB` / `1.49 GiB` | Verified (2027-01-02) |
 | **RTX PRO 6000** (96 GB, `sm_120`) | M1 `@nvhungus` | _pending Kaggle run_ | _pending_ | _pending_ | _pending_ | Pending |
 
 ---
