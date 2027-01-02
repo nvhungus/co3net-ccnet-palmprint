@@ -76,49 +76,37 @@ from pathlib import Path
 
 INPUT = Path("/kaggle/input")
 
-def find_code_root() -> Path:
-    for marker in ("COMMIT.txt", "pyproject.toml"):
-        hits = sorted(INPUT.glob(f"datasets/*/*/{marker}")) + sorted(INPUT.glob(f"*/{marker}"))
-        if hits:
-            return hits[0].parent
-    tars = (
-        sorted(INPUT.glob("datasets/*/*/palmrec-code*.tar.gz"))
-        + sorted(INPUT.glob("*/palmrec-code*.tar.gz"))
-    )
-    if tars:
-        return tars[0].parent
-    raise FileNotFoundError("Could not locate palmrec code under /kaggle/input")
+# 1) Find the code dataset by globbing /kaggle/input/**/COMMIT.txt (works for any owner/slug)
+code_hits = sorted(INPUT.glob("**/COMMIT.txt"))
+assert len(code_hits) == 1, f"Expected exactly 1 COMMIT.txt under /kaggle/input, found: {code_hits}"
+CODE_SRC = code_hits[0].parent
 
-def find_dataset(slug: str) -> Path | None:
-    hits = sorted(INPUT.glob(f"datasets/*/{slug}")) + sorted(INPUT.glob(slug))
-    return hits[0] if hits else None
-
-CODE_SRC = find_code_root()
 WORK = Path("/tmp/palmrec")
 OUT_ROOT = Path("/kaggle/working")
 
-# 1) Copy or unpack committed code into /tmp/palmrec
+# Copy committed code into /tmp/palmrec
 if WORK.exists():
     shutil.rmtree(WORK)
-tar_files = list(CODE_SRC.glob("*.tar.gz"))
-if tar_files:
-    WORK.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["tar", "-xzf", str(tar_files[0]), "-C", str(WORK)], check=True)
-else:
-    shutil.copytree(CODE_SRC, WORK)
+shutil.copytree(CODE_SRC, WORK)
 
-# 2) Link shared private datasets to data/tongji and data/11khands
+# 2) Link shared private datasets to data/tongji and data/11khands and verify layout
+def find_dataset(slug: str) -> Path:
+    hits = sorted(INPUT.glob(f"datasets/*/{slug}")) + sorted(INPUT.glob(slug))
+    assert len(hits) == 1, f"Expected exactly 1 dataset {slug!r} under /kaggle/input, found: {hits}"
+    return hits[0]
+
 (WORK / "data").mkdir(exist_ok=True)
-for ds_name, target in [
-    ("palmrec-data-tongji", WORK / "data" / "tongji"),
-    ("palmrec-data-11khands-roi", WORK / "data" / "11khands"),
+for ds_name, target, expected_subdir in [
+    ("palmrec-data-tongji", WORK / "data" / "tongji", "session1"),
+    ("palmrec-data-11khands-roi", WORK / "data" / "11khands", "roi"),
 ]:
     src = find_dataset(ds_name)
-    if src is None:
-        continue
     if target.exists() or target.is_symlink():
         target.unlink()
     target.symlink_to(src)
+    assert (target / expected_subdir).is_dir(), (
+        f"Wrong dataset layout for {ds_name}: missing {target / expected_subdir}"
+    )
 
 # 3) Keep only results/, checkpoints/, COMMIT.txt, and gpu_info.txt in /kaggle/working
 for folder in ("results", "checkpoints"):

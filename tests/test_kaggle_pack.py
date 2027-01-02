@@ -100,16 +100,39 @@ def test_pack_repo_archives_commit_only_and_writes_commit_txt(tmp_path: Path) ->
     assert "in_origin_main: no" in commit_txt
 
 
-def test_pack_repo_include_third_party_patches(tmp_path: Path) -> None:
+def test_pack_repo_include_third_party_keeps_submodule_data_txt_and_filters_images(
+    tmp_path: Path,
+) -> None:
     kp = _load_kaggle_pack()
 
+    # Create a fake upstream CCNet submodule containing data/train_Tongji.txt and an image
+    sub_src = tmp_path / "ccnet_upstream"
+    _init_git_repo(sub_src)
+    (sub_src / "data").mkdir()
+    (sub_src / "data" / "train_Tongji.txt").write_text("img.bmp 0\n", encoding="utf-8")
+    (sub_src / "data" / "leak.bmp").write_bytes(b"BM")
+    (sub_src / "train.py").write_text("pass\n", encoding="utf-8")
+    _git(sub_src, "add", "-A")
+    _git(sub_src, "commit", "-m", "upstream ccnet")
+    sub_sha = _git(sub_src, "rev-parse", "HEAD")
+
+    # Create main repo with third_party/CCNet added as a git submodule
     repo = tmp_path / "repo"
     _init_git_repo(repo)
     (repo / "pyproject.toml").write_text("[project]\nname='palmrec'\n", encoding="utf-8")
     (repo / "third_party" / "patches").mkdir(parents=True)
     (repo / "third_party" / "patches" / "ccnet.patch").write_text("diff\n", encoding="utf-8")
+    _git(
+        repo,
+        "-c",
+        "protocol.file.allow=always",
+        "submodule",
+        "add",
+        str(sub_src),
+        "third_party/CCNet",
+    )
     _git(repo, "add", "-A")
-    _git(repo, "commit", "-m", "add patch")
+    _git(repo, "commit", "-m", "add patch and submodule")
 
     archive = tmp_path / "out" / "with_tp.tar.gz"
     kp.pack_repo(repo, archive, ref="HEAD", include_third_party=True)
@@ -119,7 +142,11 @@ def test_pack_repo_include_third_party_patches(tmp_path: Path) -> None:
         commit_txt = tar.extractfile("COMMIT.txt").read().decode("ascii")
 
     assert "third_party/patches/ccnet.patch" in names
+    assert "third_party/CCNet/train.py" in names
+    assert "third_party/CCNet/data/train_Tongji.txt" in names
+    assert "third_party/CCNet/data/leak.bmp" not in names
     assert "include_third_party: yes" in commit_txt
+    assert f"submodule third_party/CCNet: {sub_sha}" in commit_txt
 
 
 def test_dummy_model_forward_backward_cpu() -> None:

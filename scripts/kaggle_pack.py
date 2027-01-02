@@ -81,6 +81,15 @@ FORBIDDEN_SUFFIXES: frozenset[str] = frozenset(
 )
 
 
+SUBMODULE_FORBIDDEN_DIR_NAMES: frozenset[str] = frozenset(
+    {
+        ".git",
+        "__pycache__",
+        ".pytest_cache",
+    }
+)
+
+
 def _git(repo_root: Path, *args: str, text: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["git", "-C", str(repo_root), *args],
@@ -90,10 +99,17 @@ def _git(repo_root: Path, *args: str, text: bool = True) -> subprocess.Completed
     )
 
 
-def _is_forbidden_member(name: str) -> bool:
+def _is_forbidden_member(name: str, *, is_submodule: bool = False) -> bool:
+    """Return True if *name* must not enter the archive.
+
+    For third_party submodules, filter by suffix (images/weights) and secrets,
+    NOT by the `data/` directory name, because upstream CO3Net/CCNet store
+    their official `train_Tongji.txt` / `test_Tongji.txt` lists under `data/`.
+    """
     rel = Path(name)
+    forbidden_dirs = SUBMODULE_FORBIDDEN_DIR_NAMES if is_submodule else FORBIDDEN_DIR_NAMES
     for part in rel.parts:
-        if part in FORBIDDEN_DIR_NAMES or part.startswith(".env"):
+        if part in forbidden_dirs or part.startswith(".env"):
             return True
     if rel.suffix.lower() in FORBIDDEN_SUFFIXES:
         return True
@@ -151,6 +167,7 @@ def _copy_tar_bytes_into(
     dst: tarfile.TarFile,
     seen: set[str],
     skip_forbidden: bool = True,
+    is_submodule: bool = False,
 ) -> int:
     """Copy non-directory members from an in-memory tar stream into *dst*."""
     added = 0
@@ -161,7 +178,7 @@ def _copy_tar_bytes_into(
             name = member.name.lstrip("./")
             if not name or name in seen:
                 continue
-            if skip_forbidden and _is_forbidden_member(name):
+            if skip_forbidden and _is_forbidden_member(name, is_submodule=is_submodule):
                 continue
             extracted = src.extractfile(member)
             if extracted is None:
@@ -239,9 +256,13 @@ def pack_repo(
     seen: set[str] = set()
     file_count = 0
     with tarfile.open(out, mode="w:gz") as dst:
-        file_count += _copy_tar_bytes_into(main_tar, dst, seen, skip_forbidden=True)
+        file_count += _copy_tar_bytes_into(
+            main_tar, dst, seen, skip_forbidden=True, is_submodule=False
+        )
         for sub_tar in sub_tars:
-            file_count += _copy_tar_bytes_into(sub_tar, dst, seen, skip_forbidden=True)
+            file_count += _copy_tar_bytes_into(
+                sub_tar, dst, seen, skip_forbidden=True, is_submodule=True
+            )
 
         info = tarfile.TarInfo(name="COMMIT.txt")
         info.size = len(commit_bytes)
