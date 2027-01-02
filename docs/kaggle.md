@@ -74,14 +74,26 @@ import shutil
 import subprocess
 from pathlib import Path
 
-def find_input(name: str) -> Path:
-    for base in [Path("/kaggle/input"), *Path("/kaggle/input/datasets").glob("*")]:
-        candidate = base / name
-        if candidate.exists():
-            return candidate
-    raise FileNotFoundError(f"Kaggle dataset {name!r} not found under /kaggle/input")
+INPUT = Path("/kaggle/input")
 
-CODE_SRC = find_input("palmrec-code")
+def find_code_root() -> Path:
+    for marker in ("COMMIT.txt", "pyproject.toml"):
+        hits = sorted(INPUT.glob(f"datasets/*/*/{marker}")) + sorted(INPUT.glob(f"*/{marker}"))
+        if hits:
+            return hits[0].parent
+    tars = (
+        sorted(INPUT.glob("datasets/*/*/palmrec-code*.tar.gz"))
+        + sorted(INPUT.glob("*/palmrec-code*.tar.gz"))
+    )
+    if tars:
+        return tars[0].parent
+    raise FileNotFoundError("Could not locate palmrec code under /kaggle/input")
+
+def find_dataset(slug: str) -> Path | None:
+    hits = sorted(INPUT.glob(f"datasets/*/{slug}")) + sorted(INPUT.glob(slug))
+    return hits[0] if hits else None
+
+CODE_SRC = find_code_root()
 WORK = Path("/tmp/palmrec")
 OUT_ROOT = Path("/kaggle/working")
 
@@ -101,9 +113,8 @@ for ds_name, target in [
     ("palmrec-data-tongji", WORK / "data" / "tongji"),
     ("palmrec-data-11khands-roi", WORK / "data" / "11khands"),
 ]:
-    try:
-        src = find_input(ds_name)
-    except FileNotFoundError:
+    src = find_dataset(ds_name)
+    if src is None:
         continue
     if target.exists() or target.is_symlink():
         target.unlink()
@@ -179,8 +190,8 @@ subprocess.run(
 
 | Accelerator | Runner | Python / PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`batch=1024`, `1×128×128`, 1 GPU) | Dummy peak VRAM (not CO3Net/CCNet) | Status |
 |---|---|---|---|---|---|---|
-| **Tesla T4 ×2** (2 × 14.6 GiB, `sm_75`) | M4 `@zeepaulus` | `3.13.16` / `2.11.0+cu130` / `13.0` | `gpu 0: Tesla T4 cc=7.5 ok`; `gpu 1: Tesla T4 cc=7.5 ok` | _pending 1-GPU re-run_ *(prev 2-GPU: `54.94 ms/step`)* | _pending 1-GPU re-run_ | `--verify` OK (2027-01-02) |
-| **RTX PRO 6000** (96 GB, `sm_120`) | M1 `@nvhungus` | _pending Kaggle run_ | _pending_ | _pending_ | _pending_ | Pending |
+| **Tesla T4 ×2** (2 × 14.6 GiB, `sm_75`) | M4 `@zeepaulus` | `3.13.16` / `2.11.0+cu130` / `13.0` | `gpu 0: Tesla T4 cc=7.5 ok`; `gpu 1: Tesla T4 cc=7.5 ok` | `91.05 ms/step` (`11,247 img/s`, fp32) | `2.08 GiB` alloc / `2.98 GiB` res | Verified (2027-01-02) |
+| **RTX PRO 6000 Blackwell** (95.0 GiB, `sm_120`, driver `580.178.04`) | M1 `@nvhungus` | `3.13.16` / `2.11.0+cu130` / `13.0` | `gpu 0: NVIDIA RTX PRO 6000 Blackwell Server Edition cc=12.0 ok` | `16.19 ms/step` (`63,262 img/s`, fp32) | `2.08 GiB` (`2134.2 MiB`) alloc / `3.20 GiB` (`3278.0 MiB`) res | Verified (2027-01-02) |
 
 ---
 

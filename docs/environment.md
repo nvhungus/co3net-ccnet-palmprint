@@ -133,5 +133,5 @@ Blackwell (`sm_120`) and Tesla T4 (`sm_75`) with **Internet OFF**:
 
 | Accelerator | Runner | PyTorch / CUDA | GPU check (`--verify`) | Dummy fwd+bwd (`1024`, `1×128×128`, 1 GPU) | Dummy peak VRAM (not CO3Net/CCNet) | Status |
 |---|---|---|---|---|---|---|
-| **Tesla T4 ×2** (2 × 14.6 GiB) | M4 `@zeepaulus` | `2.11.0+cu130` / `13.0` | `gpu 0, 1: Tesla T4 cc=7.5 ok` | _pending 1-GPU re-run_ *(prev 2-GPU: `54.94 ms/step`)* | _pending 1-GPU re-run_ | `--verify` OK (2027-01-02) |
-| **RTX PRO 6000** (96 GB) | M1 `@nvhungus` | _pending Kaggle run_ | _pending_ | _pending_ | _pending_ | Pending |
+| **Tesla T4 ×2** (2 × 14.6 GiB, `sm_75`) | M4 `@zeepaulus` | `2.11.0+cu130` / `13.0` | `gpu 0, 1: Tesla T4 cc=7.5 ok` | `91.05 ms/step` (`11,247 img/s`) | `2.08 GiB` alloc / `2.98 GiB` res | Verified (2027-01-02) |
+| **RTX PRO 6000 Blackwell** (95.0 GiB, `sm_120`) | M1 `@nvhungus` | `2.11.0+cu130` / `13.0` | `gpu 0: RTX PRO 6000 Blackwell cc=12.0 ok` | `16.19 ms/step` (`63,262 img/s`) | `2.08 GiB` alloc / `3.20 GiB` res | Verified (2027-01-02) |
